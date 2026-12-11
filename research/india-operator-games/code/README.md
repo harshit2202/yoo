@@ -1,0 +1,69 @@
+# Code: how to reproduce
+
+Python 3.11+ with `pandas`, `numpy`, `pyarrow` and `duckdb`. The data is public NSE bhavcopy data mirrored on
+Hugging Face. None of the data is stored in this repo.
+
+## Using the strategy
+
+You only need one script for that:
+
+```
+python scan_calendar.py nse_corporate_actions.csv [bse_corporate_actions.csv] --holidays nse_holidays.txt
+```
+
+It prints today's action for every upcoming bonus or split (buy, late, sell at close, short at open, or
+do-not-buy), plus the key dates. It also writes `trade_plan.csv`.
+
+## Rebuilding the research
+
+### 1. Download the data
+
+Keep it in its own folder, e.g. `hfdata/`.
+
+| File | Source |
+|---|---|
+| `master_eq.parquet` | `https://huggingface.co/datasets/Abhishek9045/nse-bhavcopy-data/resolve/main/Master_EQ_Bhavcopy_Till_July.parquet` (NSE EQ series, raw prices, 2017→2026) |
+| `chiron_2016_2020.parquet`, `chiron_2021_2024.parquet` | `https://huggingface.co/datasets/Chiron-S/NSE_Stocks_Data/resolve/main/NSE_Stocks_2016_2020.parquet` and `…/NSE_Stocks_2021_2024.parquet` (split/bonus-adjusted closes, used as ground truth) |
+| `subham/*.zip` | daily NSE CM bhavcopies, all series, from `https://huggingface.co/datasets/Subham9126/bhavcopy` (see its `manifest.json`; files are under `data/YYYY/MM-Mon/`) |
+
+### 2. Run the pipeline
+
+Run from a working folder with a `work/` sub-folder. Each script takes its inputs as arguments.
+
+```
+python build_panel.py hfdata/subham work/nse_allseries.parquet            # unify legacy + UDiFF formats
+python flag_circuits.py work/nse_allseries.parquet work/panel.parquet     # first pass (input to CA detection)
+python ca_detect.py work/panel.parquet hfdata/chiron_2021_2024.parquet work/ca_factors.parquet
+python panel_v2.py work/nse_allseries.parquet hfdata/master_eq.parquet work/ca_factors.parquet work/panel_v2.parquet
+python streak_table.py work/panel_v2.parquet                              # UC/LC streak continuation table
+python circuit_ride_by_segment.py work/panel_v2.parquet                   # circuit-chasing backtest (ride2.py, strategies.py)
+python events_v2.py work/panel_v2.parquet                                 # EQ<->BE transitions (WORK=work)
+python event_trades.py work/panel_v2.parquet                              # SME->mainboard migration trades
+python bonus_v3.py hfdata/master_eq.parquet hfdata/chiron_2016_2020.parquet hfdata/chiron_2021_2024.parquet work/panel_v2.parquet work
+python bonus_exits.py work/bonus_trades_v3.csv                            # exit variants, post-ex path
+python bonus_short.py work/bonus_trades_v3.csv work/panel_v2.parquet       # intraday-short leg
+python bonus_abn.py work/bonus_trades_v3.csv hfdata/master_eq.parquet work/panel_v2.parquet   # market-adjusted
+python lifecycle_portfolio.py work/bonus_trades_v3.csv work/bonus_paths_v3.pkl work          # portfolio NAV
+```
+
+Notes:
+- `ca_detect.py` reads the first-pass panel from `flag_circuits.py`. That pass takes the bhavcopy previous close
+  at face value. The final panel (`panel_v2.py`) re-flags circuits after removing the detected bonus/split
+  factors.
+- `split_scan.py` and `ca_audit.py` are diagnostics: ISIN-change splits, and a check for false corporate-action
+  hits.
+
+## Modelling choices
+
+These matter for the results:
+
+- **Previous close.** NSE bhavcopy `PREV_CLOSE` is *not* adjusted for bonuses or splits. Ex-dates are detected and
+  neutralised (`ca_detect.py`) before computing any returns.
+- **Circuit price** = floor(prev × (1 + band) / tick) × tick, with the tick regimes:
+  - ₹0.05 before 10-Jun-2024;
+  - ₹0.01 below ₹250 after that;
+  - NSE's tiered ticks from 15-Apr-2025.
+- **Locked days.** Locked = high == low at the circuit. No buys on UC-locked days; exits roll past LC-locked days.
+- **T2T series** (BE, BZ, ST) can't be sold the same day.
+- **Bonus credit.** Bonus shares are sellable at T+2 for ex-dates from Oct-2024 and at T+10 before that
+  (conservative). Extra split shares are sellable at T+2. Original shares are sellable on the ex-date.
