@@ -44,6 +44,7 @@ python bonus_exits.py work/bonus_trades_v3.csv                            # exit
 python bonus_short.py work/bonus_trades_v3.csv work/panel_v2.parquet       # intraday-short leg
 python bonus_abn.py work/bonus_trades_v3.csv hfdata/master_eq.parquet work/panel_v2.parquet   # market-adjusted
 python lifecycle_portfolio.py work/bonus_trades_v3.csv work/bonus_paths_v3.pkl work          # portfolio NAV
+python other_rules_tests.py work/panel_v2.parquet                         # churn exit, 'ESM pre-emption' (report §2.10)
 ```
 
 Notes:

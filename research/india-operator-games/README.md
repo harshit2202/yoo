@@ -80,6 +80,8 @@ no edge after migration. SME stocks trade in lots worth ₹1–2 lakh+, so this 
   market over the next 20 sessions, and 80% of them fall (§2.9).
 - **Don't chase UC streaks and don't buy "news + circuit" stocks** (§2.8). If you get filled at the UC, that is
   usually the operator selling.
+- **If a stock you hold breaks a UC streak, sell at that close.** That means it touches the UC but closes below
+  it, especially on ≥3× volume with a long upper wick. The next 5 sessions fall a median 3.2% (§2.10).
 - **Don't join tip groups, paid Telegram/WhatsApp "calls" or circular trading.** That is manipulation under SEBI's
   PFUTP rules, and SEBI now prosecutes finfluencer networks (§3). Trading on published exchange announcements,
   which is all this strategy uses, is legal.
@@ -339,6 +341,21 @@ traded on some days. There was no retail entry point.
   bleeds. It was consistent in every year from 2022 to 2026, but it isn't shortable (T2T bars intraday trading),
   so it is an exit rule.
 - **BE → EQ:** the effect is weak and fading in 2025–26. Not traded.
+
+
+### 2.10 Other popular microcap rules, tested on the same data
+
+These rules circulate in "operator playbook" write-ups. Each was checked with `code/other_rules_tests.py` and
+`code/bonus_v3.py`.
+
+| Rule | What the data says | Verdict |
+|---|---|---|
+| Sell bonus/split runs at T−2, "before operators dump into the record date" | T−2→T−1 still gained +0.9% mean (62% positive) before Oct-2024, and is ~0 since. The dump starts after the ex-date (§2.2). | Keep T−1. T−2 is fine but gives up a little. |
+| Trade bonus/split only off a quiet base, never after +100% in 3 months | Run-up into T−1 is +4.0% to +5.0% mean in every bucket of prior 3-month return. Only 3% of events had run up >100%, though they faded hardest afterwards (−13% median). | No filter needed. |
+| Exit when a UC streak unlocks on ≥3× volume and closes with an upper wick >35% of the day's range | Next 5 sessions: −3.2% median, 64% fall. Next 20: −5.4% median (n=403). It got stronger in 2025–26. Any failed UC close after a UC day: −2.0% (5 sessions). | **Adopt** as an exit rule. |
+| Sell 70% into strength when a 5%-band stock is up ≥12% in 4 sessions or ≥26% in 20 ("ESM pre-emption") | Forward 5-session median −0.5%, the same as all 5%-band stocks. The chance of a move to T2T within 10 sessions is 13% vs 5%. | Risk control only, no return edge. |
+| Buy stocks leaving T2T (BE→EQ) for a "20–40% liquidity-restoration rally" | Median +1.3% over 5 sessions and +1.5% over 20 (n=2,289). Only 10% gained ≥20% in 5 sessions. Negative in 2026. | Reject. |
+| Pre-open limit order at the UC price, sent at 9:00:00, to win time priority on news | Since 7-Sep-2026 NSE matches market orders ahead of limit orders in the pre-open. You only get filled when supply appears, and buying at the UC lost 1% per trade (§2.8). | Reject. |
 
 ---
 

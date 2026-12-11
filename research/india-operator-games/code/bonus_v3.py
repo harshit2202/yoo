@@ -107,6 +107,10 @@ def make_trades(src, px, dates, sym, liq, uc_lock, lc_lock, ev, R, kind, opx=Non
         row["lc_exit"] = bool(lc_lock[t]) or bool(lc_lock[t + lag])
         row["entry7"] = dates[t - 7]; row["exit_real"] = dates[max(j0, jb)]
         row["pre_run"] = px[t - 7] / px[max(s_of[t], t - 27)] - 1      # momentum into the entry
+        row["pre60"] = px[t - 10] / px[t - 70] - 1 if t - 70 >= s_of[t] else np.nan   # ~3-month run before T-10
+        row["exit_t2"] = px[t - 2] / px[t - 10] - 1 - slip if not np.isnan(row.get("r10", np.nan)) else np.nan
+        row["t2_t1"] = px[t - 1] / px[t - 2] - 1
+        row["t3_t2"] = px[t - 2] / px[t - 3] - 1
         row["post20"] = px[t + 20] / px[t] - 1 if t + 20 < e_of[t] else np.nan
         out.append(row)
         # daily MTM path for the k=7 realistic trade: value per unit stake by date
