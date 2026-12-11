@@ -33,6 +33,12 @@ weakened after Oct-2024 (see §2.6).*
    Most of this was earned in the 2021–24 small-cap boom. In 2017–20 the combined book made +1% to +16% a year.
    In 2026 so far, the long leg is negative and the short leg is still positive. Expect high returns in manias
    and roughly flat years otherwise.
+5. **Update, Dec-2026** ([NEON_REVIEW.md](NEON_REVIEW.md)):
+   - The run-up long is decaying: +6.5% in 2024, +2.4% in 2025, −1.4% in 2026 so far (n=28).
+   - The T+1 intraday short is still positive every year. In 2026: +2.1%, 81% wins.
+   - Make the short the main engine, and run the long leg small until its live record turns positive.
+   - The review also covers why the common "order-win scanner + preferential-allotment ride" playbook doesn't
+     hold up, and which small-holder edges to add.
 
 No colocation or speed is needed. Every order is placed at the open or the close, from a list you build once a
 day. The scanner in `code/scan_calendar.py` produces that list.
