@@ -39,6 +39,12 @@ weakened after Oct-2024 (see §2.6).*
    - Make the short the main engine, and run the long leg small until its live record turns positive.
    - The review also covers why the common "order-win scanner + preferential-allotment ride" playbook doesn't
      hold up, and which small-holder edges to add.
+6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
+   - Ex-Date Fade (grounded, the main engine).
+   - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).
+   - Preferential Smart-Money Calendar (aspirational).
+   - SME→Mainboard Migration Hunter (aspirational). In our data the abnormal run-up from T−60 to T was +32.5%
+     (n=27), but the sample has look-ahead bias.
 
 No colocation or speed is needed. Every order is placed at the open or the close, from a list you build once a
 day. The scanner in `code/scan_calendar.py` produces that list.
