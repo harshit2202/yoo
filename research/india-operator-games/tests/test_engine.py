@@ -296,3 +296,14 @@ def test_card_uses_mis_and_fno():
     assert verdict == "SKIP IT" and "not on Zerodha's MIS list" in card
     card, verdict = _card("BOSCHLTD", None, None)                       # without the lists: ask the broker app
     assert "❓ price band ?" in card and "check in the app" in card
+
+
+def test_real_nse_corporate_actions_download():
+    """NSE's own CSV (Corporate Actions, Equity, 28-Nov to 13-Dec-2026), unchanged."""
+    p = FIX / "CF-CA-equities-28-11-2026-to-13-12-2026.csv"
+    assert rev.classify(p) == "actions"
+    a = _acts(p)
+    assert sorted(a.index) == ["INTERARCH", "KAPSTON", "SPAL", "TECHM"]   # dividends, buybacks, G-secs ignored
+    assert a.loc["KAPSTON", "R"] == pytest.approx(5)                   # "From Rs 5 /- Per Share To Re 1/-"
+    assert a.loc["TECHM", "kind"] == "bonus" and a.loc["TECHM", "R"] == pytest.approx(2)
+    assert a.loc["SPAL", "ex_date"] == pd.Timestamp("2026-12-10")

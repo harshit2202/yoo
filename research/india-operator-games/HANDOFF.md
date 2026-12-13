@@ -72,3 +72,10 @@ Setup: `pip install -r requirements.txt`.
   2027 holidays are in, and the evening run warns about dates past 31-Dec-2026.
 - Still to do for Task 1: check the parsers on the first real corporate-actions, announcements, `sec_list.csv`
   and surveillance downloads, and swap those real rows into `tests/fixtures/`.
+- NSE's site now answers at **nseindia.in** (nseindia.com redirects there; the domain is registered to NSE since 2017,
+  same Akamai name servers). All Reports lists `sec_bhavdata_full_DDMMYYYY.csv`, `sec_list_DDMMYYYY.csv` (full
+  price-band list), `REG1_INDDDMMYY.csv` (surveillance indicators) and `eq_band_changes_DDMMYYYY.csv` for the last
+  few sessions, with a "Multiple file Download" button. In the app's browser pane, NSE's "Download (.csv)" buttons
+  open a new tab, which works only from your own click.
+- NSE's forthcoming list on 13-Dec showed Bosch only as a 10 → 2 split (no separate bonus row). The trade rules
+  don't change (a split is full size either way), but check the Bosch filing before 24-Dec.
