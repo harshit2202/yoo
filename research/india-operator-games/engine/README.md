@@ -47,6 +47,7 @@ cp engine/config.example.json private/config.json      # then set your account s
 | Corporate actions | Market Data → Corporate Filings → **Corporate Actions**, Equity. Range: about 7 days back to 30 days ahead. **Download (.csv)** | Strategy 1 |
 | Announcements | Corporate Filings → **Announcements**, Equity. **1D** each evening (**1W** on the first night or after a break). **Download (.csv)** | Strategy 3 |
 | Bhavcopy | Market Data → **All Reports** → Equities → the full bhavcopy for the last session (`sec_bhavdata_full_DDMMYYYY.csv`, or the UDiFF zip `BhavCopy_NSE_CM_…zip`) | prices and liquidity |
+| Bands, band changes, surveillance | Same **All Reports** page: tick **CM - Price Band complete list** (`sec_list_DDMMYYYY.csv`), **Price Band changes from next trade date** (`eq_band_changes_DDMMYYYY.csv`) and **Surveillance Indicator New** (`REG1_INDDDMMYY.csv`) with the bhavcopy, then **Multiple file Download** (one zip) | Strategy 1 checks |
 | Price bands (optional) | All Reports → Equities → **sec_list.csv** (security-wise price bands) | Strategy 1 band check |
 | Surveillance lists (optional) | Surveillance → **ASM / GSM / ESM** → download each list (keep "ASM", "GSM" or "ESM" in the file name) | red-flag checks |
 
@@ -120,6 +121,23 @@ and an order ticket for each Strategy 1 trade. `scoreboard.py` sends the weekly 
 The full report stays in `private/reports/`.
 Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
 Messages go only to your own chat. Nothing is posted anywhere public.
+
+## Automatic runs on your Mac (three times a trading day)
+
+```
+python engine/autorun.py install      # once; again after changing "schedule" in private/config.json
+python engine/autorun.py status       # what is scheduled, last log lines
+python engine/autorun.py uninstall
+```
+Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
+- **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades, sends the TL;DR and order ticket.
+- **14:00, buy-back reminder:** only on days with a Strategy 1 trade: buy back between 3:00 and 3:18 pm, cancel the stop.
+- **Evening (every 15 minutes, 18:30–23:45):** once new NSE files are in Downloads and have stopped changing for
+  10 minutes, it runs the routine for the next session and sends the TL;DR. At 19:30, if nothing has arrived,
+  it sends the download steps.
+
+The NSE downloads still need your clicks. The Mac must be on and awake; a run missed while it sleeps is skipped
+(the morning check is never sent after 09:10). Logs: `private/logs/autorun.log`.
 
 ## Settings (`config.json`, copy from `config.example.json`)
 

@@ -265,13 +265,13 @@ def short_warning(w):
     return re.split(r"[:;.(]", w, maxsplit=1)[0].strip()
 
 
-def phone_summary(brief, sess, warn=(), s3_live=False):
+def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR"):
     """Two short messages for Telegram: a TL;DR, and an order ticket for each Strategy 1 trade to place.
     `brief` is the JSON the engine writes with --brief."""
     items = brief.get("items", [])
     s1 = [b for b in items if b["strategy"] == 1]
     s3 = [b for b in items if b["strategy"] == 3]
-    lines = [f"**{sess:%a %d %b} · TL;DR**"]
+    lines = [f"**{sess:%a %d %b} · {title}**"]
     trades = [b for b in s1 if b["verdict"] != "SKIP IT"]
     for b in trades:
         guard = (f"Skip if 9:07 price > {_rs(b['skip_above'])}. " if b.get("skip_above") else
@@ -490,6 +490,11 @@ def main(argv=None):
         if ln.startswith("warning:"):
             warn.append(ln[len("warning: "):])
 
+    bj = out.with_suffix(".json")                     # keep the heads-up lines with the verdicts (autorun.py)
+    if bj.exists():
+        b = json.loads(bj.read_text())
+        b["warnings"] = warn
+        bj.write_text(json.dumps(b, indent=1, ensure_ascii=False))
     state.update(last_session=f"{sess:%Y-%m-%d}", last_report=str(out))
     if anns:   # only a run that read announcements moves the "read filings since" mark
         state["last_run"] = f"{today:%Y-%m-%d}"

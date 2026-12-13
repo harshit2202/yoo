@@ -79,3 +79,6 @@ Setup: `pip install -r requirements.txt`.
   open a new tab, which works only from your own click.
 - NSE's forthcoming list on 13-Dec showed Bosch only as a 10 → 2 split (no separate bonus row). The trade rules
   don't change (a split is full size either way), but check the Bosch filing before 24-Dec.
+- 14-Dec-2026: Telegram bot (@india_filings_engine_bot, token in git-ignored .env) gets a short TL;DR and an order
+  ticket. engine/autorun.py runs Mon–Fri on the user's Mac via launchd (user asked for 3 runs a day): 08:50
+  morning check, 14:00 buy-back reminder, evening watcher 18:30–23:45 with a 19:30 download reminder.

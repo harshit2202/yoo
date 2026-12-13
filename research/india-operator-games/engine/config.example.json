@@ -29,5 +29,12 @@
     "2027-03-26",
     "2027-04-14"
   ],
-  "_comment": "Copy to private/config.json and set account_rupees. Holidays: NSE's 2026 list (with the 15-Jan-2026 special closure); for 2027 only the fixed-date ones until NSE publishes its list, usually in mid-December. Then add them and move holidays_official_through to 2027-12-31."
+  "_comment": "Copy to private/config.json and set account_rupees. Holidays: NSE's 2026 list (with the 15-Jan-2026 special closure); for 2027 only the fixed-date ones until NSE publishes its list, usually in mid-December. Then add them and move holidays_official_through to 2027-12-31.",
+  "schedule": {
+    "morning": "08:50",
+    "afternoon": "14:00",
+    "evening_reminder": "19:30",
+    "evening_from": "18:30",
+    "evening_until": "23:45"
+  }
 }
