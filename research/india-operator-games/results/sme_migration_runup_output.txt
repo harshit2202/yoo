@@ -1,0 +1,27 @@
+migrations with a price path: 31
+r60    n=27 mean= +28.5% med= +18.8% positive= 78%
+abn60  n=27 mean= +32.5% med= +26.4% positive= 85%
+r40    n=28 mean= +31.5% med= +23.0% positive= 82%
+abn40  n=28 mean= +34.1% med= +20.5% positive= 89%
+r20    n=30 mean= +17.6% med=  +6.8% positive= 70%
+r10    n=30 mean= +13.4% med=  +9.1% positive= 80%
+r7     n=31 mean= +13.1% med=  +9.1% positive= 81%
+r3     n=31 mean=  +7.9% med=  +6.6% positive= 90%
+post5  n=31 mean=  +0.8% med=  +0.7% positive= 55%
+post20 n=30 mean=  +4.6% med=  +0.2% positive= 57%
+before 2025-06-01  n=13 r60 mean=+44.0% med=+32.6% | abn60 mean=+46.3% med=+31.6% beat= 85% | post20 med= +4.3%
+from 2025-06-01    n=14 r60 mean=+14.1% med=+16.0% | abn60 mean=+19.8% med=+21.9% beat= 86% | post20 med= -1.5%
+before 2025-09-01  n=18 r60 mean=+33.6% med=+25.7% | abn60 mean=+35.5% med=+26.5% beat= 83% | post20 med= +5.0%
+from 2025-09-01    n= 9 r60 mean=+18.4% med=+13.2% | abn60 mean=+26.6% med=+26.4% beat= 89% | post20 med= -5.6%
+
+short windows by cohort (raw, before costs):
+  T-7 -> T  before 2025-06-01  n=17 mean=+15.4% med=+11.1% win= 82%
+  T-7 -> T  from 2025-06-01    n=14 mean=+10.3% med= +4.1% win= 79%
+  T-3 -> T  before 2025-06-01  n=17 mean= +9.3% med= +7.3% win= 94%
+  T-3 -> T  from 2025-06-01    n=14 mean= +6.2% med= +4.0% win= 86%
+  T-1 -> T  before 2025-06-01  n=17 mean= +1.8% med= +1.8% win= 59%
+  T-1 -> T  from 2025-06-01    n=14 mean= +1.9% med= +0.9% win= 50%
+
+sleeve: half the sleeve in each event, buy at the T-k close, sell at the T close, cost 1.5%:
+  T-3: 2022: +24% (4 events)  2023: +31% (8 events)  2024: +8% (3 events)  2025: +27% (14 events)  2026: +17% (2 events)
+  T-1: 2022: +2% (4 events)  2023: +8% (8 events)  2024: -10% (3 events)  2025: -1% (14 events)  2026: +7% (2 events)

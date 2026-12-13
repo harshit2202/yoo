@@ -53,8 +53,8 @@ weakened after Oct-2024 (see §2.6).*
    - **Enter with a pre-open limit order after checking the indicative price.** Pre-open market orders can't be
      cancelled after 9:05. Waiting until 9:16 gives away edge, because the fade is front-loaded.
    - **Size per name, not per day:** at most 50% of the account in one name, and leverage only on F&O stocks.
-     - Backtest: about +47% a year at 1× and 0.8% costs (max drawdown −15%).
-     - The return is lumpy: +142% in 2024, +16% in 2023.
+     - Backtest of the exact v2 rules: about +44% a year at 1× and 0.8% costs (max drawdown −11%).
+     - The return is lumpy: +119% in 2024, +13% in 2023, +38% in 2025.
    - **The SME migration sleeve is downgraded.** SEBI proposes a one-share trading lot for every SME stock.
 
 No colocation or speed is needed. Every order is placed at the open or the close, from a list you build once a

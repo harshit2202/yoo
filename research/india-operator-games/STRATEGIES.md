@@ -87,17 +87,22 @@ only for the record date sell into the open, and the stock fades from open to cl
 | 2 | 20 live trades, net mean ≥ +0.8% | 100% of the account, 1×, at most 50% per name |
 | 3 | 50 live trades, net mean ≥ +1.0%, live max drawdown ≤ 15% | Up to 2×, F&O stocks only (they have no fixed circuit) |
 
-**What to expect** (backtest with neon's penalty, 4% stop, 1×, at most 50% per name;
-[ROUND2.md §3.3](ROUND2.md)).
+**What to expect** (backtest of exactly these rules: splits at 50% of the account, bonuses at 25%, 4% stop, neon's
+penalty, Oct-2022 to Mar-2026; [ROUND2.md §5](ROUND2.md)).
 - About 86 trading days a year.
-- About +47% a year at 0.8% all-in costs (max drawdown −15%), or +72% at 0.5% (−13%). Splits alone make +48% at
-  0.8% costs, with a −8% max drawdown.
-- **The return is lumpy:**
-  - 2023: +16%
-  - 2024: +142%
-  - 2025: +31%
-  - Jan–Mar 2026: −1%
-- A hot year can double the account. A quiet year gives +15% to +30%. **Your fills decide where you land.**
+- **No leverage:**
+  - about **+44% a year** at 0.8% all-in costs (max drawdown −11%);
+  - +62% at 0.5% costs (−9%);
+  - +33% at 1.0% costs (−13%).
+- **The return is lumpy** (0.8% costs):
+  - 2023: +13%
+  - 2024: +119%
+  - 2025: +38%
+  - Jan–Mar 2026: −2%
+- **Stage 3** (2× on F&O-size names): about +62% a year (max drawdown −15%), and +169% in 2024.
+- **Out-of-sample**, late-March to July 2026: 16 liquid trades averaged +1.87% with 81% winners. The account made
+  +9.8% in about 4 months.
+- **Your fills decide where you land.**
 
 **Risks.**
 - Events dry up in a weak market: there were 23 events in H1-2026 against 59 in H1-2025.
@@ -313,8 +318,14 @@ The run-up starts about 3 months before the move. After migration there is no ed
      ([SEBI WG report](https://www.sebi.gov.in/sebi_data/commondocs/oct-2026/WG%20Report%20for%20Review%20of%20SME%20Provisions_p.pdf)).
    - SEBI's 14-Oct-2026 consultation paper follows it. If SEBI notifies the one-share SME lot, close the sleeve.
 
-**What to expect** (**estimate**, revised in round 2): about 10 events a year, +10–20% per success, a good year
-+80% on the sleeve, a bad year −40%. The risks:
+**What to expect** (revised in round 2; [ROUND2.md §3.5](ROUND2.md)).
+- **If you buy at least 3 trading days before the first main-board day:**
+  - since mid-2025, +6.2% per event on average (median +4.0%, 86% winners) before about 1.5% of costs;
+  - a sleeve putting half its money into each event made +8% to +31% a year (2023–2025).
+- **If you only hear the day before, nothing is left after costs.**
+- The longer pipeline hold (from about 60 days out) made +14% per event since mid-2025, but that number has
+  look-ahead bias.
+- Estimate a bad year at −20%. The risks:
 - Illiquid exits.
 - Operator stocks.
 - Capital tied up for months.
@@ -327,14 +338,18 @@ These scenario returns are **estimates**, not backtests.
 
 | Sleeve | Weight | Bad year | Base | Good year |
 |---|---|---|---|---|
-| 1 Ex-Date Fade (v2) | 60% | −5% | +40% | +140% |
+| 1 Ex-Date Fade (v2) | 60% | −5% | +40% | +120% |
 | 2 Small-Holder Stack | 15% (plus family PANs) | +5% | +15% | +25% |
 | 3 Preferential Calendar | 15% (paper first) | −40% | +15% | +150% |
-| 4 Migration Hunter | 10% | −40% | +10% | +80% |
-| **Portfolio** | 100% | **about −12%** | **about +30%** | **about +118%** |
+| 4 Migration Hunter | 10% | −20% | +10% | +30% |
+| **Portfolio** | 100% | **about −10%** | **about +30%** | **about +100%** |
 
-*Round 2 weights. Strategy 1's good year matches its 2024 backtest (+142% at 0.8% costs, 1×), and its base year
-sits between 2023 and 2025 ([ROUND2.md §3.3](ROUND2.md)).*
+*Round 2 weights.*
+- Strategy 1's figures come from its v2 backtest: +44% CAGR at 0.8% costs, with 2024 +119% and 2023 +13%.
+- Strategy 4's come from the T−3 trade: +8% to +31% a year.
+- Strategies 2 and 3 are estimates.
+- At Stage 3, Strategy 1 backtests at +62% a year. The portfolio's base then rises to about +40% and its good year
+  to about +130% ([ROUND2.md §5–6](ROUND2.md)).
 
 - **2× a year is a good-year outcome.** The plan tries to make a good year more likely and keep a bad year
   survivable.

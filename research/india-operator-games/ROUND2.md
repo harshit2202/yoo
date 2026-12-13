@@ -139,6 +139,21 @@ NSE raised its migration bar for applications from 1-May-2025.
 - The drift after migration turned negative, so sell on or before migration day.
 - The look-ahead caveat from STRATEGIES.md still applies: the sample contains only moves that happened.
 
+**Trades you can time from public notices.** The exchange's approval usually comes a few days before T, but for
+Beta Drugs it came at T−1. Raw returns, before about 1.5% of SME costs:
+
+| Window | Before Jun-2025 | From Jun-2025 |
+|---|---|---|
+| T−7 → T | +15.4% mean, 82% win (n=17) | +10.3% mean, median +4.1%, 79% win (n=14) |
+| T−3 → T | +9.3% mean, 94% win | +6.2% mean, median +4.0%, 86% win |
+| T−1 → T | +1.8% mean, 59% win | +1.9% mean, 50% win |
+
+- **A sleeve that puts half its money into each event, from the T−3 close to the T close (1.5% costs):**
+  - 2023: +31% (8 events)
+  - 2024: +8% (3 events)
+  - 2025: +27% (14 events)
+- **If you only hear the day before (T−1), nothing is left after costs.**
+
 ## 4. What neon missed: SEBI's SME paper
 
 [SEBI's consultation paper of 14-Oct-2026](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1791972839578.pdf)
@@ -159,6 +174,23 @@ Comments closed on 4-Nov-2026. I found no approval or notification yet
 [The Policy Edge](https://www.policyedge.in/p/sebi-proposes-new-size-test-for-sme-ipos-and-one-share-trading)).
 
 ## 5. Strategy 1, version 2
+
+**Returns of exactly these rules** (`code/short_leg_stress.py`, "FINAL v2 book").
+- Setup: liquid filter; at most 2 names a day, splits first; 50% of the account per split and 25% per bonus;
+  4% stop; neon's auction penalty; Oct-2022 to Mar-2026.
+
+| Version | Cost per trade | CAGR | Max drawdown | 2023 | 2024 | 2025 | Jan–Mar 2026 |
+|---|---|---|---|---|---|---|---|
+| 1×, no leverage | 0.5% | +62% | −9% | +22% | +152% | +60% | +1% |
+| 1×, no leverage | 0.8% | **+44%** | −11% | +13% | +119% | +38% | −2% |
+| 1×, no leverage | 1.0% | +33% | −13% | +7% | +100% | +26% | −3% |
+| Stage 3 (2× on names trading ≥ ₹50 cr a day) | 0.8% | +62% | −15% | +17% | +169% | +65% | −3% |
+
+- Stage 3 uses names trading ≥ ₹50 cr a day as a stand-in for F&O stocks, because we have no F&O flag. They
+  are 30% of the trades.
+- **Out-of-sample** (late-March to July 2026, after the panel ends): 16 liquid trades.
+  - Average trade +1.87%, with 81% winners.
+  - The account made +9.8% in about 4 months at 0.8% costs.
 
 1. **What to trade.**
    - Splits, including bonus + split combinations: T+1 and T+2 at full size.
@@ -194,8 +226,8 @@ Comments closed on 4-Nov-2026. I found no approval or notification yet
 | 2 | 20 live trades, net mean ≥ +0.8% | 100% of the account, 1×, at most 50% per name |
 | 3 | 50 live trades, net mean ≥ +1.0%, max drawdown ≤ 15% | Up to 2×, F&O stocks only |
 
-**Planning number:** about +45% a year at 1× (0.8% costs), with a max drawdown near 15%. A hot year like 2024 can
-double the account. A quiet year gives +15% to +30%.
+**Planning number:** about +44% a year at 1× (0.8% costs), with a max drawdown near 11%. A hot year like 2024
+doubles the account. Other years gave +13% to +38%.
 
 ## 6. The other three strategies
 
@@ -209,17 +241,17 @@ double the account. A quiet year gives +15% to +30%.
   - Stop the sleeve if SEBI notifies the one-share SME lot.
   - On BSE, fewer and larger companies will qualify under the 2-Dec-2026 bar.
 
-| Sleeve | Weight | Bad year | Base | Good year |
-|---|---|---|---|---|
-| 1 Ex-Date Fade (v2) | 60% | −5% | +40% | +140% |
-| 2 Small-Holder Stack | 15% (plus family PANs) | +5% | +15% | +25% |
-| 3 Preferential Calendar | 15% (paper first) | −40% | +15% | +150% |
-| 4 Migration Hunter | 10% | −40% | +10% | +80% |
-| **Portfolio** | 100% | **about −12%** | **about +30%** | **about +118%** |
+| Sleeve | Weight | Bad year | Base | Good year | Where the numbers come from |
+|---|---|---|---|---|---|
+| 1 Ex-Date Fade (v2) | 60% | −5% | +40% | +120% | Backtest: +44% CAGR at 0.8% costs; 2024 +119%, 2023 +13% |
+| 2 Small-Holder Stack | 15% (plus family PANs) | +5% | +15% | +25% | Estimate |
+| 3 Preferential Calendar | 15% (paper first) | −40% | +15% | +150% | Estimate, no backtest possible |
+| 4 Migration Hunter | 10% | −20% | +10% | +30% | Backtest of the T−3 trade: +8% to +31% a year |
+| **Portfolio** | 100% | **about −10%** | **about +30%** | **about +100%** | |
 
-- These scenario returns are estimates.
-- Strategy 1's good year matches 2024 (+142% at 0.8% costs).
-- Its base year sits between 2023 and 2025.
+- Strategy 1's bad year is a quiet year with costs. Its base is its backtest CAGR, rounded down.
+- At Stage 3, with leverage on F&O stocks, Strategy 1 backtests at +62% a year (+169% in 2024). The portfolio's
+  base then rises to about +40% and its good year to about +130%.
 - **Doubling remains a good-year outcome.**
 
 ## 7. Next 14 days

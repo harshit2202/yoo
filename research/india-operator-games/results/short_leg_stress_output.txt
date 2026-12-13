@@ -169,3 +169,14 @@ ANANDRATHI 2026-06-03    2  +69.938 -0.003        +0.008        +0.007
   cost 0.5% splits only : 2022: +3%  2023: +15%  2024: +117%  2025: +62%  2026: +0%
   cost 0.8% all         : 2022: +0%  2023: +16%  2024: +142%  2025: +31%  2026: -1%
   cost 0.8% splits only : 2022: +2%  2023: +10%  2024: +98%  2025: +46%  2026: -2%
+
+=== FINAL v2 book (F3; splits 50%/name, bonuses 25%/name; max 2 names/day; 4% stop; neon's penalty) ===
+  1x                                         cost 0.5%: CAGR +62.3% maxDD  -9.4% trades 355 | 2022: +2%  2023: +22%  2024: +152%  2025: +60%  2026: +1%
+  1x                                         cost 0.8%: CAGR +44.1% maxDD -10.8% trades 355 | 2022: +1%  2023: +13%  2024: +119%  2025: +38%  2026: -2%
+  1x                                         cost 1.0%: CAGR +33.1% maxDD -12.7% trades 355 | 2022: +0%  2023: +7%  2024: +100%  2025: +26%  2026: -3%
+  stage-3 proxy: 2x on >= Rs50 cr/day names  cost 0.5%: CAGR +88.7% maxDD -10.7% trades 355 | 2022: +1%  2023: +28%  2024: +224%  2025: +100%  2026: +1%
+  stage-3 proxy: 2x on >= Rs50 cr/day names  cost 0.8%: CAGR +61.8% maxDD -15.1% trades 355 | 2022: -1%  2023: +17%  2024: +169%  2025: +65%  2026: -3%
+  stage-3 proxy: 2x on >= Rs50 cr/day names  cost 1.0%: CAGR +45.9% maxDD -18.0% trades 355 | 2022: -2%  2023: +10%  2024: +138%  2025: +45%  2026: -5%
+  share of F3 trades in names >= Rs50 cr/day: 30%
+  out-of-sample Apr-Jul 2026 (16 trades, liquid only), cost 0.5%: mean trade +1.87%, win 81%, account return +11.5% over ~4 months
+  out-of-sample Apr-Jul 2026 (16 trades, liquid only), cost 0.8%: mean trade +1.87%, win 81%, account return +9.8% over ~4 months

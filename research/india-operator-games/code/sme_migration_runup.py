@@ -21,7 +21,7 @@ for _, e in m.iterrows():
         continue
     k = k[0]
     rec = dict(symbol=e.symbol, T=e.date)
-    for lag in (60, 40, 20, 10, 7, 3):
+    for lag in (60, 40, 20, 10, 7, 5, 3, 2, 1):
         if k - lag < 0:
             continue
         a, b = g.date[k - lag], g.date[k]
@@ -47,3 +47,16 @@ for cut in ("2025-06-01", "2025-09-01"):
         print(f"{lab:18s} n={len(x):2d} r60 mean={x.mean():+6.1%} med={x.median():+6.1%} | "
               f"abn60 mean={a.mean():+6.1%} med={a.median():+6.1%} beat={(a > 0).mean():4.0%} | "
               f"post20 med={g['post20'].dropna().median():+6.1%}")
+
+# FINAL: short-window trades you can time from public notices (exchange approval usually comes days before T;
+# for Beta Drugs it came at T-1). Cost 1.5% round trip for SME spreads and charges.
+COST = 0.015
+print("\nshort windows by cohort (raw, before costs):")
+for lag in (7, 3, 1):
+    for lab, g in (("before 2025-06-01", t[t["T"] < "2025-06-01"]), ("from 2025-06-01", t[t["T"] >= "2025-06-01"])):
+        x = g[f"r{lag}"].dropna()
+        print(f"  T-{lag} -> T  {lab:18s} n={len(x):2d} mean={x.mean():+6.1%} med={x.median():+6.1%} win={(x > 0).mean():4.0%}")
+print(f"\nsleeve: half the sleeve in each event, buy at the T-k close, sell at the T close, cost {COST:.1%}:")
+for lag in (3, 1):
+    yr = t.dropna(subset=[f"r{lag}"]).assign(y=lambda d: d["T"].dt.year).groupby("y")[f"r{lag}"]
+    print(f"  T-{lag}: " + "  ".join(f"{y}: {np.prod(1 + 0.5 * (g - COST)) - 1:+.0%} ({len(g)} events)" for y, g in yr))

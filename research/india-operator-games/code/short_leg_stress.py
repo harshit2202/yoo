@@ -208,3 +208,39 @@ for cost in (0.005, 0.008):
         daily = (w * (g.r - cost)).groupby(g.tdate).sum()
         yr = (1 + daily).groupby(daily.index.year).prod() - 1
         print(f"  cost {cost:.1%} {lab:12s}: " + "  ".join(f"{y}: {v:+.0%}" for y, v in yr.items()))
+
+# ---- FINAL: the exact v2 book (splits full size, bonuses half size) -------------------------------------
+# F3 filter, at most 2 names a day (splits first, then the most liquid), 50% of the account per split name,
+# 25% per bonus name, 1x, 4% stop, neon's auction penalty. Stage-3 proxy: 2x on names trading >= Rs50 cr/day
+# (we have no F&O flag; F&O stocks usually trade far more than that).
+def book_v2(g, cost, big_lev=1.0, big=50.0):
+    g = g.assign(is_split=(g.kind == "split").astype(int))
+    g = g.sort_values(["tdate", "is_split", "liq"], ascending=[True, False, False]).groupby("tdate").head(2)
+    n = g.groupby("tdate").r.transform("size")
+    w = np.minimum(1.0 / n, 0.5) * np.where(g.kind == "bonus", 0.5, 1.0) * np.where(g.liq >= big, big_lev, 1.0)
+    daily = (w * (g.r - cost)).groupby(g.tdate).sum()
+    yrs = (g.tdate.max() - g.tdate.min()).days / 365.25
+    eq = (1 + daily).cumprod()
+    yr = (1 + daily).groupby(daily.index.year).prod() - 1
+    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax() - 1).min(), yr, len(g)
+
+
+print("\n=== FINAL v2 book (F3; splits 50%/name, bonuses 25%/name; max 2 names/day; 4% stop; neon's penalty) ===")
+for lab, kw in (("1x", {}), ("stage-3 proxy: 2x on >= Rs50 cr/day names", {"big_lev": 2.0})):
+    for cost in (0.005, 0.008, 0.010):
+        cagr, mdd, yr, ntr = book_v2(f3, cost, **kw)
+        print(f"  {lab:42s} cost {cost:.1%}: CAGR {cagr:+6.1%} maxDD {mdd:+6.1%} trades {ntr} | "
+              + "  ".join(f"{y}: {v:+.0%}" for y, v in yr.items()))
+print(f"  share of F3 trades in names >= Rs50 cr/day: {(f3.liq >= 50).mean():.0%}")
+
+# out-of-sample: late-Mar to Jul-2026 events after the panel (kind from the ratio: 5x/10x = split, else bonus)
+h = h.merge(hold[["symbol", "exdate", "R"]].assign(exdate=lambda x: x.exdate.dt.date), on=["symbol", "exdate"])
+h = h[h.liq >= 2].copy()
+h["kind"] = np.where(h.R >= 5, "split", "bonus")
+h["r"] = np.where(h.high_vs_open >= 0.04, -0.045, h.short)
+h["tdate"] = pd.to_datetime(h.exdate) + pd.to_timedelta(h.day, unit="D")   # ordering only
+for cost in (0.005, 0.008):
+    w = np.where(h.kind == "bonus", 0.25, 0.5)
+    tot = np.prod(1 + w * (h.r - cost)) - 1
+    print(f"  out-of-sample Apr-Jul 2026 ({len(h)} trades, liquid only), cost {cost:.1%}: "
+          f"mean trade {h.r.mean():+.2%}, win {(h.r > 0).mean():.0%}, account return {tot:+.1%} over ~4 months")
