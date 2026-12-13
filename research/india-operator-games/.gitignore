@@ -3,3 +3,5 @@ engine/report_*.md
 .env
 *.env
 __pycache__/
+.venv/
+.pytest_cache/

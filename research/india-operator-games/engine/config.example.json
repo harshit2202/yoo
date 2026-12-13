@@ -4,6 +4,10 @@
   "s3_mode": "paper",
   "s3_sleeve_rupees": 15000,
   "lookback_days": 1,
+  "downloads_dir": "~/Downloads",
+  "downloads_max_age_hours": 36,
+  "bhav_sessions": 20,
+  "holidays_official_through": "2026-12-31",
   "holidays": [
     "2026-01-15",
     "2026-01-26",
@@ -15,10 +19,15 @@
     "2026-05-01",
     "2026-05-28",
     "2026-06-26",
+    "2026-09-14",
     "2026-10-02",
+    "2026-10-20",
     "2026-11-10",
+    "2026-11-24",
     "2026-12-25",
-    "2027-01-26"
+    "2027-01-26",
+    "2027-03-26",
+    "2027-04-14"
   ],
-  "_comment": "Copy to config.json. lookback_days=1 when you run it every evening. Replace 'holidays' with NSE's official list (Jan-Aug 2026 here come from our data; Sep-Dec only the ones we could confirm)."
+  "_comment": "Copy to private/config.json and set account_rupees. Holidays: NSE's 2026 list (with the 15-Jan-2026 special closure); for 2027 only the fixed-date ones until NSE publishes its list, usually in mid-December. Then add them and move holidays_official_through to 2027-12-31."
 }

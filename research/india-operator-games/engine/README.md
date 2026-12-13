@@ -28,23 +28,48 @@ It uses the rules in [../RULEBOOK.md](../RULEBOOK.md). Python 3 with pandas and 
 
 ## Every evening (about 10 minutes)
 
-**1. Download from nseindia.com** into one folder. Each page has a "Download (.csv)" button.
+**One-time setup** (from `research/india-operator-games`):
+```
+pip install -r requirements.txt
+mkdir -p private/inbox private/data private/reports
+cp engine/config.example.json private/config.json      # then set your account size and NSE's holidays
+```
+`private/` is git-ignored: your config, downloads, reports and logs never reach the public repo.
+
+**1. Download from nseindia.com in your normal browser.** Leave the files in Downloads (or drop them in
+`private/inbox/`). The script recognises each file by its columns, so the file names don't matter.
 
 | File | Where on NSE | Needed for |
 |---|---|---|
-| Corporate actions | Companies Listing → Corporate Filings → **Corporate Actions**, next 30 days | Strategy 1 |
-| Announcements | Corporate Filings → **Announcements**, today | Strategy 3 |
-| Bhavcopy | Market Data → **All Reports** → Equities → full bhavcopy, today's. Keep the last 20 days if you can. | prices and liquidity |
+| Corporate actions | Market Data → Corporate Filings → **Corporate Actions**, Equity. Range: about 7 days back to 30 days ahead. **Download (.csv)** | Strategy 1 |
+| Announcements | Corporate Filings → **Announcements**, Equity. **1D** each evening (**1W** on the first night or after a break). **Download (.csv)** | Strategy 3 |
+| Bhavcopy | Market Data → **All Reports** → Equities → the full bhavcopy for the last session (`sec_bhavdata_full_DDMMYYYY.csv`, or the UDiFF zip `BhavCopy_NSE_CM_…zip`) | prices and liquidity |
 | Price bands (optional) | All Reports → Equities → **sec_list.csv** (security-wise price bands) | Strategy 1 band check |
-| Surveillance lists (optional) | Surveillance → **ASM / GSM / ESM** → download | red-flag checks |
+| Surveillance lists (optional) | Surveillance → **ASM / GSM / ESM** → download each list (keep "ASM", "GSM" or "ESM" in the file name) | red-flag checks |
 
-**2. Run:**
+**2. Run one command:**
 ```
-python filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --bhav bhav/*.csv \
-    --bands sec_list.csv --surveillance asm.csv esm.csv --deals deals.csv --config config.json
+python engine/run_evening.py
+```
+It:
+- moves the NSE files it recognises from `private/inbox/` and Downloads (files from the last 36 hours) into
+  `private/data/YYYY-MM-DD/` (bhavcopies become `bhav_<trade date>.csv`; zips are kept in `originals/`);
+- uses the newest corporate actions, bands and surveillance lists, the announcements since the last run, and the
+  last 20 bhavcopies for the traded-value median;
+- runs `filings_engine.py` with `--deals engine/deals.csv` and writes `private/reports/report_<session>.md`;
+- prints "At a glance", the TAKE IT and CHECK FIRST cards, and a heads-up for anything missing or stale.
+
+Options: `--full` prints the whole report, `--no-downloads` reads only the inbox, `--today` and `--for` set the dates.
+
+Running the engine by hand still works:
+```
+python engine/filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --bhav bhav/*.csv \
+    --bands sec_list.csv --surveillance asm.csv esm.csv --deals engine/deals.csv --config private/config.json
 ```
 
-**3. Read `report_<next trading day>.md`.**
+**Tests:** `python -m pytest tests -q` (bhavcopy layouts, corporate-action and announcement parsing, the sample report).
+
+**3. Read `private/reports/report_<next trading day>.md`** when you want more than the printout.
 - It starts with an **"At a glance"** list: one line per stock with its verdict.
 - Below that come the detailed cards.
 
@@ -72,6 +97,9 @@ python filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --bhav bh
 | `s3_sleeve_rupees` | Money for Strategy 3. Each stock gets at most a quarter of it. |
 | `lookback_days` | Keep at 1 if you run it every evening |
 | `holidays` | NSE trading holidays. Replace them with NSE's official list. |
+| `holidays_official_through` | Last date covered by NSE's published list; the evening run warns past it |
+| `downloads_dir`, `downloads_max_age_hours` | Where `run_evening.py` looks for new NSE files, and how recent they must be |
+| `bhav_sessions` | Bhavcopies used for the traded-value median (20) |
 | `marquee_investors` | Names that count as "credible investor" (add your own) |
 
 ## Try it on the sample (Monday 14 Dec 2026)
