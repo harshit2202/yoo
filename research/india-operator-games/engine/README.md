@@ -131,7 +131,7 @@ python engine/autorun.py uninstall
 ```
 Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
 - **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades, sends the TL;DR and order ticket.
-- **14:00, buy-back reminder:** only on days with a Strategy 1 trade: buy back between 3:00 and 3:18 pm, cancel the stop.
+- **14:55, buy-back reminder:** only on days with a Strategy 1 trade: buy back between 3:00 and 3:18 pm, cancel the stop.
 - **Evening (every 15 minutes, 18:30–23:45):** once new NSE files are in Downloads and have stopped changing for
   10 minutes, it runs the routine for the next session and sends the TL;DR. At 19:30, if nothing has arrived,
   it sends the download steps.

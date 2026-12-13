@@ -8,7 +8,7 @@
 What each run does (Monday to Friday; NSE holidays from private/config.json are skipped):
 - morning   (default 08:50): refreshes Zerodha's intraday (MIS) list, re-checks today's trades and sends the
               TL;DR and order ticket. Skipped if the Mac wakes up too late (after 09:10).
-- afternoon (default 14:00): if there is a Strategy 1 trade today, a reminder to buy it back between 3:00 and
+- afternoon (default 14:55): if there is a Strategy 1 trade today, a reminder to buy it back between 3:00 and
               3:18 pm and cancel the stop. Silent on days with no trade. Skipped after 15:18.
 - evening   (every 15 minutes from 18:30 to 23:45): as soon as new NSE files are in Downloads (and have stopped
               changing for 10 minutes) it runs the routine for the next session and sends the TL;DR.
@@ -16,7 +16,7 @@ What each run does (Monday to Friday; NSE holidays from private/config.json are 
 
 NSE files still need your own clicks to download: NSE blocks scripts, and the rules say not to get around that.
 The Mac must be on and awake; a run missed while it sleeps is skipped, not sent late.
-Times live in private/config.json under "schedule" (for example {"morning": "08:50", "afternoon": "14:00",
+Times live in private/config.json under "schedule" (for example {"morning": "08:50", "afternoon": "14:55",
 "evening_reminder": "19:30"}); run `install` again after changing them. Logs: private/logs/autorun.log.
 """
 import argparse
@@ -41,7 +41,7 @@ import run_evening as rev  # noqa: E402
 
 LABEL = "com.filings-engine.{}"
 AGENTS = Path.home() / "Library" / "LaunchAgents"
-DEFAULT_TIMES = {"morning": "08:50", "afternoon": "14:00", "evening_reminder": "19:30",
+DEFAULT_TIMES = {"morning": "08:50", "afternoon": "14:55", "evening_reminder": "19:30",
                  "evening_from": "18:30", "evening_until": "23:45"}
 LATEST = {"morning": "09:10", "afternoon": "15:18"}
 SETTLE_MINUTES = 10
