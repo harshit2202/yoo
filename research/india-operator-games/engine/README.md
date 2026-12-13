@@ -28,6 +28,9 @@ It uses the rules in [../RULEBOOK.md](../RULEBOOK.md). Python 3 with pandas and 
 
 ## Every evening (about 10 minutes)
 
+Run it any time after about 7 pm. If you run it after midnight but before 9 am, it prepares for that same morning.
+
+
 **One-time setup** (from `research/india-operator-games`):
 ```
 pip install -r requirements.txt
@@ -99,6 +102,22 @@ python engine/scoreboard.py
 One page in `private/reports/scoreboard_<date>.md`: trades, net average, win rate, fill-vs-open and cover-vs-close
 slippage, drawdown (real account, and at full size like the backtest), whether you qualify to move up or must move
 down a stage, and the kill switches. It never changes your stage; you edit `s1_stage` yourself.
+
+## Get it on Telegram (optional, one-time setup)
+
+The evening summary (and the Saturday scoreboard) can arrive on your phone through a Telegram bot that only you use.
+1. In Telegram, open **@BotFather**, send `/newbot`, give it a name and a username ending in `bot`.
+   It replies with a token. Treat it like a password.
+2. Save the token in the git-ignored `.env` without it showing on screen:
+   ```
+   cd research/india-operator-games && read -s "T?Bot token: " && echo "TELEGRAM_BOT_TOKEN=$T" >> .env && chmod 600 .env
+   ```
+3. Open your new bot in Telegram and send it any message ("hi").
+4. `python engine/notify_telegram.py --setup` finds your chat, saves `TELEGRAM_CHAT_ID` in `.env` and sends a test message.
+
+From then on `run_evening.py` and `scoreboard.py` send their short version to the bot (`--no-telegram` to skip).
+Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
+Messages go only to your own chat. Nothing is posted anywhere public.
 
 ## Settings (`config.json`, copy from `config.example.json`)
 

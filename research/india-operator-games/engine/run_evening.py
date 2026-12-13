@@ -38,6 +38,7 @@ BASE = HERE.parent
 sys.path.insert(0, str(HERE))
 import broker_data  # noqa: E402
 import filings_engine as fe  # noqa: E402
+import notify_telegram  # noqa: E402
 
 KINDS = ("actions", "announcements", "bhav", "bands", "surveillance")
 FILED_NAME = {"actions": "corporate_actions", "announcements": "announcements", "bands": "sec_list"}
@@ -77,6 +78,10 @@ def classify(path):
         return "announcements"
     if "band" in h and "symbol" in h:
         return "bands"
+    if {"symbol", "from", "to"} <= h:                     # eq_band_changes_<ddmmyyyy>.csv
+        return "band_changes"
+    if "symbol" in h and {"gsm", "esm"} <= h:             # REG1_IND<ddmmyy>.csv (Surveillance Indicator New)
+        return "surveillance"
     if h & {"symbol", "tckrsymb"} and h & {"close", "close price", "closing price", "clspric"}:
         return "bhav"
     if surveillance_tag(Path(path).name) and any("symbol" in c for c in h):
@@ -166,7 +171,12 @@ def file_downloads(private, downloads, max_age_hours, run_date, log):
                     d = bhav_date(p)
                     dest = free_name(day_dir, f"bhav_{d.strftime('%Y-%m-%d')}" if d is not None else "bhav_undated")
                 elif kind == "surveillance":
-                    dest = free_name(day_dir, surveillance_tag(src.name) or surveillance_tag(p.name) or "SURV")
+                    tag = surveillance_tag(p.name) or surveillance_tag(src.name) or "ASM_GSM_ESM"
+                    dest = free_name(day_dir, f"surveillance_{tag}")
+                elif kind == "band_changes":
+                    m = re.search(r"(\d{2})(\d{2})(\d{4})", p.name)
+                    eff = f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else run_date.strftime("%Y-%m-%d")
+                    dest = free_name(day_dir, f"band_changes_{eff}")
                 else:
                     dest = free_name(day_dir, FILED_NAME[kind])
                 if p == src:
@@ -218,6 +228,17 @@ def announcement_files(private, since, upto):
     for day, folder in data_days(private):
         if since <= day <= upto:
             out += sorted(folder.glob("announcements*.csv"))
+    return out
+
+
+def band_changes_for(private, since, sess):
+    """eq_band_changes files that take effect after `since` and on or before the session."""
+    out = []
+    for _, folder in data_days(private):
+        for p in sorted(folder.glob("band_changes_*.csv")):
+            m = re.match(r"band_changes_(\d{4}-\d{2}-\d{2})", p.name)
+            if m and since < pd.Timestamp(m.group(1)) <= sess:
+                out.append(p)
     return out
 
 
@@ -281,6 +302,7 @@ def main(argv=None):
     ap.add_argument("--today", help="date of the downloads (default: today)")
     ap.add_argument("--for", dest="for_date", help="session to prepare for (default: next trading day)")
     ap.add_argument("--full", action="store_true", help="print the whole report")
+    ap.add_argument("--no-telegram", action="store_true", help="don't send the report to your Telegram bot")
     ap.add_argument("--offline", action="store_true",
                     help="don't fetch the public broker lists (Zerodha MIS, Fyers F&O); reuse the newest saved ones")
     a = ap.parse_args(argv)
@@ -293,7 +315,12 @@ def main(argv=None):
     cfg.update(json.load(open(cfg_path)))
     cal = fe.Cal(cfg.get("holidays", []))
     today = pd.Timestamp(a.today or datetime.now().date())
-    sess = pd.Timestamp(a.for_date) if a.for_date else cal.next_session(today)
+    if a.for_date:
+        sess = pd.Timestamp(a.for_date)
+    elif not a.today and datetime.now().hour < 9 and cal.roll(today) == today:
+        sess = today          # run after midnight, before the open: prepare for this morning
+    else:
+        sess = cal.next_session(today)
     prev_sess = prev_session(cal, sess)
 
     log, warn = [], []
@@ -376,6 +403,9 @@ def main(argv=None):
         cmd += ["--mis", str(mis[-1])]
     if fno:
         cmd += ["--fno", str(fno[-1])]
+    changes = band_changes_for(private, (band_day or today) - pd.Timedelta(days=7), sess)
+    if changes:
+        cmd += ["--band-changes"] + [str(p) for p in changes]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout[-2000:], r.stderr[-4000:], sep="\n", file=sys.stderr)
@@ -404,14 +434,25 @@ def main(argv=None):
             print("  ! " + w)
     print()
     if a.full:
-        print(text)
-        return 0
-    glance, cards = glance_and_cards(text)
-    print(glance)
-    if cards:
-        print("\n## Cards to act on (TAKE IT / CHECK FIRST)\n")
-        print("\n\n".join(cards))
-    print("\n*Research, not investment advice. Check every number in your broker app before trading.*")
+        short = text
+    else:
+        glance, cards = glance_and_cards(text)
+        short = glance
+        if cards:
+            short += "\n\n## Cards to act on (TAKE IT / CHECK FIRST)\n\n" + "\n\n".join(cards)
+        short += "\n\n*Research, not investment advice. Check every number in your broker app before trading.*"
+    print(short)
+
+    # Telegram: your own bot, if set up (engine/notify_telegram.py)
+    if not a.no_telegram and notify_telegram.configured():
+        head = f"# {sess:%a %d %b}: evening report\n"
+        if warn:
+            head += "\n**Heads-up:**\n" + "\n".join(f"- {w}" for w in warn) + "\n"
+        try:
+            n = notify_telegram.send(head + "\n" + short)
+            print(f"\n(sent to Telegram: {n} message{'s' if n > 1 else ''})")
+        except Exception as e:  # the report is saved either way
+            print(f"\n(Telegram failed: {e}. The report is saved in {rel}.)", file=sys.stderr)
     return 0
 
 

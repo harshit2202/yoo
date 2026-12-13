@@ -242,7 +242,7 @@ def test_run_evening_end_to_end(tmp_path, capsys):
     deals = tmp_path / "deals.csv"
     shutil.copy(SAMPLE / "deals_start.csv", deals)
 
-    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-13", "--offline"]) == 0
+    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-13", "--offline", "--no-telegram"]) == 0
     shown = capsys.readouterr().out
 
     day = private / "data" / "2026-12-13"
@@ -262,7 +262,7 @@ def test_run_evening_end_to_end(tmp_path, capsys):
     assert set(d.symbol) >= {"CONVTEST", "LAPSETEST"}                   # first run reads a week of filings
 
     # second evening, nothing new downloaded: re-uses what was filed, no errors
-    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-14", "--offline"]) == 0
+    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-14", "--offline", "--no-telegram"]) == 0
     assert "report_2026-12-15.md" in capsys.readouterr().out
 
 
@@ -307,3 +307,42 @@ def test_real_nse_corporate_actions_download():
     assert a.loc["KAPSTON", "R"] == pytest.approx(5)                   # "From Rs 5 /- Per Share To Re 1/-"
     assert a.loc["TECHM", "kind"] == "bonus" and a.loc["TECHM", "R"] == pytest.approx(2)
     assert a.loc["SPAL", "ex_date"] == pd.Timestamp("2026-12-10")
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Telegram (no network: the API call is replaced)
+import notify_telegram as tg  # noqa: E402
+
+
+def test_telegram_formatting():
+    h = tg.to_html("## At a glance\n- **S1 · SPAL** (T+2): TAKE IT & go <now>\n*Research, not advice.*")
+    assert h == ("<b>At a glance</b>\n- <b>S1 · SPAL</b> (T+2): TAKE IT &amp; go &lt;now&gt;\n"
+                 "<i>Research, not advice.</i>")
+
+
+def test_telegram_chunks_stay_under_limit():
+    text = "\n\n".join(f"### Card {i}\n" + "line\n" * 300 for i in range(6))
+    parts = tg.chunks(text, limit=1000)
+    assert all(len(p) <= 1000 for p in parts) and "".join(parts).count("line") == 1800
+
+
+def test_telegram_send(monkeypatch):
+    sent = []
+    monkeypatch.setattr(tg, "_api", lambda token, method, params: sent.append((method, params)) or {})
+    n = tg.send("# Report\n" + "x\n" * 3000, {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "42"})
+    assert n == len(sent) >= 2 and all(p["chat_id"] == "42" and p["parse_mode"] == "HTML" for _, p in sent)
+    assert not tg.configured({"TELEGRAM_BOT_TOKEN": "t"})
+
+
+def test_real_surveillance_and_band_change_layouts(tmp_path):
+    reg = tmp_path / "REG1_IND111226.csv"
+    reg.write_text("ScripCode,Symbol,Nse Exclusive,Status,Series,GSM,Long_Term_Additional_Surveillance_Measure "
+                   "(Long Term ASM),Unsolicited_SMS,Insolvency_Resolution_Process(IRP),Short_Term_Additional_"
+                   "Surveillance_Measure (Short Term ASM),Default,ICA,ESM,Under BZ/SZ Series\n"
+                   "NA,KAPSTON,Y,A,BE,100,4,100,100,100,100,100,100,100\n"
+                   "NA,SPAL,N,A,EQ,100,100,100,100,100,100,100,100,100\n")
+    chg = tmp_path / "eq_band_changes_14122026.csv"
+    chg.write_text("Sr. No,Symbol,Series,Security Name,From,To\n1,KAPSTON,BE,KAPSTON SERVICES LIMITED,10,5\n")
+    assert rev.classify(reg) == "surveillance" and rev.classify(chg) == "band_changes"
+    assert fe.load_surveillance([str(reg)]) == {"KAPSTON": ["LT-ASM 4"]}
+    assert fe.load_band_changes([str(chg)]) == {"KAPSTON": ("BE", "5")}

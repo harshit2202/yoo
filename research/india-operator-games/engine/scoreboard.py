@@ -190,6 +190,7 @@ def main(argv=None):
     ap.add_argument("--private", default=str(BASE / "private"))
     ap.add_argument("--log", help="trade log (default: <private>/trade_log.csv)")
     ap.add_argument("--date", help="last day of the week to score (default: today)")
+    ap.add_argument("--no-telegram", action="store_true", help="don't send it to your Telegram bot")
     a = ap.parse_args(argv)
     private = Path(a.private).expanduser()
     log = Path(a.log) if a.log else private / "trade_log.csv"
@@ -202,6 +203,13 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
     print(text)
+    import notify_telegram
+    if not a.no_telegram and notify_telegram.configured():
+        try:
+            notify_telegram.send(text)
+            print("(sent to Telegram)", file=sys.stderr)
+        except Exception as e:
+            print(f"(Telegram failed: {e})", file=sys.stderr)
     print(f"(saved {os.path.relpath(out, BASE) if str(out).startswith(str(BASE)) else out})", file=sys.stderr)
     return 0
 

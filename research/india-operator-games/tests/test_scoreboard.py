@@ -67,6 +67,6 @@ def test_main_writes_page(tmp_path, capsys):
     private.mkdir()
     (private / "config.json").write_text('{"account_rupees": 100000, "s1_stage": 0}')
     write_log(private, ["2026-12-14,S1,SPAL,split,2,100,99,100,98,96.96,96,1,0.5,,"])
-    assert sb.main(["--private", str(private), "--date", "2026-12-19"]) == 0
+    assert sb.main(["--private", str(private), "--date", "2026-12-19", "--no-telegram"]) == 0
     assert (private / "reports" / "scoreboard_2026-12-19.md").exists()
     assert "| This week | 1 |" in capsys.readouterr().out

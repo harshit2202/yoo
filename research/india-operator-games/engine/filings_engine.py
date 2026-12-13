@@ -259,6 +259,27 @@ def load_bands(path):
     return {str(s).strip(): str(b).strip() for s, b in zip(df[c_sym], df[c_band])}
 
 
+def load_band_changes(paths):
+    """NSE's "Price Band changes from next trade date" (eq_band_changes_ddmmyyyy.csv): Symbol, Series, From, To.
+    Returns {symbol: (series, new band)}; later files win."""
+    out = {}
+    for path in paths or []:
+        df = read_csv(path)
+        c_sym, c_ser, c_to = pick(df.columns, "symbol"), pick(df.columns, "series"), pick(df.columns, "to")
+        if c_sym is None or c_to is None:
+            print(f"warning: {path}: no Symbol/To columns; band changes ignored", file=sys.stderr)
+            continue
+        for _, r in df.iterrows():
+            out[str(r[c_sym]).strip()] = ((str(r[c_ser]).strip() if c_ser else ""), str(r[c_to]).strip())
+    return out
+
+
+# NSE's "Surveillance Indicator New" file (REG1_INDddmmyy.csv): one row per symbol, one column per measure;
+# 100 means "not under it", any other number is the stage
+REG_MEASURES = {"GSM": "gsm", "LT-ASM": "long term asm", "ST-ASM": "short term asm", "ESM": "esm",
+                "IRP": "insolvency resolution process", "BZ/SZ": "under bz sz series"}
+
+
 def load_surveillance(paths):
     syms = {}
     for path in paths or []:
@@ -266,6 +287,16 @@ def load_surveillance(paths):
         c_sym = pick(df.columns, "symbol", "security symbol", "scrip")
         if c_sym is None:
             print(f"warning: {path}: no symbol column; skipped", file=sys.stderr)
+            continue
+        reg = {tag: pick(df.columns, key) for tag, key in REG_MEASURES.items()}
+        if reg["GSM"] and reg["ESM"]:
+            for tag, col in reg.items():
+                if col is None:
+                    continue
+                v = df[col].map(num)
+                for s, x in zip(df[c_sym], v):
+                    if not math.isnan(x) and x != 100:
+                        syms.setdefault(str(s).strip(), []).append(f"{tag} {x:g}" if tag.endswith("ASM") else tag)
             continue
         tag = os.path.splitext(os.path.basename(path))[0].upper()
         for s in df[c_sym].dropna():
@@ -424,11 +455,11 @@ def band_info(sym, bands):
         return b, None
 
 
-def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=None):
+def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=None, series_from=None):
     sym = ev.symbol
     kind = "split" if "split" in ev.kind else "bonus"
     bi = bhav.get(sym, {})
-    series = (bi.get("series") or ev.series or "").upper()
+    series = ((series_from or {}).get(sym) or bi.get("series") or ev.series or "").upper()
     band_txt, b = band_info(sym, bands)
     if band_txt is None and fno and sym in fno:
         band_txt, b = "no band (F&O)", None       # F&O stocks have no fixed band (Fyers F&O list)
@@ -672,6 +703,8 @@ def main():
     ap.add_argument("--bands")
     ap.add_argument("--mis", help="Zerodha's public MIS list (zerodha_mis.json, see broker_data.py)")
     ap.add_argument("--fno", help="Fyers' public F&O symbol master (fyers_fo.csv, see broker_data.py)")
+    ap.add_argument("--band-changes", nargs="*",
+                    help="NSE eq_band_changes_<date>.csv files that take effect on the session (band and series)")
     ap.add_argument("--surveillance", nargs="*")
     ap.add_argument("--deals", default="deals.csv")
     ap.add_argument("--config")
@@ -696,6 +729,9 @@ def main():
     bands = load_bands(a.bands)
     from broker_data import load_fno, load_mis
     mis, fno = load_mis(a.mis), load_fno(a.fno)
+    changes = load_band_changes(a.band_changes)        # effective on the session we prepare for
+    bands.update({s: b for s, (_, b) in changes.items()})
+    series_from = {s: ser for s, (ser, _) in changes.items() if ser}
     surv = load_surveillance(a.surveillance)
     deals = load_deals(a.deals)
 
@@ -714,7 +750,7 @@ def main():
         for _, e in todays.iterrows():
             which = "T+1 (first short day)" if e.d1 == sess else "T+2 (second short day)"
             card, v = s1_card(e, sess, which, cfg, bhav, bands, surv, "already 2 trades today" if taken >= 2 else "",
-                              mis=mis, fno=fno)
+                              mis=mis, fno=fno, series_from=series_from)
             if not v.startswith("SKIP"):
                 taken += 1
             trade_cards.append(card)
