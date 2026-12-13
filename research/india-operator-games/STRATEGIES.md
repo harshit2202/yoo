@@ -225,14 +225,16 @@ your account, but it adds a few points a year with almost no chance of ruin.
 
 | Setup | Trigger | Action | Exit |
 |---|---|---|---|
-| 3A Smart-money anchor | A credible allottee (institution, marquee investor, or promoters paying cash) and the price is within 15% of the issue price | Buy on a pullback to ≤ 10% above the issue (or warrant exercise) price | Stop at issue price −10%. Take profit at +30–50%, or 3–4 weeks before the lock-in ends. |
-| 3B Promoter commitment | Promoters pay the 75% early to convert their warrants | Add or hold | Any lapse or forfeiture means exit or avoid |
+| 3A Smart-money anchor | A credible allottee (institution, marquee investor, or promoters paying cash) and the price is within 15% of the issue price | Buy on a pullback to ≤ 10% above the issue (or warrant exercise) price | Stop at issue price −10%, **on a closing basis**: an intraday stop at the exact level gets hit by noise. Take profit at +30–50%, or 3–4 weeks before the lock-in ends. |
+| 3B Promoter commitment | Promoters (or credible holders) pay the 75% balance to convert, **at a conversion price at or above the market price**. A conversion far below the market is a free profit, not a signal. | Add or hold | Any lapse or forfeiture means exit or avoid |
 | 3C Unlock fade | Allottees are ≥ 2× in profit and the lock-in ends within 4 weeks | Sell or don't buy. Intraday short on unlock days if the stock is EQ series. | — |
 
 **ESM exit (added in round 2).** If a holding is already in ESM Stage I, sell when it rises 12% in 4 days or 26% in
 20 days. The official Stage II triggers are +15% in 5 days or +30% in a month, plus a PE test. Stage II means a
 2% band and call auctions, so selling early avoids getting stuck
 ([NSE ESM FAQ](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/FAQs%20-%20Enhanced%20Surveillance%20Measure%20%28ESM%29_25.7.2025.pdf)).
+
+Worked examples you can check on a chart are in [EXAMPLES.md](EXAMPLES.md).
 
 ### Red flags: skip the stock if two or more apply
 

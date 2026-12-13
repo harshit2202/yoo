@@ -4,6 +4,7 @@ regime split (bonus shares tradeable at T+2 from Oct-2024), bonus vs split, ex-a
 days that close at the upper circuit, and a book with per-name caps and no leverage.
 
 usage: python short_leg_stress.py ../results/bonus_split_events.csv work/panel_v2.parquet hfdata/master_eq.parquet
+       [trades_out.csv]   (optional: every Strategy 1 v2 trade with dates and prices, to check on a chart)
 """
 import sys
 
@@ -11,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 EV, PANEL, MASTER = sys.argv[1:4]
+TRADES_OUT = sys.argv[4] if len(sys.argv) > 4 else None
 BANDS = np.array([0.02, 0.05, 0.10, 0.20])
 AUCTION = 0.20 + 0.012          # close-out up to 20% above the auction-day close, plus fees/penalties
 NEW_REGIME = pd.Timestamp("2024-11-01")   # bonus shares tradeable at T+2 for issues announced from 1-Oct-2024
@@ -59,7 +61,7 @@ for _, e in ev.iterrows():
             continue
         r = g.iloc[k]
         b = band_estimate(g, k)
-        rows.append(dict(symbol=e.symbol, kind=e.kind, exdate=e.exdate, tdate=r.date, day=day,
+        rows.append(dict(symbol=e.symbol, kind=e.kind, R=e.R, exdate=e.exdate, tdate=r.date, day=day,
                          liq=e.med_traded_value_cr, O=r.open, H=r.high, L=r.low, C=r.close, Pc=r.prevclose,
                          oau=bool(r.open_at_uc), uc_touch=bool(r.uc_touch), uc_close=bool(r.uc_close),
                          uc_locked=bool(r.uc_locked), band=b,
@@ -177,7 +179,8 @@ for _, e in hold.iterrows():
         if j < len(g):
             r = g.iloc[j]
             out.append(dict(symbol=e.symbol, exdate=e.exdate.date(), day=day, liq=e.med_traded_value_cr,
-                            short=1 - r.C / r.O, high_vs_open=r.H / r.O - 1, high_vs_prev=r.H / r.Pc - 1))
+                            short=1 - r.C / r.O, high_vs_open=r.H / r.O - 1, high_vs_prev=r.H / r.Pc - 1,
+                            tdate=r.date.date(), Pc=r.Pc, O=r.O, H=r.H, L=r.L, C=r.C))
 h = pd.DataFrame(out)
 print("\n=== 2026 holdout after the panel (Mar-Jul 2026), raw open->close short ===")
 print(h.to_string(index=False, float_format=lambda v: f"{v:+.3f}"))
@@ -238,9 +241,28 @@ h = h.merge(hold[["symbol", "exdate", "R"]].assign(exdate=lambda x: x.exdate.dt.
 h = h[h.liq >= 2].copy()
 h["kind"] = np.where(h.R >= 5, "split", "bonus")
 h["r"] = np.where(h.high_vs_open >= 0.04, -0.045, h.short)
-h["tdate"] = pd.to_datetime(h.exdate) + pd.to_timedelta(h.day, unit="D")   # ordering only
 for cost in (0.005, 0.008):
     w = np.where(h.kind == "bonus", 0.25, 0.5)
     tot = np.prod(1 + w * (h.r - cost)) - 1
     print(f"  out-of-sample Apr-Jul 2026 ({len(h)} trades, liquid only), cost {cost:.1%}: "
           f"mean trade {h.r.mean():+.2%}, win {(h.r > 0).mean():.0%}, account return {tot:+.1%} over ~4 months")
+
+# ---- export every v2 trade so it can be checked on a chart ---------------------------------------------
+if TRADES_OUT:
+    cols = ["symbol", "kind", "R", "exdate", "day", "tdate", "liq", "Pc", "O", "H", "L", "C"]
+    a = f3.copy()
+    a["source"] = "panel"
+    b = h.copy()
+    b["exdate"] = pd.to_datetime(b["exdate"])
+    b["tdate"] = pd.to_datetime(b["tdate"])
+    b["source"] = "master EQ (after the panel)"
+    x = pd.concat([a[cols + ["r", "source"]], b[cols + ["r", "source"]]], ignore_index=True)
+    x["size"] = np.where(x.kind == "split", "full (50% of account)", "half (25% of account)")
+    x["stop_4pct_hit"] = x.H >= x.O * 1.04
+    x["open_vs_prev_close"] = x.O / x.Pc - 1
+    x["short_open_to_close"] = 1 - x.C / x.O
+    x = x.rename(columns={"r": "v2_result_before_costs", "liq": "median_value_cr_per_day", "Pc": "prev_close",
+                          "O": "open", "H": "high", "L": "low", "C": "close", "day": "T_plus"})
+    x = x.sort_values("tdate")
+    x.to_csv(TRADES_OUT, index=False, float_format="%.4f", date_format="%Y-%m-%d")
+    print(f"\nwrote {len(x)} trades to {TRADES_OUT}")
