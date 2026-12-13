@@ -55,3 +55,20 @@ Setup: `pip install -r requirements.txt`.
   - Piramal Finance is below its exit level.
   - Jet Freight needs the issue size from its notice.
   - Innomet and CP Capital need prices.
+
+## Local session log
+
+**13-Dec-2026**
+- `engine/run_evening.py`: one command files the NSE downloads, runs the engine and prints the short version
+  (see [engine/README.md](engine/README.md)). Tests: `python -m pytest tests -q`.
+- Engine fixes found with real NSE bhavcopy rows (Hugging Face mirror):
+  - the `NSE_CM_bhavcopy` layout made the engine read the *previous* close and no traded value;
+  - UDiFF dates (`2026-01-02`) were read day-first, as 1-Feb;
+  - two overlapping corporate-action downloads multiplied a ratio (Bosch 20× became 400×);
+  - a lapse filing read on a second evening added a duplicate watchlist row.
+- Plain requests to `nsearchives.nseindia.com` are refused from this machine too (HTTP/2 stream reset), so
+  every NSE file comes from the browser.
+- 2026 holidays filled in (`config.example.json`). NSE hadn't published its 2027 list yet; only the fixed-date
+  2027 holidays are in, and the evening run warns about dates past 31-Dec-2026.
+- Still to do for Task 1: check the parsers on the first real corporate-actions, announcements, `sec_list.csv`
+  and surveillance downloads, and swap those real rows into `tests/fixtures/`.
