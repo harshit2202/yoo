@@ -38,3 +38,12 @@ print(f"migrations with a price path: {len(t)}")
 for c in ["r60", "abn60", "r40", "abn40", "r20", "r10", "r7", "r3", "post5", "post20"]:
     x = t[c].dropna()
     print(f"{c:6s} n={len(x):2d} mean={x.mean():+7.1%} med={x.median():+7.1%} positive={(x > 0).mean():4.0%}")
+
+# Cohorts: NSE tightened the migration criteria for applications from 1-May-2025 (bigger, older companies only).
+# Migrations completing from mid-2025 are increasingly under the new bar.
+for cut in ("2025-06-01", "2025-09-01"):
+    for lab, g in (("before " + cut, t[t["T"] < cut]), ("from " + cut, t[t["T"] >= cut])):
+        x, a = g["r60"].dropna(), g["abn60"].dropna()
+        print(f"{lab:18s} n={len(x):2d} r60 mean={x.mean():+6.1%} med={x.median():+6.1%} | "
+              f"abn60 mean={a.mean():+6.1%} med={a.median():+6.1%} beat={(a > 0).mean():4.0%} | "
+              f"post20 med={g['post20'].dropna().median():+6.1%}")

@@ -45,6 +45,17 @@ weakened after Oct-2024 (see §2.6).*
    - Preferential Smart-Money Calendar (aspirational).
    - SME→Mainboard Migration Hunter (aspirational). In our data the abnormal run-up from T−60 to T was +32.5%
      (n=27), but the sample has look-ahead bias.
+7. **Round 2, stress-tested** ([ROUND2.md](ROUND2.md)):
+   - **The edge survives neon's stress test.** Every day that closes at the upper circuit is treated as a failed
+     cover costing 20% plus fees. With the v2 filters (no 2%/5% bands, ≥ ₹2 cr/day), no trade closed there in
+     3.5 years.
+   - **Splits carry the edge:** +2.35% a trade. **Bonuses have weakened since Oct-2024:** T+1 averages +0.56%.
+   - **Enter with a pre-open limit order after checking the indicative price.** Pre-open market orders can't be
+     cancelled after 9:05. Waiting until 9:16 gives away edge, because the fade is front-loaded.
+   - **Size per name, not per day:** at most 50% of the account in one name, and leverage only on F&O stocks.
+     - Backtest: about +47% a year at 1× and 0.8% costs (max drawdown −15%).
+     - The return is lumpy: +142% in 2024, +16% in 2023.
+   - **The SME migration sleeve is downgraded.** SEBI proposes a one-share trading lot for every SME stock.
 
 No colocation or speed is needed. Every order is placed at the open or the close, from a list you build once a
 day. The scanner in `code/scan_calendar.py` produces that list.
@@ -71,11 +82,11 @@ T is the **ex-date**. Under T+1 settlement it is the same day as the **record da
 | | Rule |
 |---|---|
 | Days | T+1 and T+2 (two separate intraday trades) |
-| Eligibility | EQ series only; T2T (BE/BZ) stocks can't be traded intraday. Not under ASM/GSM/ESM. Your broker must allow MIS on the stock. 20-day median value ≥ ₹50 lakh. |
-| Entry | Sell short at the open (pre-open session, 9:00–9:08). |
-| Stop | Buy-stop 5% above entry, or 1% below the upper-circuit price, whichever is lower. Never risk being short into a locked UC, where an uncovered short goes to auction. |
-| Exit | Cover at the close, or at the broker's MIS square-off time (~3:15 pm). |
-| Size | At most 3 names a day, a third of the short sleeve each, no leverage. |
+| Eligibility | EQ series only; T2T (BE/BZ) stocks can't be traded intraday. Not under ASM/GSM/ESM. Your broker must allow MIS on the stock. A 10% or 20% price band, or an F&O stock. 20-day median value ≥ ₹2 cr (v2; was ₹50 lakh). Splits at full size, bonuses at half size. |
+| Entry | Sell short in the opening auction with a **limit** order placed 9:05–9:07, after checking that the indicative price is at least 5% below the upper circuit. Pre-open market orders can't be cancelled after 9:05. See [ROUND2.md](ROUND2.md). |
+| Stop | Buy-stop 4% above entry. Trade only 10%/20%-band or F&O stocks, so the stop sits below the circuit. Never risk being short into a locked UC, where an uncovered short goes to auction. |
+| Exit | Cover in three slices from 3:00 to 3:18 pm, before the broker's MIS square-off. |
+| Size | At most 2 names a day and at most 50% of the account in one name. No leverage, except on F&O stocks once you have a live record. |
 | Optional, F&O stocks only | Short the stock future from the T close to T+10. For names trading > ₹10 cr/day, T→T+10 is −4.6% median. |
 
 ### Leg 3 (optional): SME → Mainboard migration run-up
@@ -124,7 +135,8 @@ no edge after migration. SME stocks trade in lots worth ₹1–2 lakh+, so this 
 4. Place orders:
    - **Closing orders** (buys at T−10 to T−7, sells at T−1) in the last 30 minutes. NSE's close is the
      volume-weighted average price of 3:00–3:30 pm, so spreading the order over that window tracks it.
-   - **Shorts** in the 9:00–9:08 pre-open session, with the stop placed right after the open.
+   - **Shorts** as pre-open limit orders at 9:05–9:07, after checking the indicative price. Place the stop right
+     after the open.
 5. Weekly, scan NSE circulars for "migration to main board" (Leg 3).
 
 ---

@@ -46,7 +46,9 @@ python bonus_abn.py work/bonus_trades_v3.csv hfdata/master_eq.parquet work/panel
 python lifecycle_portfolio.py work/bonus_trades_v3.csv work/bonus_paths_v3.pkl work          # portfolio NAV
 python other_rules_tests.py work/panel_v2.parquet                         # churn exit, 'ESM pre-emption' (report §2.10)
 python short_leg_sensitivity.py ../results/bonus_split_events.csv work/panel_v2.parquet   # short leg: squeeze risk, costs, leverage (NEON_REVIEW §4)
-python sme_migration_runup.py ../results/sme_to_mainboard_migrations.csv work/panel_v2.parquet   # 40-60 day pre-migration run-up (STRATEGIES.md, Strategy 4)
+python sme_migration_runup.py ../results/sme_to_mainboard_migrations.csv work/panel_v2.parquet   # 40-60 day pre-migration run-up (STRATEGIES.md, Strategy 4; cohorts in ROUND2 §3.5)
+python short_leg_stress.py ../results/bonus_split_events.csv work/panel_v2.parquet hfdata/master_eq.parquet   # neon's stress tests: bands, auction penalty, bonus vs split, caps (ROUND2.md)
+python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 
 Notes:

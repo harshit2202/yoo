@@ -1,0 +1,171 @@
+trades: 578 | panel 2022-10-31 .. 2026-03-11 | ETFs dropped: 410
+band groups (live): {'>=10%': 495, '<=5%': 70, 'unknown': 13} | ex-ante estimate only: {'>=10%': 518, '<=5%': 47, 'unknown': 13}
+opened at UC 3.8% | closed at UC 3.8% | locked 1.7%
+
+=== filters x stop x stress (gross, before costs) ===
+F0 skip open-at-UC: closed at UC 0.9% (5), touched UC 3.6%
+   stop 3.5% stress none: mean +1.70% med +1.67% win 71% worst -4.0% stop-hit 15%
+   stop 3.5% stress opt : mean +1.58% med +1.67% win 71% worst -24.5% stop-hit 15%
+   stop 3.5% stress pess: mean +1.48% med +1.67% win 71% worst -38.9% stop-hit 15%
+   stop 4.0% stress none: mean +1.73% med +1.68% win 72% worst -4.5% stop-hit 12%
+   stop 4.0% stress opt : mean +1.62% med +1.68% win 72% worst -24.5% stop-hit 12%
+   stop 4.0% stress pess: mean +1.52% med +1.68% win 72% worst -38.9% stop-hit 12%
+   stop 5.0% stress none: mean +1.83% med +1.70% win 72% worst -5.5% stop-hit 8%
+   stop 5.0% stress opt : mean +1.68% med +1.70% win 72% worst -25.7% stop-hit 8%
+   stop 5.0% stress pess: mean +1.62% med +1.70% win 72% worst -38.9% stop-hit 8%
+F1 + no <=5% band: closed at UC 0.2% (1), touched UC 1.6%
+   stop 3.5% stress none: mean +1.67% med +1.67% win 71% worst -4.0% stop-hit 16%
+   stop 3.5% stress opt : mean +1.67% med +1.67% win 71% worst -4.0% stop-hit 16%
+   stop 3.5% stress pess: mean +1.60% med +1.67% win 71% worst -38.9% stop-hit 16%
+   stop 4.0% stress none: mean +1.71% med +1.68% win 72% worst -4.5% stop-hit 12%
+   stop 4.0% stress opt : mean +1.71% med +1.68% win 72% worst -4.5% stop-hit 12%
+   stop 4.0% stress pess: mean +1.64% med +1.68% win 72% worst -38.9% stop-hit 12%
+   stop 5.0% stress none: mean +1.78% med +1.69% win 73% worst -5.5% stop-hit 8%
+   stop 5.0% stress opt : mean +1.78% med +1.69% win 73% worst -5.5% stop-hit 8%
+   stop 5.0% stress pess: mean +1.71% med +1.69% win 73% worst -38.9% stop-hit 8%
+F2 + headroom>=5%: closed at UC 0.2% (1), touched UC 1.6%
+   stop 3.5% stress none: mean +1.67% med +1.67% win 71% worst -4.0% stop-hit 16%
+   stop 3.5% stress opt : mean +1.67% med +1.67% win 71% worst -4.0% stop-hit 16%
+   stop 3.5% stress pess: mean +1.60% med +1.67% win 71% worst -38.9% stop-hit 16%
+   stop 4.0% stress none: mean +1.71% med +1.67% win 72% worst -4.5% stop-hit 12%
+   stop 4.0% stress opt : mean +1.71% med +1.67% win 72% worst -4.5% stop-hit 12%
+   stop 4.0% stress pess: mean +1.64% med +1.67% win 72% worst -38.9% stop-hit 12%
+   stop 5.0% stress none: mean +1.78% med +1.69% win 73% worst -5.5% stop-hit 8%
+   stop 5.0% stress opt : mean +1.78% med +1.69% win 73% worst -5.5% stop-hit 8%
+   stop 5.0% stress pess: mean +1.71% med +1.69% win 73% worst -38.9% stop-hit 8%
+F3 + liquidity>=Rs2cr: closed at UC 0.0% (0), touched UC 1.5%
+   stop 3.5% stress none: mean +1.53% med +1.48% win 70% worst -4.0% stop-hit 17%
+   stop 3.5% stress opt : mean +1.53% med +1.48% win 70% worst -4.0% stop-hit 17%
+   stop 3.5% stress pess: mean +1.53% med +1.48% win 70% worst -4.0% stop-hit 17%
+   stop 4.0% stress none: mean +1.58% med +1.50% win 71% worst -4.5% stop-hit 12%
+   stop 4.0% stress opt : mean +1.58% med +1.50% win 71% worst -4.5% stop-hit 12%
+   stop 4.0% stress pess: mean +1.58% med +1.50% win 71% worst -4.5% stop-hit 12%
+   stop 5.0% stress none: mean +1.61% med +1.54% win 71% worst -5.5% stop-hit 9%
+   stop 5.0% stress opt : mean +1.61% med +1.54% win 71% worst -5.5% stop-hit 9%
+   stop 5.0% stress pess: mean +1.61% med +1.54% win 71% worst -5.5% stop-hit 9%
+
+=== where the UC closes come from (F0) ===
+           n  uc_close  uc_touch  mean_raw
+bandgrp                                   
+<=5%      50         4        12  0.023736
+>=10%    493         1         8  0.018671
+unknown   13         0         0  0.003379
+         symbol   kind      tdate  day      liq  band  band_live  headroom       raw  H_over_O
+58       MEDICO  split 2023-03-17    1   1.1488   0.2       0.05  0.045909 -0.045455  0.045455
+144  JAYBARMARU  split 2023-10-27    1   0.5043   0.2       0.05  0.032843 -0.032680  0.032680
+150      MITTAL  split 2023-11-02    1   0.1729   0.2       0.05  0.050000 -0.027778  0.027778
+176     SALASAR  bonus 2024-02-02    1  14.2643   0.1       0.05  0.019064 -0.019064  0.019064
+201         NRL  bonus 2024-03-22    2   1.2846   0.2       0.20  0.177021 -0.176596  0.176596
+
+=== splits on F2, 4% stop, pessimistic auction stress ===
+  new (T+2 bonus credit)                       n= 234 mean=+1.50% med=+1.56% win=71%
+  old                                          n= 271 mean=+1.76% med=+1.75% win=73%
+  bonus                                        n= 255 mean=+0.95% med=+1.33% win=68%
+  split                                        n= 250 mean=+2.35% med=+2.15% win=77%
+  1                                            n= 253 mean=+2.08% med=+1.85% win=75%
+  2                                            n= 252 mean=+1.21% med=+1.46% win=69%
+  bonus / new (T+2 bonus credit)               n= 109 mean=+0.65% med=+1.21% win=67%
+  bonus / old                                  n= 146 mean=+1.18% med=+1.44% win=68%
+  split / new (T+2 bonus credit)               n= 125 mean=+2.24% med=+2.16% win=74%
+  split / old                                  n= 125 mean=+2.45% med=+2.15% win=79%
+  bonus / 1 / new (T+2 bonus credit)           n=  56 mean=+0.56% med=+0.83% win=66%
+  bonus / 1 / old                              n=  72 mean=+2.19% med=+2.60% win=74%
+  bonus / 2 / new (T+2 bonus credit)           n=  53 mean=+0.74% med=+1.44% win=68%
+  bonus / 2 / old                              n=  74 mean=+0.19% med=+0.77% win=64%
+  split / 1 / new (T+2 bonus credit)           n=  63 mean=+2.35% med=+1.84% win=79%
+  split / 1 / old                              n=  62 mean=+3.02% med=+2.30% win=81%
+  split / 2 / new (T+2 bonus credit)           n=  62 mean=+2.12% med=+2.68% win=69%
+  split / 2 / old                              n=  63 mean=+1.89% med=+1.89% win=78%
+  >=10%                                        n= 492 mean=+1.68% med=+1.72% win=72%
+  unknown                                      n=  13 mean=+0.13% med=+0.26% win=69%
+  year 2022                                    n=  28 mean=+1.05% med=+1.51% win=64%
+  year 2023                                    n= 110 mean=+1.45% med=+1.37% win=70%
+  year 2024                                    n= 158 mean=+2.24% med=+2.20% win=80%
+  year 2025                                    n= 186 mean=+1.44% med=+1.61% win=71%
+  year 2026                                    n=  23 mean=+0.79% med=+1.17% win=52%
+  liquidity Rs0-0.5 cr/day                     n=  35 mean=+1.95% med=+2.97% win=71%
+  liquidity Rs0.5-2 cr/day                     n=  78 mean=+1.79% med=+2.27% win=81%
+  liquidity Rs2-10 cr/day                      n= 163 mean=+2.09% med=+1.90% win=72%
+  liquidity Rs10-inf cr/day                    n= 229 mean=+1.22% med=+1.35% win=69%
+
+=== F2 raw open->close (no stop, no stress) by kind / regime / day ===
+  bonus / new (T+2 bonus credit) / 1           n=  56 mean=+0.82% med=+0.89% win=68%
+  bonus / new (T+2 bonus credit) / 2           n=  53 mean=+1.02% med=+1.45% win=70%
+  bonus / old / 1                              n=  72 mean=+2.41% med=+2.78% win=76%
+  bonus / old / 2                              n=  74 mean=+0.72% med=+0.79% win=65%
+  split / new (T+2 bonus credit) / 1           n=  63 mean=+2.10% med=+1.84% win=79%
+  split / new (T+2 bonus credit) / 2           n=  62 mean=+2.22% med=+2.68% win=71%
+  split / old / 1                              n=  62 mean=+3.05% med=+2.30% win=81%
+  split / old / 2                              n=  63 mean=+2.16% med=+1.89% win=79%
+
+=== book: max 2 names/day, 1x, 4% stop, pessimistic auction stress ===
+  F2 (all liquidity)   cost 0.5% cap/name 100%: CAGR +269.0% maxDD -21.3% worst day  -5.0% (104 trade-days/yr)
+  F2 (all liquidity)   cost 0.5% cap/name 50%: CAGR +120.1% maxDD -13.7% worst day  -5.0% (104 trade-days/yr)
+  F2 (all liquidity)   cost 0.5% cap/name 35%: CAGR  +74.6% maxDD  -9.8% worst day  -3.5% (104 trade-days/yr)
+  F2 (all liquidity)   cost 0.8% cap/name 100%: CAGR +171.0% maxDD -25.5% worst day  -5.3% (104 trade-days/yr)
+  F2 (all liquidity)   cost 0.8% cap/name 50%: CAGR  +80.4% maxDD -16.0% worst day  -5.3% (104 trade-days/yr)
+  F2 (all liquidity)   cost 0.8% cap/name 35%: CAGR  +51.8% maxDD -11.4% worst day  -3.7% (104 trade-days/yr)
+  F2 (all liquidity)   cost 1.0% cap/name 100%: CAGR +120.5% maxDD -28.6% worst day  -5.5% (104 trade-days/yr)
+  F2 (all liquidity)   cost 1.0% cap/name 50%: CAGR  +58.0% maxDD -17.8% worst day  -5.5% (104 trade-days/yr)
+  F2 (all liquidity)   cost 1.0% cap/name 35%: CAGR  +38.3% maxDD -12.8% worst day  -3.9% (104 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.5% cap/name 100%: CAGR +139.2% maxDD -19.8% worst day  -5.0% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.5% cap/name 50%: CAGR  +71.6% maxDD -12.8% worst day  -3.7% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.5% cap/name 35%: CAGR  +46.4% maxDD  -9.1% worst day  -2.6% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.8% cap/name 100%: CAGR  +85.3% maxDD -23.9% worst day  -5.3% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.8% cap/name 50%: CAGR  +46.5% maxDD -14.9% worst day  -4.0% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 0.8% cap/name 35%: CAGR  +31.1% maxDD -10.6% worst day  -2.8% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 1.0% cap/name 100%: CAGR  +56.2% maxDD -26.8% worst day  -5.5% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 1.0% cap/name 50%: CAGR  +31.9% maxDD -16.9% worst day  -4.2% (86 trade-days/yr)
+  F3 (>= Rs2 cr/day)   cost 1.0% cap/name 35%: CAGR  +21.8% maxDD -12.1% worst day  -3.0% (86 trade-days/yr)
+
+=== book by trade type: F3 (>= Rs2 cr/day), max 2 names/day, cap 50%/name, 1x, 4% stop, pessimistic ===
+  all                  cost 0.5%: n=392 mean +1.58% CAGR  +71.6% maxDD -12.8% worst day  -3.7% (86 trade-days/yr)
+  all                  cost 0.8%: n=392 mean +1.58% CAGR  +46.5% maxDD -14.9% worst day  -4.0% (86 trade-days/yr)
+  splits only          cost 0.5%: n=188 mean +2.25% CAGR  +61.6% maxDD  -6.5% worst day  -2.5% (49 trade-days/yr)
+  splits only          cost 0.8%: n=188 mean +2.25% CAGR  +48.4% maxDD  -7.7% worst day  -2.6% (49 trade-days/yr)
+  splits + bonus T+2   cost 0.5%: n=290 mean +1.63% CAGR  +50.3% maxDD  -9.9% worst day  -2.5% (68 trade-days/yr)
+  splits + bonus T+2   cost 0.8%: n=290 mean +1.63% CAGR  +33.2% maxDD -13.2% worst day  -2.6% (68 trade-days/yr)
+  bonus only           cost 0.5%: n=204 mean +0.97% CAGR  +11.4% maxDD  -9.4% worst day  -2.5% (46 trade-days/yr)
+  bonus only           cost 0.8%: n=204 mean +0.97% CAGR   +2.7% maxDD -18.1% worst day  -2.6% (46 trade-days/yr)
+
+=== 2026 holdout after the panel (Mar-Jul 2026), raw open->close short ===
+    symbol     exdate  day      liq  short  high_vs_open  high_vs_prev
+       IRB 2026-03-30    1  +27.926 +0.027        +0.016        +0.019
+       IRB 2026-03-30    2  +27.926 -0.038        +0.048        +0.018
+    RMDRIP 2026-04-10    1   +1.087 +0.023        +0.002        -0.013
+    RMDRIP 2026-04-10    2   +1.087 +0.040        +0.007        +0.016
+ PASHUPATI 2026-04-17    1   +0.259 +0.090        +0.000        +0.059
+ PASHUPATI 2026-04-17    2   +0.259 +0.204        +0.038        +0.043
+   AVROIND 2026-05-05    1   +0.338 +0.017        +0.023        +0.024
+   AVROIND 2026-05-05    2   +0.338 -0.031        +0.066        +0.066
+      LICI 2026-05-29    1  +95.330 +0.021        +0.002        +0.007
+      LICI 2026-05-29    2  +95.330 +0.001        +0.006        -0.004
+ANANDRATHI 2026-06-03    1  +69.938 +0.017        +0.000        -0.003
+ANANDRATHI 2026-06-03    2  +69.938 -0.003        +0.008        +0.007
+     TRENT 2026-06-04    1 +278.821 +0.020        +0.003        -0.000
+     TRENT 2026-06-04    2 +278.821 +0.006        +0.021        +0.009
+       CUB 2026-06-12    1  +35.028 +0.031        +0.010        +0.030
+       CUB 2026-06-12    2  +35.028 -0.038        +0.044        +0.036
+   BRIGADE 2026-06-17    1  +19.789 +0.018        +0.002        +0.000
+   BRIGADE 2026-06-17    2  +19.789 +0.009        +0.000        -0.007
+  KRISHANA 2026-07-03    1  +11.575 +0.026        +0.000        -0.006
+  KRISHANA 2026-07-03    2  +11.575 +0.114        +0.002        -0.005
+     MBAPL 2026-07-03    1   +9.936 +0.056        +0.000        +0.011
+     MBAPL 2026-07-03    2   +9.936 +0.047        +0.012        +0.004
+       MWL 2026-07-10    1   +1.182 +0.021        +0.038        +0.072
+       MWL 2026-07-10    2   +1.182 -0.005        +0.041        +0.026
+  T+1                                          n=  12 mean=+3.05% med=+2.19% win=100%
+  T+2                                          n=  12 mean=+2.54% med=+0.33% win=58%
+
+=== front-loading proxy on F3 (>= Rs2 cr/day, band >= 10%, headroom >= 5%) ===
+  all F3, raw open->close                      n= 392 mean=+1.65% med=+1.58% win=72%
+  open was the day's high                      n=  67 mean=+4.66% med=+4.20% win=97%
+  traded above the open                        n= 325 mean=+1.03% med=+1.19% win=66%
+  share with open == high: 17% | median (high/open - 1): +1.01%
+  liquid, band >= 10%: opened at UC 0.3% of 394 trades; opened within 5% of UC 0.5%
+
+=== planning book by calendar year (F3, cap 50%/name, 1x) ===
+  cost 0.5% all         : 2022: +2%  2023: +29%  2024: +190%  2025: +57%  2026: +2%
+  cost 0.5% splits only : 2022: +3%  2023: +15%  2024: +117%  2025: +62%  2026: +0%
+  cost 0.8% all         : 2022: +0%  2023: +16%  2024: +142%  2025: +31%  2026: -1%
+  cost 0.8% splits only : 2022: +2%  2023: +10%  2024: +98%  2025: +46%  2026: -2%

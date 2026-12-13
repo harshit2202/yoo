@@ -6,12 +6,19 @@ linked. Return figures marked **estimate** are my judgement, not backtests.*
 These are run as **four experiments with separate capital buckets**: two grounded in data, two aspirational.
 Each has its own pass/fail rule. Every quarter, capital moves toward whatever is working **live**.
 
+> **Updated after round 2 (Dec 2026; evidence in [ROUND2.md](ROUND2.md)).**
+> - Strategy 1 now trades splits first and bonuses at half size.
+> - It enters with a pre-open limit order after checking the indicative price, skips 2% and 5% band stocks, and
+>   uses a 4% stop.
+> - It caps each name at 50% of the account, with no leverage on non-F&O stocks.
+> - Strategy 4 is cut to 10%, because SEBI proposes a one-share trading lot for every SME stock.
+
 | # | Strategy | Type | Risk | Evidence | Role |
 |---|---|---|---|---|---|
 | 1 | Ex-Date Fade | Grounded | Medium | Strong (our data, 2017–2026) | Main engine; the most realistic route to 2× |
 | 2 | Small-Holder Edge Stack | Grounded | Low | Structural rules, published outcomes | Floor; uses idle cash and family PANs |
 | 3 | Preferential Smart-Money Calendar | Aspirational | High | Partial (studies, cases, rule mechanics) | Upside sleeve |
-| 4 | SME → Mainboard Migration Hunter | Aspirational | Very high | Our data, small n, look-ahead risk | Moonshot sleeve |
+| 4 | SME → Mainboard Migration Hunter | Aspirational | Very high | Our data, small n, look-ahead risk; regulation may remove it | Small moonshot sleeve (≤ 10%) |
 
 ---
 
@@ -32,42 +39,73 @@ only for the record date sell into the open, and the stock fades from open to cl
   upper circuit" rule, none of the 556 kept trades locked at the upper circuit. Average +1.83%, 72% win.
 - **Liquidity:** the fade holds in stocks trading more than ₹10 cr a day (+1.29%, 70% win).
 - **2026 so far:** T+1 is +2.1% with 81% wins (n=26).
+- **Bonus vs split** ([ROUND2.md §3.2](ROUND2.md)):
+  - Splits average +2.35% with 77% winners.
+  - Bonuses average +0.95% with 68% winners.
+  - Bonus T+1 has averaged only +0.56% since bonus shares began trading at T+2 (Oct-2024).
+- **Squeeze risk with neon's −20% auction penalty** ([ROUND2.md §3.1](ROUND2.md)): with the filters below, no trade
+  closed at the upper circuit from Oct-2022 to Mar-2026. The average was +1.58%, with 71% winners.
 
-**Rules.**
+**Rules (version 2, Dec 2026).**
 1. **Calendar.** Run `scan_calendar.py` on the NSE/BSE corporate-action file each evening and list the "SHORT"
    days.
-2. **Eligible stocks.** EQ series, ratio ≥ 1.2, median traded value ≥ ₹2 cr a day; take ₹0.5–2 cr names at half
-   size. Not under ASM, ESM or trade-for-trade. MIS (intraday) must be allowed by your broker.
-3. **Entry.** Short in the pre-open (9:00–9:08) with a market order. Since 7-Sep-2026 market orders fill first
-   ([Tribune](https://www.tribuneindia.com/news/business/nse-revises-pre-open-rules-from-today-market-orders-get-priority-over-limit-orders/)).
-   Skip the stock if the pre-open price is at the upper circuit.
-4. **Stop.** Buy-stop 5% above entry.
-5. **Exit.** Cover in 2–3 slices between about 3:00 pm and your broker's square-off time.
-6. **Days.** T+1 and T+2 at full size. T+3 is optional, at half size, liquid names only. Its edge after costs is
-   thin.
-7. **Kill switch.** If the last 20 trades average below zero, pause.
+2. **What to trade.**
+   - Splits, including bonus + split combinations: T+1 and T+2 at full size.
+   - Bonuses: T+1 and T+2 at half size. Drop them if your first 20 live bonus trades average below zero after
+     costs.
+3. **Eligible stocks.**
+   - EQ series.
+   - A 10% or 20% price band, or an F&O stock. **Never a 2% or 5% band.**
+   - Median traded value ≥ ₹2 cr a day.
+   - MIS allowed by your broker.
+   - Not under ASM, ESM or trade-for-trade.
+4. **Entry: a pre-open limit order.**
+   - At 9:05–9:07, read the indicative equilibrium price (IEP). Skip the stock if the IEP is within 5% of the
+     upper circuit.
+   - Otherwise, place a limit sell about 1% below the IEP. Cancel it if the IEP jumps toward the circuit before the
+     random close, which can come from 9:08.
+   - Never use a pre-open market order: since 7-Sep-2026, market orders are only accepted until 9:05 and can't be
+     cancelled after that ([5paisa](https://www.5paisa.com/blog/nse-pre-open-session-rules)).
+   - If you miss the auction, sell after 9:15 only at or above the opening price. The fade is front-loaded, so
+     waiting gives away edge ([ROUND2.md §3.4](ROUND2.md)).
+5. **Stop.** Buy-stop 4% above entry. With at least 5% headroom, it always sits below the circuit.
+6. **Exit.** Cover in three slices from 3:00 to 3:18 pm, before your broker's auto square-off (3:25 pm at
+   Zerodha).
+7. **Size.**
+   - At most 2 names a day, and at most 50% of the account in one name.
+   - No leverage on non-F&O stocks.
+8. **Kill switch.**
+   - If your last 20 trades average below zero, pause.
+   - If the account is down 5% in a day, stop for the day.
 
 **Sizing ladder.** Move up a stage only on live numbers.
 
 | Stage | Condition | Size per trading day |
 |---|---|---|
-| 0 | 2 weeks | Paper only. Log your real fill vs the open, and your exit vs the close. |
-| 1 | Slippage measured | 25% of the account, 1× |
-| 2 | 20 live trades, net mean ≥ +0.8% | 100% of the account, 1× |
-| 3 | 50 live trades, net mean ≥ +1.0%, live max drawdown ≤ 15% | Up to 2× |
+| 0 | 2 weeks | 1-share live trades. Log the 9:07 IEP, your fill, the official open, the 9:16 price, your cover and the official close. |
+| 1 | Fill-vs-open plus cover-vs-close costs average ≤ 0.5% | 25% of the account, 1× |
+| 2 | 20 live trades, net mean ≥ +0.8% | 100% of the account, 1×, at most 50% per name |
+| 3 | 50 live trades, net mean ≥ +1.0%, live max drawdown ≤ 15% | Up to 2×, F&O stocks only (they have no fixed circuit) |
 
-At most 2 names a day. A day down 6% ends trading for that day.
-
-**What to expect.**
-- ~92 trading days a year in liquid names.
-- Planning case (half the backtest edge, 0.5% all-in costs): about +40% a year at 1× (max drawdown −13%), about
-  +91% at 2× (max drawdown −25%).
-- Capturing the full backtest edge would mean +200% or more; treat that as an upper bound, not a forecast.
-- If slippage eats half the edge at 0.8% costs, you make about +6%. **Your fills decide which of these you get.**
+**What to expect** (backtest with neon's penalty, 4% stop, 1×, at most 50% per name;
+[ROUND2.md §3.3](ROUND2.md)).
+- About 86 trading days a year.
+- About +47% a year at 0.8% all-in costs (max drawdown −15%), or +72% at 0.5% (−13%). Splits alone make +48% at
+  0.8% costs, with a −8% max drawdown.
+- **The return is lumpy:**
+  - 2023: +16%
+  - 2024: +142%
+  - 2025: +31%
+  - Jan–Mar 2026: −1%
+- A hot year can double the account. A quiet year gives +15% to +30%. **Your fills decide where you land.**
 
 **Risks.**
 - Events dry up in a weak market: there were 23 events in H1-2026 against 59 in H1-2025.
 - Brokers may exclude many microcaps from MIS.
+- Missing the opening auction costs edge, because about half the profit comes from stocks that fall straight from
+  the first print.
+- A stock can still jump to a locked upper circuit on news. The 50% cap per name keeps one such day to roughly −12%
+  to −20% of the account.
 - Intraday profit is taxed as speculative business income at your slab rate.
 
 ---
@@ -186,6 +224,11 @@ your account, but it adds a few points a year with almost no chance of ruin.
 | 3B Promoter commitment | Promoters pay the 75% early to convert their warrants | Add or hold | Any lapse or forfeiture means exit or avoid |
 | 3C Unlock fade | Allottees are ≥ 2× in profit and the lock-in ends within 4 weeks | Sell or don't buy. Intraday short on unlock days if the stock is EQ series. | — |
 
+**ESM exit (added in round 2).** If a holding is already in ESM Stage I, sell when it rises 12% in 4 days or 26% in
+20 days. The official Stage II triggers are +15% in 5 days or +30% in a month, plus a PE test. Stage II means a
+2% band and call auctions, so selling early avoids getting stuck
+([NSE ESM FAQ](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/FAQs%20-%20Enhanced%20Surveillance%20Measure%20%28ESM%29_25.7.2025.pdf)).
+
 ### Red flags: skip the stock if two or more apply
 
 1. 20 or more allottees, mostly unknown people or entities classified as "public".
@@ -241,6 +284,20 @@ The run-up starts about 3 months before the move. After migration there is no ed
   ([scanx](https://scanx.trade/stock-market-news/corporate-actions/kotyark-industries-receives-nse-approval-to-migrate-from-sme-platform-to-main-board/34693303)).
 - A live strategy will earn less than this table.
 
+**Round 2 update: downgraded** ([ROUND2.md §3.5 and §4](ROUND2.md)).
+- **NSE's 2025 rule change shrank the run-up.**
+  - Migrations from Jun-2025 rose +14% raw from T−60 to T (n=14), against +44% before.
+  - They still beat the SME median by about +20%.
+  - The drift after migration turned negative.
+- **SEBI's 14-Oct-2026 consultation paper proposes a one-share trading lot for every SME stock**
+  ([PDF](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1791972839578.pdf), §5.5.3). The lot-size jump at
+  migration is the main reason for the run-up, so this would remove it.
+  - SMEs listed after the rules are notified could migrate only at a market cap of ₹1,000 cr or more (§5.7).
+  - It is not yet approved.
+- **BSE raised its migration bar from 2-Dec-2026:** ₹75 cr net worth and ₹100 cr revenue
+  ([Taxguru](https://taxguru.in/sebi/bse-sme-main-board-migration-revised-eligibility-criteria-checklist.html)).
+- **Keep this sleeve at 10% or less, and close it if SEBI notifies the one-share lot.**
+
 **Rules (experimental).**
 1. **Pipeline.** Emerge companies that have passed the migration special resolution (non-promoter votes for must be
    at least 2× votes against;
@@ -251,11 +308,13 @@ The run-up starts about 3 months before the move. After migration there is no ed
 3. **Exit.** On migration day or by T+5.
    - Hard stop at −20%.
    - Exit if the application is withdrawn or the stock enters ESM.
-4. **Watch for rule changes.** SEBI's working group is reviewing the migration criteria
-   ([SEBI WG report](https://www.sebi.gov.in/sebi_data/commondocs/oct-2026/WG%20Report%20for%20Review%20of%20SME%20Provisions_p.pdf)).
+4. **Watch for rule changes.**
+   - SEBI's working group has reviewed the migration criteria
+     ([SEBI WG report](https://www.sebi.gov.in/sebi_data/commondocs/oct-2026/WG%20Report%20for%20Review%20of%20SME%20Provisions_p.pdf)).
+   - SEBI's 14-Oct-2026 consultation paper follows it. If SEBI notifies the one-share SME lot, close the sleeve.
 
-**What to expect** (**estimate**): about 10 events a year, +20–30% per success, a good year +100%+ on the sleeve, a
-bad year −40%. The risks:
+**What to expect** (**estimate**, revised in round 2): about 10 events a year, +10–20% per success, a good year
++80% on the sleeve, a bad year −40%. The risks:
 - Illiquid exits.
 - Operator stocks.
 - Capital tied up for months.
@@ -268,17 +327,21 @@ These scenario returns are **estimates**, not backtests.
 
 | Sleeve | Weight | Bad year | Base | Good year |
 |---|---|---|---|---|
-| 1 Ex-Date Fade | 50% | +5% | +60% | +150% |
-| 2 Small-Holder Stack | 10% (plus family PANs) | +5% | +15% | +25% |
-| 3 Preferential Calendar | 20% | −40% | +15% | +150% |
-| 4 Migration Hunter | 20% | −40% | +20% | +120% |
-| **Portfolio** | 100% | **about −13%** | **about +39%** | **about +130%** |
+| 1 Ex-Date Fade (v2) | 60% | −5% | +40% | +140% |
+| 2 Small-Holder Stack | 15% (plus family PANs) | +5% | +15% | +25% |
+| 3 Preferential Calendar | 15% (paper first) | −40% | +15% | +150% |
+| 4 Migration Hunter | 10% | −40% | +10% | +80% |
+| **Portfolio** | 100% | **about −12%** | **about +30%** | **about +118%** |
+
+*Round 2 weights. Strategy 1's good year matches its 2024 backtest (+142% at 0.8% costs, 1×), and its base year
+sits between 2023 and 2025 ([ROUND2.md §3.3](ROUND2.md)).*
 
 - **2× a year is a good-year outcome.** The plan tries to make a good year more likely and keep a bad year
   survivable.
-- **The lever that matters most is Strategy 1's live edge.** If it holds at about +1.5% net per trade over ~90
-  trading days, running it at 1.5–2× alone can double the account. So after each quarter, move capital from the
-  sleeves that failed their tests into whatever passed.
+- **The lever that matters most is Strategy 1's live edge and the number of events.**
+  - A hot year like 2024 doubles the account at 1×; a quiet year does not.
+  - Leverage is allowed only on F&O stocks, from Stage 3.
+  - After each quarter, move capital from the sleeves that failed their tests into whatever passed.
 - **Rules for the whole account:**
   - A month down 15% means drop one stage on Strategy 1 and halve Strategies 3 and 4.
   - A 35% fall from the peak means stop, paper-trade for a month, and re-check every edge.
@@ -288,7 +351,8 @@ These scenario returns are **estimates**, not backtests.
 
 **Daily and weekly routine.**
 - **Every trading day:**
-  - 8:30 run the scanner and place the pre-open shorts.
-  - 3:00–3:20 cover the shorts.
+  - 8:30 run the scanner.
+  - 9:05–9:07 check each stock's indicative price and place the pre-open limit sells.
+  - 3:00–3:18 cover the shorts in three slices.
   - Evening: read the day's filings, update the preferential and migration trackers, and log every trade.
 - **Weekly:** buyback record dates, the IPO calendar, rights-entitlement windows, partly-paid calls.
