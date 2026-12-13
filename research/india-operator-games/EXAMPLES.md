@@ -118,6 +118,7 @@
 - February 2026: ₹145.
 - June 2026: ₹204.
 - 5-Aug-2026: ₹230, more than double the conversion-day price.
+- 11-Dec-2026: ₹327, about 3× the conversion-day price.
 
 **Lesson:** paying above the market is a real conviction signal. It still needed patience through a 17% dip.
 
@@ -128,7 +129,8 @@
 - A promoter-group company converted 30,84,240 warrants, paying the 75% balance (₹13 cr).
 - The conversion price was ₹5.62 a share after the 1:10 split. **The stock was ₹12.52.**
 
-**The price:** ₹15.65 in July 2025, then down to ₹7.57 by March 2026 and ₹9.80 in August 2026.
+**The price:** ₹15.65 in July 2025, then down to ₹7.57 by March 2026. It recovered to ₹14.02 by 11-Dec-2026. That
+path was a 50% fall and back, which the conversion did nothing to predict.
 
 **Lesson:** converting at half the market price is just taking a free profit. It is not a signal.
 
@@ -142,7 +144,7 @@
 - On 25-Jan-2026, about 9.81 crore warrants lapsed, and ₹23.77 cr of upfront money was forfeited
   ([NSE filing](https://nsearchives.nseindia.com/corporate/SARVESHWAR_25012026090512_Intimation_under_Reg_30_Forfeiture_signed.pdf),
   [ScanX](https://scanx.trade/stock-market-news/corporate-actions/sarveshwar-foods-limited-forfeits-23-77-crore-as-9-81-crore-warrants-lapse/30858801)).
-- The stock reached ₹2.51 by March 2026.
+- The stock reached ₹2.51 by March 2026. It was ₹3.29 on 11-Dec-2026.
 
 **Lessons:**
 - If the price sits far below the warrant price as the deadline nears, the "smart money" will walk away.
@@ -177,6 +179,75 @@
     ([Angel One](https://www.angelone.in/news/stocks/apollo-micro-systems-share-price-falls-over-4-today-company-says-yes-to-preferential-share-allotment)).
   - Look at the chart from early to late September 2026. Did it weaken into or after the unlock?
   - I have not checked the outcome. Treat it as your first 3C paper trade.
+
+### Preferential issues in 2026: a live watchlist (status on 11-Dec-2026)
+
+Latest prices are the 11-Dec-2026 close. Facts come from the linked articles; check the exchange filings before
+acting.
+
+| Company (symbol) | When | Who and what | Their price | Stock then | 11-Dec-2026 | vs their price |
+|---|---|---|---|---|---|---|
+| Jet Freight (JETFREIGHT) | Warrants allotted 5-Jun-2026 ([filing](https://nsearchives.nseindia.com/corporate/JETFREIGHT_05062026135521_SEIntimation_Outcome_BM_Allotment_of_Warrants_JFLL_Signed.pdf)) | 3.74 cr warrants to 55 allottees, including Mukul Agrawal (1,56,250) | ₹18 | ₹24.50 high on 5-Jun | ₹16.58 | −8% |
+| KIMS (KIMS) | Board 13-Jun-2026, relevant date 9-Jun ([Multibagg](https://www.multibagg.ai/market-pulse/articles/kims-600-crore-warrants-promoters-cmqd5rlikirnes60jwcphdmbb)) | 77.02 lakh warrants to the promoters (Dr Abhinay Bollineni, Adwik Bollineni, Bharas Ventures), ₹600 cr | ₹779 | ₹781.60 on 9-Jun | ₹748.10 | −4% |
+| Piramal Finance (PIRAMALFIN) | Board 24-Aug-2026, EGM 19-Sep ([Multibagg](https://www.multibagg.ai/market-pulse/articles/piramal-finance-promoter-warrants-issue-cmt6ufw3jv6ep0zqlaryyclwy)) | Up to 82.94 lakh warrants to promoter-group Nithyam Realty, ₹1,750 cr | ₹2,110 (floor ₹2,085) | ₹2,050–2,140 in early Aug | ₹1,801.70 | **−15%** |
+| Aequs (AEQUS) | Board 25-Sep-2026, allotted 5-Nov-2026 ([Arthneeti](https://www.arthneeti.com/announcements/aequs-ltd-announcement-under-regulation-30-lodr-preferential-issue-25-sep-2026), [Multibagg](https://www.multibagg.ai/market-pulse/articles/aequs-warrant-allotment-upfront-funds-announcement-cmw3n6rv600gljk2rk2vvkdhs)) | 2.81 cr warrants to the promoter family's trustee, ₹650 cr. **₹325 cr (50%) paid upfront**, double the usual 25%. | ₹231.55 (the floor) | ₹230–240 in Aug | ₹225.30 | −3% |
+| Innomet Advanced Materials (INNOMET, NSE SME) | Allotted about 23-Oct-2026 ([Tijori](https://www.tijorialerts.com/company-updates/innomet-allots-1192-lakh-warrants-at-rs-210-to-mukul-agrawal-185992/)) | 11.92 lakh warrants to Mukul Agrawal, ₹25 cr (₹6.26 cr upfront) | ₹210 | about ₹256 on 24-Oct (reported) | ₹305–380 in Nov (sources differ) | +45–80% |
+| D. P. Abhushan (DPABHUSHAN) | Board 5-Oct-2026 ([filing](https://www.bseindia.com/xml-data/corpfiling/AttachLive/30f27935-cd62-4b91-9462-23b71b9d69b6.pdf)) | Shares (about ₹124 cr) plus warrants (about ₹434 cr) | Read the notice | ₹1,495 on 5-Aug | ₹2,070 | — |
+| CP Capital (CPCAP) | Board 9-Oct-2026, EGM 2-Nov | Up to 16.45 lakh warrants to the promoters, about ₹25 cr | ₹152 | — | — | — |
+
+**How the rules read them today** (paper trading only; not recommendations):
+- **Aequs:**
+  - The promoter trust paid 50% upfront. That is more commitment than the usual 25%.
+  - 3A zone: up to ₹254.70. Stop: a close below ₹208.40.
+  - For 3B, watch whether they convert.
+- **KIMS:**
+  - The promoters paid the market price.
+  - 3A zone: up to ₹856.90. Stop: a close below ₹701.10.
+  - Converting while the stock is below ₹779 would be a strong 3B signal.
+- **Piramal Finance:**
+  - It is 15% below the promoters' price, which is past the 3A stop (₹1,899). So: no trade.
+  - The thing to watch: do they still pay ₹2,110 to convert (a strong 3B signal, like Ind-Swift), or let the
+    warrants lapse (exit signal)?
+- **Jet Freight:**
+  - ₹16.58 is just above the ₹16.20 stop.
+  - It has 55 allottees and a trade-for-trade history, which may be two flags. If so: skip.
+- **Innomet:**
+  - It is already far above ₹210, so there is no 3A entry.
+  - It is an SME stock with big trading lots.
+  - If it doubles, it becomes a 3C (step-aside) case when the converted shares unlock.
+- **D. P. Abhushan and CP Capital:** homework. Read the EGM notices for the allottees, the price and the red flags.
+
+**What 2026 shows:**
+- Four of the five priced deals (Jet Freight, KIMS, Piramal Finance, Aequs) trade below the price their investors
+  paid.
+- Their price is a reference, not a floor. That is why 3A has a stop, and why holders paying the 75% balance
+  (3B) is the stronger signal.
+
+**Your calendar from these deals.** Conversion deadlines are 18 months after allotment; dates are approximate, so
+confirm the allotment date in each filing.
+
+| Company | Conversion deadline |
+|---|---|
+| Jet Freight | about Dec-2027 |
+| KIMS | about Jan-2028 |
+| Piramal Finance | about Mar-2028 |
+| Aequs | about May-2028 |
+| Innomet | about Apr-2028 |
+
+**Lock-ins:**
+- Shares from conversion are locked in for 18 months for promoters, and 6 months for others.
+- **Apollo Micro Systems** is the 2026 3C case to check: its lock-in ended 19-Sep-2026, and it closed at ₹433.50 on
+  11-Dec-2026.
+
+**2026 red-flag cases:**
+- **RRP Semiconductor** (10-Apr-2026; above).
+- **Dhenu Buildcon Infra** (19-Aug-2026)
+  ([SEBI order](https://www.sebi.gov.in/enforcement/orders/aug-2026/interim-order-in-the-matter-of-dhenu-buildcon-infra-limited_103777.html),
+  [Moneylife](https://www.moneylife.in/article/25-crore-became-1000-crore-sebi-unravels-alleged-roundtripping-in-dhenu-buildcon/81415.html)):
+  - Six preferential allottees ended up with about 99.7% of the company.
+  - SEBI alleges ₹1,000 cr of round-tripped "loans", about ₹840 cr of which was converted into preferential
+    shares.
+  - The allottees are barred from selling.
 
 **How to find new Strategy 3 setups:**
 - **Where to look:**

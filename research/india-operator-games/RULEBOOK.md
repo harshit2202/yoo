@@ -156,7 +156,7 @@ Then the result after costs.
 7. An auditor has resigned.
 8. The stock is under ASM or ESM, or in trade-for-trade.
 
-### Examples (details and sources in [EXAMPLES.md](EXAMPLES.md))
+### Examples (details and sources in [EXAMPLES.md](EXAMPLES.md), which also has a live watchlist of 2026 deals)
 
 | Stock | Setup | What happened | Lesson |
 |---|---|---|---|
