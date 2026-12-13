@@ -87,6 +87,17 @@ python engine/filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --
   - any extra `red_flags`, separated by semicolons
 - The engine keeps re-checking every open deal against the latest price each evening.
 
+## Every Saturday: the scoreboard
+
+Log each live trade in `private/trade_log.csv` (columns as in [trade_log_template.csv](trade_log_template.csv):
+the six prices from Rule 10, quantity, charges, and `result_pct` after costs if you have it). Then:
+```
+python engine/scoreboard.py
+```
+One page in `private/reports/scoreboard_<date>.md`: trades, net average, win rate, fill-vs-open and cover-vs-close
+slippage, drawdown (real account, and at full size like the backtest), whether you qualify to move up or must move
+down a stage, and the kill switches. It never changes your stage; you edit `s1_stage` yourself.
+
 ## Settings (`config.json`, copy from `config.example.json`)
 
 | Setting | Meaning |
