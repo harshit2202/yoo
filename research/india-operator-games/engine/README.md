@@ -59,7 +59,9 @@ It:
 - runs `filings_engine.py` with `--deals engine/deals.csv` and writes `private/reports/report_<session>.md`;
 - prints "At a glance", the TAKE IT and CHECK FIRST cards, and a heads-up for anything missing or stale.
 
-Options: `--full` prints the whole report, `--no-downloads` reads only the inbox, `--today` and `--for` set the dates.
+Options: `--full` prints the whole report, `--no-downloads` reads only the inbox, `--offline` skips the broker lists, `--today` and `--for` set the dates.
+
+It also fetches Zerodha's public MIS list and Fyers' public F&O list once a day, so the "MIS allowed" and "F&O, no band" checks no longer need your broker app (see [BROKER_SETUP.md](BROKER_SETUP.md)).
 
 Running the engine by hand still works:
 ```

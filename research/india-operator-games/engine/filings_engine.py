@@ -424,12 +424,14 @@ def band_info(sym, bands):
         return b, None
 
 
-def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note):
+def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=None):
     sym = ev.symbol
     kind = "split" if "split" in ev.kind else "bonus"
     bi = bhav.get(sym, {})
     series = (bi.get("series") or ev.series or "").upper()
     band_txt, b = band_info(sym, bands)
+    if band_txt is None and fno and sym in fno:
+        band_txt, b = "no band (F&O)", None       # F&O stocks have no fixed band (Fyers F&O list)
     val = bi.get("value_cr", np.nan)
     close = bi.get("close", np.nan)
     checks, fails, unknown = [], [], []
@@ -455,7 +457,12 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note):
     s_tags = surv.get(sym)
     chk(None if not surv else (s_tags is None), "not on ASM/GSM/ESM lists" if not s_tags else f"on {', '.join(s_tags)}",
         "under surveillance")
-    checks.append("❓ your broker allows intraday (MIS) selling on it: check in the app")
+    if mis is None:
+        checks.append("❓ your broker allows intraday (MIS) selling on it: check in the app")
+    else:
+        lev = mis.get(sym)
+        chk(lev is not None, f"Zerodha allows intraday (MIS) selling{f' ({lev:g}x)' if lev else ''}",
+            "not on Zerodha's MIS list: you can't short it intraday there")
 
     verdict = "SKIP IT" if fails else ("CHECK FIRST, then take it" if unknown else "TAKE IT")
     if slot_note and verdict != "SKIP IT":
@@ -663,6 +670,8 @@ def main():
     ap.add_argument("--announcements", nargs="*")
     ap.add_argument("--bhav", nargs="*")
     ap.add_argument("--bands")
+    ap.add_argument("--mis", help="Zerodha's public MIS list (zerodha_mis.json, see broker_data.py)")
+    ap.add_argument("--fno", help="Fyers' public F&O symbol master (fyers_fo.csv, see broker_data.py)")
     ap.add_argument("--surveillance", nargs="*")
     ap.add_argument("--deals", default="deals.csv")
     ap.add_argument("--config")
@@ -685,6 +694,8 @@ def main():
     ann = load_announcements(a.announcements)
     bhav = load_bhav(a.bhav)
     bands = load_bands(a.bands)
+    from broker_data import load_fno, load_mis
+    mis, fno = load_mis(a.mis), load_fno(a.fno)
     surv = load_surveillance(a.surveillance)
     deals = load_deals(a.deals)
 
@@ -702,7 +713,8 @@ def main():
         taken = 0
         for _, e in todays.iterrows():
             which = "T+1 (first short day)" if e.d1 == sess else "T+2 (second short day)"
-            card, v = s1_card(e, sess, which, cfg, bhav, bands, surv, "already 2 trades today" if taken >= 2 else "")
+            card, v = s1_card(e, sess, which, cfg, bhav, bands, surv, "already 2 trades today" if taken >= 2 else "",
+                              mis=mis, fno=fno)
             if not v.startswith("SKIP"):
                 taken += 1
             trade_cards.append(card)

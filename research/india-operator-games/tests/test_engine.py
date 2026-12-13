@@ -242,7 +242,7 @@ def test_run_evening_end_to_end(tmp_path, capsys):
     deals = tmp_path / "deals.csv"
     shutil.copy(SAMPLE / "deals_start.csv", deals)
 
-    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-13"]) == 0
+    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-13", "--offline"]) == 0
     shown = capsys.readouterr().out
 
     day = private / "data" / "2026-12-13"
@@ -262,5 +262,37 @@ def test_run_evening_end_to_end(tmp_path, capsys):
     assert set(d.symbol) >= {"CONVTEST", "LAPSETEST"}                   # first run reads a week of filings
 
     # second evening, nothing new downloaded: re-uses what was filed, no errors
-    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-14"]) == 0
+    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-14", "--offline"]) == 0
     assert "report_2026-12-15.md" in capsys.readouterr().out
+
+
+# ----------------------------------------------------------------------------------------------------------
+# public broker lists (Zerodha MIS, Fyers F&O): real rows saved 13-Dec-2026
+import broker_data  # noqa: E402
+
+
+def test_broker_lists():
+    mis = broker_data.load_mis(FIX / "zerodha_mis.json")
+    fno = broker_data.load_fno(FIX / "fyers_fo.csv")
+    assert mis["SPAL"] == 5 and "KAPSTON" not in mis
+    assert fno == {"BOSCHLTD", "RELIANCE"}                              # BANKNIFTY (an index) dropped
+
+
+def _card(sym, mis, fno, bands=None):
+    acts = _acts(FIX / "CF-CA-equities.csv").reset_index()
+    ev = acts[acts.symbol == sym].iloc[0]
+    bhav = {sym: dict(close=200.0, date=pd.Timestamp("2026-12-11"), series="EQ", value_cr=9.0, sessions=20)}
+    cfg = dict(fe.DEFAULTS, s1_stage=0)
+    return fe.s1_card(ev, pd.Timestamp("2026-12-24"), "T+1 (first short day)", cfg, bhav, bands or {}, {}, "",
+                      mis=mis, fno=fno)
+
+
+def test_card_uses_mis_and_fno():
+    mis = broker_data.load_mis(FIX / "zerodha_mis.json")
+    fno = broker_data.load_fno(FIX / "fyers_fo.csv")
+    card, verdict = _card("BOSCHLTD", mis, fno)
+    assert "✅ price band no band (F&O)" in card and "✅ Zerodha allows intraday (MIS) selling (5x)" in card
+    card, verdict = _card("REONE", mis, fno, bands={"REONE": "20"})
+    assert verdict == "SKIP IT" and "not on Zerodha's MIS list" in card
+    card, verdict = _card("BOSCHLTD", None, None)                       # without the lists: ask the broker app
+    assert "❓ price band ?" in card and "check in the app" in card

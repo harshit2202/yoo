@@ -36,6 +36,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent
 sys.path.insert(0, str(HERE))
+import broker_data  # noqa: E402
 import filings_engine as fe  # noqa: E402
 
 KINDS = ("actions", "announcements", "bhav", "bands", "surveillance")
@@ -199,7 +200,7 @@ def data_days(private):
 def newest_of(private, kind, upto):
     """Files of one kind from the newest data folder (on or before `upto`) that has any. -> (date, [paths])"""
     pattern = {"actions": "corporate_actions*.csv", "announcements": "announcements*.csv",
-               "bands": "sec_list*.csv"}.get(kind)
+               "bands": "sec_list*.csv", "mis": broker_data.FILES["mis"], "fno": broker_data.FILES["fno"]}.get(kind)
     for day, folder in reversed(data_days(private)):
         if day > upto:
             continue
@@ -280,6 +281,8 @@ def main(argv=None):
     ap.add_argument("--today", help="date of the downloads (default: today)")
     ap.add_argument("--for", dest="for_date", help="session to prepare for (default: next trading day)")
     ap.add_argument("--full", action="store_true", help="print the whole report")
+    ap.add_argument("--offline", action="store_true",
+                    help="don't fetch the public broker lists (Zerodha MIS, Fyers F&O); reuse the newest saved ones")
     a = ap.parse_args(argv)
 
     private = Path(a.private).expanduser().resolve()
@@ -298,6 +301,16 @@ def main(argv=None):
     if not a.no_downloads:
         downloads = Path(a.downloads or cfg.get("downloads_dir", "~/Downloads")).expanduser()
     file_downloads(private, downloads, float(cfg.get("downloads_max_age_hours", 36)), today, log)
+
+    # public broker lists (Zerodha MIS, Fyers F&O): fetched once a day into today's folder
+    if not a.offline and cfg.get("broker_public_lists", True):
+        _, problems = broker_data.fetch(private / "data" / f"{today:%Y-%m-%d}")
+        warn += problems
+    mis_day, mis = newest_of(private, "mis", today)
+    fno_day, fno = newest_of(private, "fno", today)
+    for label, d in (("Zerodha MIS list", mis_day), ("Fyers F&O list", fno_day)):
+        if d is not None and (today - d).days > 7:
+            warn.append(f"The {label} is from {d:%d %b}: run once without --offline to refresh it.")
 
     # what to feed the engine
     act_day, actions = newest_of(private, "actions", today)
@@ -359,6 +372,10 @@ def main(argv=None):
             cmd += [flag] + [str(p) for p in files]
     if bands:
         cmd += ["--bands", str(bands[-1])]
+    if mis:
+        cmd += ["--mis", str(mis[-1])]
+    if fno:
+        cmd += ["--fno", str(fno[-1])]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout[-2000:], r.stderr[-4000:], sep="\n", file=sys.stderr)
@@ -377,7 +394,8 @@ def main(argv=None):
     print(f"Evening run {today:%a %d %b %Y} → session {sess:%a %d %b %Y}. Full report: {rel}")
     print(f"Used: {len(actions)} corporate-actions, {len(anns)} announcements (last {lookback} days), "
           f"{len(bhav)} bhavcopies" + (f" ({bhav[0][0]:%d %b}–{bhav[-1][0]:%d %b})" if bhav else "")
-          + f", bands {'yes' if bands else 'no'}, surveillance {len(surv)} file(s).")
+          + f", bands {'yes' if bands else 'no'}, surveillance {len(surv)} file(s), "
+          f"Zerodha MIS {'yes' if mis else 'no'}, F&O list {'yes' if fno else 'no'}.")
     for ln in log:
         print("  · " + ln)
     if warn:
