@@ -115,7 +115,9 @@ The evening summary (and the Saturday scoreboard) can arrive on your phone throu
 3. Open your new bot in Telegram and send it any message ("hi").
 4. `python engine/notify_telegram.py --setup` finds your chat, saves `TELEGRAM_CHAT_ID` in `.env` and sends a test message.
 
-From then on `run_evening.py` and `scoreboard.py` send their short version to the bot (`--no-telegram` to skip).
+From then on `run_evening.py` sends two short messages: a TL;DR (trades, skips, what to check, missing files)
+and an order ticket for each Strategy 1 trade. `scoreboard.py` sends the weekly page. `--no-telegram` skips it.
+The full report stays in `private/reports/`.
 Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
 Messages go only to your own chat. Nothing is posted anywhere public.
 

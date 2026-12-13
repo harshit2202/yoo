@@ -455,7 +455,7 @@ def band_info(sym, bands):
         return b, None
 
 
-def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=None, series_from=None):
+def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=None, series_from=None, brief=None):
     sym = ev.symbol
     kind = "split" if "split" in ev.kind else "bonus"
     bi = bhav.get(sym, {})
@@ -466,34 +466,41 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
     val = bi.get("value_cr", np.nan)
     close = bi.get("close", np.nan)
     checks, fails, unknown = [], [], []
+    tags = {"ok": [], "bad": [], "unknown": []}         # short words for the phone summary
 
-    def chk(ok, label, why_bad):
+    def chk(ok, label, why_bad, ok_tag=None, bad_tag=None):
         if ok is None:
             checks.append(f"❓ {label}: check in your broker app")
             unknown.append(label)
+            tags["unknown"].append(label)
         elif ok:
             checks.append(f"✅ {label}")
+            tags["ok"].append(label if ok_tag is None else ok_tag)
         else:
             checks.append(f"❌ {label}: {why_bad}")
             fails.append(why_bad)
+            tags["bad"].append(why_bad if bad_tag is None else bad_tag)
 
     chk(None if not series else series == "EQ", f"series {series or '?'}",
-        "not EQ (trade-for-trade or SME): intraday shorting isn't allowed")
+        "not EQ (trade-for-trade or SME): intraday shorting isn't allowed", series or "?", f"{series or '?'} series")
     chk(None if band_txt is None else (b is None and "f&o" in band_txt.lower()) or (b is not None and b >= 0.10),
-        f"price band {band_txt or '?'}", "2% or 5% band: the stock can lock at the circuit and trap a short")
+        f"price band {band_txt or '?'}", "2% or 5% band: the stock can lock at the circuit and trap a short",
+        f"{band_txt} band" if band_txt and b is not None else (band_txt or ""), f"{band_txt or '?'} band")
     chk(None if math.isnan(val) else val >= cfg["min_value_cr"],
         f"traded value {'?' if math.isnan(val) else f'₹{val:.1f} cr/day'}",
-        f"trades under ₹{cfg['min_value_cr']:g} cr a day: too thin")
-    chk(ev.R >= cfg["min_ratio"], f"ratio {ev.R:.2f}x", "bonus too small to cause selling")
+        f"trades under ₹{cfg['min_value_cr']:g} cr a day: too thin",
+        f"₹{val:.0f} cr/day" if not math.isnan(val) else "", "thin trading" if not math.isnan(val) else "traded value")
+    chk(ev.R >= cfg["min_ratio"], f"ratio {ev.R:.2f}x", "bonus too small to cause selling", "", "small bonus")
     s_tags = surv.get(sym)
     chk(None if not surv else (s_tags is None), "not on ASM/GSM/ESM lists" if not s_tags else f"on {', '.join(s_tags)}",
-        "under surveillance")
+        "under surveillance", "no surveillance", ", ".join(s_tags or []) or "surveillance")
     if mis is None:
         checks.append("❓ your broker allows intraday (MIS) selling on it: check in the app")
     else:
         lev = mis.get(sym)
         chk(lev is not None, f"Zerodha allows intraday (MIS) selling{f' ({lev:g}x)' if lev else ''}",
-            "not on Zerodha's MIS list: you can't short it intraday there")
+            "not on Zerodha's MIS list: you can't short it intraday there", f"MIS {lev:g}x" if lev else "MIS",
+            "no MIS at Zerodha")
 
     verdict = "SKIP IT" if fails else ("CHECK FIRST, then take it" if unknown else "TAKE IT")
     if slot_note and verdict != "SKIP IT":
@@ -503,6 +510,7 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
     stage = int(cfg["s1_stage"])
     share = 0.5 if kind == "split" else 0.25
     if stage == 0:
+        qty = 1
         qty_txt = "**1 share** (Stage 0: you are measuring your fills, not making money yet)"
     else:
         mult = {1: 0.25, 2: 1.0, 3: 1.0}.get(stage, 1.0)
@@ -527,6 +535,18 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
         nums.append(f"If the indicative price is {rs(ex)}: limit sell at **{rs(ex * 0.99)}**, stop trigger "
                     f"**{rs(ex * 1.04)}** (limit {rs(ex * 1.045)})")
     t0 = ev.ex_date
+    if brief is not None:
+        has_close = bool(close) and not math.isnan(close)
+        brief.append({
+            "strategy": 1, "symbol": sym, "day": which.split(" ")[0], "kind": ev.kind, "ratio": float(ev.R),
+            "ex_date": f"{t0:%d %b}", "verdict": verdict.split(":")[0].split(",")[0], "slot_note": slot_note,
+            "ok": [t for t in tags["ok"] if t], "bad": tags["bad"], "unknown": tags["unknown"],
+            "qty": qty, "stage": stage,
+            "close": float(close) if has_close else None,
+            "skip_above": float(close * (1 + b) / 1.05) if has_close and b else None,
+            "fno": bool(band_txt and "f&o" in band_txt.lower()),
+            "sell": float(close * 0.99) if has_close else None, "stop": float(close * 1.04) if has_close else None,
+            "stop_limit": float(close * 1.045) if has_close else None})
     lines = [f"### {sym}{' — ' + ev.company if ev.company else ''}",
              f"**Strategy 1, {which} of a {ev.kind.replace('+', ' + ')} (1 share became {ev.R:g}). "
              f"Ex-date {day(t0)}; this trade is for {day(sess)}.**", "",
@@ -586,7 +606,7 @@ def red_flags(deal, bhav, surv, ann):
     return flags, unknown
 
 
-def s3_card(deal, cfg, bhav, surv, ann, today):
+def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
     sym = deal.symbol
     price = num(deal.issue_price)
     bi = bhav.get(sym, {})
@@ -681,6 +701,10 @@ def s3_card(deal, cfg, bhav, surv, ann, today):
             verdict += f" ⚠️ Conversion deadline {day(dl)} with the price below theirs: walk-away risk."
     out.append(f"**Verdict: {verdict}**")
     out.append("")
+    if brief is not None:
+        brief.append({"strategy": 3, "symbol": sym, "verdict": verdict.split(":")[0], "flags": flags,
+                      "unknown": unknown, "close": None if math.isnan(close) else float(close),
+                      "issue_price": None if math.isnan(price) else float(price)})
     if deal.status == "lapsed":
         return "\n".join(out) + "\n", verdict
     if flags:
@@ -703,6 +727,7 @@ def main():
     ap.add_argument("--bands")
     ap.add_argument("--mis", help="Zerodha's public MIS list (zerodha_mis.json, see broker_data.py)")
     ap.add_argument("--fno", help="Fyers' public F&O symbol master (fyers_fo.csv, see broker_data.py)")
+    ap.add_argument("--brief", help="also write the verdicts as JSON here (for the short phone summary)")
     ap.add_argument("--band-changes", nargs="*",
                     help="NSE eq_band_changes_<date>.csv files that take effect on the session (band and series)")
     ap.add_argument("--surveillance", nargs="*")
@@ -736,7 +761,7 @@ def main():
     deals = load_deals(a.deals)
 
     # ---------------- Strategy 1 ----------------
-    trade_cards, upcoming, exday, summary = [], [], [], []
+    trade_cards, upcoming, exday, summary, brief = [], [], [], [], []
     if len(acts):
         acts["d0"] = [cal.roll(t) for t in acts.ex_date]
         acts["d1"] = [cal.roll(t, 1) for t in acts.d0]
@@ -750,7 +775,7 @@ def main():
         for _, e in todays.iterrows():
             which = "T+1 (first short day)" if e.d1 == sess else "T+2 (second short day)"
             card, v = s1_card(e, sess, which, cfg, bhav, bands, surv, "already 2 trades today" if taken >= 2 else "",
-                              mis=mis, fno=fno, series_from=series_from)
+                              mis=mis, fno=fno, series_from=series_from, brief=brief)
             if not v.startswith("SKIP"):
                 taken += 1
             trade_cards.append(card)
@@ -799,7 +824,8 @@ def main():
     for _, d in deals.iterrows():
         if d.status not in ("open", "lapsed", ""):
             continue
-        card, v = s3_card(d, cfg, bhav, surv, ann if len(ann) else pd.DataFrame(columns=["symbol", "text"]), today)
+        card, v = s3_card(d, cfg, bhav, surv, ann if len(ann) else pd.DataFrame(columns=["symbol", "text"]), today,
+                          brief=brief)
         s3_cards.append(card)
         summary.append(f"- **S3 · {d.symbol}**: {v.split(':')[0]}")
 
@@ -835,6 +861,9 @@ def main():
                                 f"report_{sess.strftime('%Y-%m-%d')}.md")
     with open(out, "w") as fh:
         fh.write(text + "\n")
+    if a.brief:
+        with open(a.brief, "w") as fh:
+            json.dump({"session": f"{sess:%Y-%m-%d}", "items": brief}, fh, indent=1, ensure_ascii=False)
     print(text)
     print(f"\n(saved {out}; watchlist {a.deals})", file=sys.stderr)
 

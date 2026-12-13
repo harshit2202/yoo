@@ -346,3 +346,41 @@ def test_real_surveillance_and_band_change_layouts(tmp_path):
     assert rev.classify(reg) == "surveillance" and rev.classify(chg) == "band_changes"
     assert fe.load_surveillance([str(reg)]) == {"KAPSTON": ["LT-ASM 4"]}
     assert fe.load_band_changes([str(chg)]) == {"KAPSTON": ("BE", "5")}
+
+
+def test_phone_summary_is_short_and_complete():
+    brief = {"session": "2026-12-14", "items": [
+        {"strategy": 1, "symbol": "SPAL", "day": "T+2", "kind": "split", "ratio": 5.0, "ex_date": "10 Dec",
+         "verdict": "TAKE IT", "slot_note": "", "ok": ["EQ", "20% band", "₹58 cr/day", "no surveillance", "MIS 5x"],
+         "bad": [], "unknown": [], "qty": 1, "stage": 0, "close": 198.6, "skip_above": 226.97, "fno": False,
+         "sell": 196.61, "stop": 206.54, "stop_limit": 207.54},
+        {"strategy": 1, "symbol": "KAPSTON", "day": "T+2", "kind": "split", "ratio": 5.0, "ex_date": "10 Dec",
+         "verdict": "SKIP IT", "slot_note": "", "ok": [], "bad": ["BE series", "5% band"], "unknown": [],
+         "qty": 1, "stage": 0, "close": 146.2, "skip_above": None, "fno": False},
+        {"strategy": 3, "symbol": "JETFREIGHT", "verdict": "CHECK FIRST", "flags": ["55 allottees"],
+         "unknown": ["size of the issue vs the company"], "close": 17.0, "issue_price": 18.0},
+        {"strategy": 3, "symbol": "AEQUS", "verdict": "PAPER-TRADE IT", "flags": [], "unknown": []},
+        {"strategy": 3, "symbol": "SARVESHWAR", "verdict": "EXIT / AVOID", "flags": [], "unknown": []}]}
+    warn = ["No announcements file from the last 7 days: new Strategy 3 filings are not checked.",
+            "Liquidity uses 2 bhavcopies (the rule wants a 20-day median)."]
+    tldr, ticket = rev.phone_summary(brief, pd.Timestamp("2026-12-14"), warn)
+    assert "SPAL**: short 1 share" in tldr and "₹226.97" in tldr
+    assert "Skip KAPSTON: BE series, 5% band" in tldr and "JETFREIGHT (S3): check first" in tldr
+    assert "paper buy: AEQUS" in tldr and "SARVESHWAR" not in tldr       # paper mode: nothing to sell
+    assert "No announcements file from the last 7 days" in tldr and "Liquidity" not in tldr
+    assert "KAPSTON" not in ticket and "₹196.61" in ticket and "₹206.54, limit ₹207.54" in ticket
+    assert len(tldr) < 700 and len(ticket) < 700
+    assert "Sell if you hold: SARVESHWAR" in rev.phone_summary(brief, pd.Timestamp("2026-12-14"), s3_live=True)[0]
+
+
+def test_engine_writes_brief(tmp_path):
+    out = tmp_path / "r.md"
+    S = BASE / "engine" / "sample_inputs"
+    import subprocess, json as _json
+    subprocess.run([sys.executable, str(BASE / "engine" / "filings_engine.py"), "--config", str(S / "config_demo.json"),
+                    "--actions", str(S / "corporate_actions.csv"), "--bhav", *map(str, sorted(S.glob("bhav*.csv"))),
+                    "--today", "2026-12-13", "--for", "2026-12-14", "--out", str(out),
+                    "--brief", str(tmp_path / "r.json")], check=True, capture_output=True)
+    b = _json.loads((tmp_path / "r.json").read_text())
+    spal = next(x for x in b["items"] if x["symbol"] == "SPAL")
+    assert b["session"] == "2026-12-14" and spal["strategy"] == 1 and spal["qty"] == 1
