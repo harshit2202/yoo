@@ -52,16 +52,39 @@ TICK_NOTE = "prices are approximate; your broker shows the exact circuit"
 
 # ----------------------------------------------------------------------------------------------------------
 # helpers
-def pick(cols, *cands):
+def pick(cols, *cands, exclude=()):
     low = {re.sub(r"[\s_\-/]+", " ", c.strip().lower()): c for c in cols}
     for cand in cands:
         if cand in low:
             return low[cand]
     for cand in cands:
         for k, c in low.items():
-            if cand in k:
+            if cand in k and not any(x in k for x in exclude):
                 return c
     return None
+
+
+ISO_DATE = re.compile(r"^\s*\d{4}-\d{2}-\d{2}")
+
+
+def to_date(x):
+    """Parse one NSE/BSE date. ISO dates (UDiFF 'TradDt': 2026-01-02) are year-month-day; every other NSE format
+    (11-Dec-2026, 11-DEC-2026, 11/12/2026, '11-Dec-2026 18:10:00') is day-first. pandas with dayfirst=True
+    would read 2026-01-02 as 1-Feb, so the two cases are kept apart."""
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return pd.NaT
+    s = str(x).strip()
+    if not s or s in ("-", "nan", "NaT"):
+        return pd.NaT
+    if ISO_DATE.match(s):
+        return pd.to_datetime(s, errors="coerce")
+    return pd.to_datetime(s, dayfirst=True, errors="coerce", format="mixed")
+
+
+def to_dates(series):
+    """Vector version of to_date (parses each distinct value once: a bhavcopy has one date)."""
+    uniq = {v: to_date(v) for v in pd.unique(series.dropna())}
+    return pd.to_datetime(series.map(uniq), errors="coerce")
 
 
 def read_csv(path):
@@ -118,7 +141,10 @@ def ratio_from_purpose(purpose):
         kinds.append("bonus")
         R *= 1 + float(m.group(1)) / float(m.group(2))
     if any(w in p for w in ["split", "splt", "sub-division", "sub division", "subdivision"]):
+        # "From Rs 10/- Per Share To Rs 2/- Per Share", "From Rs.10/- To Re.1/-", "FV Split Rs.10 To Rs.2"
         m = re.search(r"(?:from|frm)\s*(?:rs|re|inr|₹)?\.?\s*(\d+(?:\.\d+)?)\s*/?-?.*?\bto\s*(?:rs|re|inr|₹)?\.?\s*"
+                      r"(\d+(?:\.\d+)?)", p) or \
+            re.search(r"(?:rs|re|inr|₹)\.?\s*(\d+(?:\.\d+)?)\s*/?-?\s*(?:per\s+share\s*)?to\s*(?:rs|re|inr|₹)\.?\s*"
                       r"(\d+(?:\.\d+)?)", p)
         if m and float(m.group(2)) > 0:
             kinds.append("split")
@@ -139,9 +165,9 @@ def load_actions(paths):
         if c_sym is None or c_pur is None or (c_ex is None and c_rec is None):
             sys.exit(f"{path}: need symbol, purpose and ex-date/record-date columns; found {list(df.columns)}")
         for _, r in df.iterrows():
-            ex = pd.to_datetime(r[c_ex] if c_ex else None, dayfirst=True, errors="coerce", format="mixed")
+            ex = to_date(r[c_ex]) if c_ex else pd.NaT
             if pd.isna(ex) and c_rec:
-                ex = pd.to_datetime(r[c_rec], dayfirst=True, errors="coerce", format="mixed")
+                ex = to_date(r[c_rec])
             kind, R = ratio_from_purpose(r[c_pur])
             if kind is None or pd.isna(ex):
                 continue
@@ -151,6 +177,8 @@ def load_actions(paths):
     if not rows:
         return pd.DataFrame(columns=["symbol", "company", "series", "purpose", "ex_date", "kind", "R"])
     df = pd.DataFrame(rows)
+    # the same row can come from two overlapping downloads: drop exact repeats so a ratio isn't multiplied twice
+    df = df.drop_duplicates(["symbol", "ex_date", "purpose"])
     # NSE lists a bonus and a split on the same date as two rows: merge them
     g = df.groupby(["symbol", "ex_date"], as_index=False).agg(
         company=("company", "first"), series=("series", "first"), purpose=("purpose", " | ".join),
@@ -171,9 +199,10 @@ def load_announcements(paths):
         for _, r in df.iterrows():
             rows.append(dict(symbol=str(r[c_sym]).strip() if c_sym else "", company=str(r[c_co]).strip() if c_co else "",
                              subject=str(r[c_sub]) if c_sub else "", details=str(r[c_det]) if c_det else "",
-                             when=pd.to_datetime(r[c_dt], dayfirst=True, errors="coerce", format="mixed") if c_dt else pd.NaT,
+                             when=to_date(r[c_dt]) if c_dt else pd.NaT,
                              link=str(r[c_att]).strip() if c_att and isinstance(r[c_att], str) else ""))
-    return pd.DataFrame(rows, columns=["symbol", "company", "subject", "details", "when", "link"])
+    out = pd.DataFrame(rows, columns=["symbol", "company", "subject", "details", "when", "link"])
+    return out.drop_duplicates(["symbol", "subject", "details", "when"]).reset_index(drop=True)
 
 
 def load_bhav(paths):
@@ -183,16 +212,19 @@ def load_bhav(paths):
         df = read_csv(path)
         c_sym = pick(df.columns, "symbol", "tckrsymb")
         c_ser = pick(df.columns, "series", "sctysrs")
-        c_dt = pick(df.columns, "timestamp", "date1", "traddt", "date")
-        c_cl = pick(df.columns, "close", "close price", "clspric")
+        # four NSE layouts: classic cmDDMMMYYYYbhav (CLOSE, TOTTRDVAL, TIMESTAMP), NSE_CM_bhavcopy (CLOSING PRICE,
+        # TRADED VALUE, TRADE DATE), sec_bhavdata_full (CLOSE_PRICE, TURNOVER_LACS, DATE1), UDiFF (ClsPric,
+        # TtlTrfVal, TradDt). Never fall back to a "previous close" column.
+        c_dt = pick(df.columns, "timestamp", "date1", "traddt", "trade date", "date", exclude=("statistics",))
+        c_cl = pick(df.columns, "close", "close price", "closing price", "clspric", exclude=("prev", "prvs"))
         if c_sym is None or c_cl is None:
             print(f"warning: {path}: not a bhavcopy (no symbol/close column); skipped", file=sys.stderr)
             continue
-        c_val = pick(df.columns, "tottrdval", "ttltrfval")
+        c_val = pick(df.columns, "tottrdval", "ttltrfval", "traded value")
         c_lacs = pick(df.columns, "turnover lacs")
         out = pd.DataFrame({"symbol": df[c_sym].str.strip(),
                             "series": df[c_ser].str.strip() if c_ser else "EQ",
-                            "date": pd.to_datetime(df[c_dt], dayfirst=True, errors="coerce", format="mixed") if c_dt else pd.NaT,
+                            "date": to_dates(df[c_dt]) if c_dt else pd.NaT,
                             "close": df[c_cl].map(num)})
         if c_val:
             out["value_cr"] = df[c_val].map(num) / 1e7
@@ -205,7 +237,7 @@ def load_bhav(paths):
         return {}
     b = pd.concat(frames, ignore_index=True)
     b = b[b.series.isin(["EQ", "BE", "BZ", "SM", "ST", "BE ", "EQ "]) | b.series.isna()]
-    b = b.sort_values("date")
+    b = b.drop_duplicates(["symbol", "series", "date"], keep="last").sort_values("date", kind="stable")
     info = {}
     for sym, g in b.groupby("symbol"):
         last = g.iloc[-1]
@@ -326,6 +358,10 @@ def update_deals(deals, filings):
         x = f.x
         sym = f.symbol
         when = "" if pd.isna(f.when) else pd.Timestamp(f.when).strftime("%Y-%m-%d")
+        # already recorded on an earlier evening (for example a lapse, which closes the row): nothing to do
+        if ((deals.symbol == sym) & (deals.last_event == x["event"]) & (deals.last_event_date == when)
+                & (when != "")).any():
+            continue
         open_rows = deals.index[(deals.symbol == sym) & (deals.status.isin(["open", ""]))]
         price = x.get("price", np.nan)
         if len(open_rows) and not math.isnan(price):
@@ -365,7 +401,8 @@ def update_deals(deals, filings):
             deals.at[i, "status"] = "lapsed"
         if x["event"] == "CONVERSION":
             note = f"conversion filed {when}"
-            deals.at[i, "notes"] = (deals.at[i, "notes"] + "; " if deals.at[i, "notes"] else "") + note
+            if note not in deals.at[i, "notes"]:   # the same filing can be read again on a later evening
+                deals.at[i, "notes"] = (deals.at[i, "notes"] + "; " if deals.at[i, "notes"] else "") + note
     return deals
 
 
@@ -632,11 +669,14 @@ def main():
     ap.add_argument("--today", help="date the files were downloaded (default: today)")
     ap.add_argument("--for", dest="for_date", help="session to prepare for (default: next trading day)")
     ap.add_argument("--out")
+    ap.add_argument("--lookback-days", type=int, help="override lookback_days from the config")
     a = ap.parse_args()
 
     cfg = dict(DEFAULTS)
     if a.config:
         cfg.update(json.load(open(a.config)))
+    if a.lookback_days is not None:
+        cfg["lookback_days"] = a.lookback_days
     cal = Cal(cfg.get("holidays", []))
     today = pd.Timestamp(a.today or pd.Timestamp.today().date())
     sess = pd.Timestamp(a.for_date) if a.for_date else cal.next_session(today)
