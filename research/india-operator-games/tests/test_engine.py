@@ -380,6 +380,7 @@ def test_engine_writes_brief(tmp_path):
     subprocess.run([sys.executable, str(BASE / "engine" / "filings_engine.py"), "--config", str(S / "config_demo.json"),
                     "--actions", str(S / "corporate_actions.csv"), "--bhav", *map(str, sorted(S.glob("bhav*.csv"))),
                     "--today", "2026-12-13", "--for", "2026-12-14", "--out", str(out),
+                    "--deals", str(tmp_path / "deals.csv"),
                     "--brief", str(tmp_path / "r.json")], check=True, capture_output=True)
     b = _json.loads((tmp_path / "r.json").read_text())
     spal = next(x for x in b["items"] if x["symbol"] == "SPAL")
