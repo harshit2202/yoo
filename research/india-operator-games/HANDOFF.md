@@ -1,5 +1,7 @@
 # Handoff for a local Claude Code session
 
+**Paste [HANDOFF_PROMPT.md](HANDOFF_PROMPT.md) into the local session.** It is the full brief.
+
 This folder holds research and tools for two Indian small-cap strategies. Start with [RULEBOOK.md](RULEBOOK.md),
 then [engine/README.md](engine/README.md). It is research, not investment advice.
 
