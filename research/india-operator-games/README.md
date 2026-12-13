@@ -57,6 +57,7 @@ weakened after Oct-2024 (see §2.6).*
      - The return is lumpy: +119% in 2024, +13% in 2023, +38% in 2025.
    - **The SME migration sleeve is downgraded.** SEBI proposes a one-share trading lot for every SME stock.
 8. **One-page rulebook** for Strategies 1 and 3: [RULEBOOK.md](RULEBOOK.md).
+   **The filings engine** ([engine/](engine/README.md)) reads NSE's evening downloads and writes a plain-language report: which strategy, take or skip, and exactly how to execute.
 9. **Worked examples to check yourself** ([EXAMPLES.md](EXAMPLES.md)):
    - Real Strategy 1 trades with dates and prices, plus all 371 backtest trades in
      `results/strategy1_v2_trades.csv`.

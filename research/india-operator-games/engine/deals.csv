@@ -1,0 +1,8 @@
+symbol,company,issue_price,instrument,allottee_type,marquee_names,n_allottees,pct_of_company,upfront_pct,board_date,allotment_date,conversion_deadline,lockin_end,red_flags,status,last_event,last_event_date,link,notes
+AEQUS,Aequs Limited,231.55,warrants,promoter,,1,4,50,2026-09-25,2026-11-05,2028-05-05,,,open,,,,promoter family trust; Rs 325 cr (50%) paid upfront
+KIMS,Krishna Institute of Medical Sciences Limited,779,warrants,promoter,,3,1.9,25,2026-06-13,,,,,open,,,,EGM 9-Jul-2026; deadline 18 months after allotment (about Jan-2028)
+PIRAMALFIN,Piramal Finance Limited,2110,warrants,promoter,,1,3.5,25,2026-08-24,,,,,open,,,,floor price Rs 2085.06; EGM 19-Sep-2026
+JETFREIGHT,Jet Freight Logistics Limited,18,warrants,non-promoter,Mukul Agrawal,55,,25,2026-01-21,2026-06-05,2027-12-05,,,open,,,,was in trade-for-trade (BE) 22-Dec-2025 to 6-Mar-2026
+INNOMET,Innomet Advanced Materials Limited,210,warrants,non-promoter,Mukul Agrawal,1,,25,2026-08-24,2026-10-23,2028-04-23,,,open,,,,NSE SME stock: big trading lots
+CPCAP,CP Capital Limited,152,warrants,promoter,,,,25,2026-10-09,,,,,open,,,,EGM 2-Nov-2026
+SARVESHWAR,Sarveshwar Foods Limited,9.70,warrants,non-promoter,,,,25,,2024-07-24,2026-01-24,,,lapsed,LAPSE,2026-01-25,https://nsearchives.nseindia.com/corporate/SARVESHWAR_25012026090512_Intimation_under_Reg_30_Forfeiture_signed.pdf,9.81 crore warrants lapsed; Rs 23.77 cr forfeited

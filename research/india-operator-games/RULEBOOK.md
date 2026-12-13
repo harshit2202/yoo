@@ -3,6 +3,9 @@
 *Research, not investment advice. The numbers come from the backtests in [ROUND2.md](ROUND2.md). The real cases
 are in [EXAMPLES.md](EXAMPLES.md).*
 
+**Run it every evening with the [filings engine](engine/README.md).** It applies these rules to NSE's downloads and
+tells you what to do.
+
 ---
 
 ## Strategy 1: Ex-Date Fade

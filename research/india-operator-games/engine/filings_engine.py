@@ -1,0 +1,755 @@
+#!/usr/bin/env python3
+"""Filings engine for Strategy 1 (Ex-Date Fade) and Strategy 3 (Preferential Calendar).
+
+It reads the files you download from NSE each evening and writes one plain-language report:
+for every relevant filing, which strategy it belongs to, what it means, TAKE / SKIP / CHECK / PAPER-TRADE,
+and exactly how to execute. Rules: ../RULEBOOK.md.
+
+Inputs (CSV exports from the NSE website; BSE exports also work):
+  --actions        Corporate Filings -> Corporate Actions -> Download (.csv)            (Strategy 1)
+  --announcements  Corporate Filings -> Announcements -> Download (.csv)                 (Strategy 3)
+  --bhav           daily bhavcopy CSVs, ideally the last 20 sessions (closes, series, traded value)
+  --bands          NSE price-band file (sec_list.csv: Symbol, Series, ..., Band)        [optional]
+  --surveillance   ASM / GSM / ESM list CSVs                                            [optional]
+  --deals          your Strategy 3 watchlist (deals.csv); new filings are added to it
+  --config         config.json (account size, stage, marquee investors, holidays)
+  --for            the session you are preparing for (default: next trading day)
+
+Example:
+  python filings_engine.py --actions CA.csv --announcements ANN.csv --bhav bhav/*.csv \
+      --bands sec_list.csv --surveillance asm.csv esm.csv --deals deals.csv --config config.json
+Writes report_<date>.md next to deals.csv and prints it.
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+import pandas as pd
+
+DEFAULTS = {
+    "account_rupees": 100000,      # total trading capital
+    "s1_stage": 0,                 # 0 = 1-share live test, 1 = 25%, 2 = 100%, 3 = up to 2x on F&O only
+    "s3_mode": "paper",            # "paper" until your paper log has ~30 setups and passes; then "live"
+    "s3_sleeve_rupees": 15000,     # money set aside for Strategy 3
+    "min_value_cr": 2.0,           # Strategy 1: median traded value, Rs crore a day
+    "min_ratio": 1.18,             # Strategy 1: ignore tiny bonuses (e.g. 1:10)
+    "lookback_days": 7,            # Strategy 3: how far back to read announcements
+    "marquee_investors": [
+        "mukul agrawal", "mukul mahavir agrawal", "mukul aggarwal", "ashish kacholia", "vijay kedia",
+        "madhusudan kela", "singularity", "dolly khanna", "sunil singhania", "abakkus", "ashish dhawan",
+        "radhakishan damani", "porinju", "nemish shah", "anil kumar goel", "akash bhanshali",
+        "ramesh damani", "nalanda", "plutus wealth", "volrado", "think investments", "goldman sachs",
+        "morgan stanley", "sbi mutual fund", "hdfc mutual fund", "nippon india", "icici prudential",
+        "kotak mahindra", "societe generale", "bnp paribas", "nomura", "jupiter", "elara"],
+    "holidays": [],
+}
+TICK_NOTE = "prices are approximate; your broker shows the exact circuit"
+
+
+# ----------------------------------------------------------------------------------------------------------
+# helpers
+def pick(cols, *cands):
+    low = {re.sub(r"[\s_\-/]+", " ", c.strip().lower()): c for c in cols}
+    for cand in cands:
+        if cand in low:
+            return low[cand]
+    for cand in cands:
+        for k, c in low.items():
+            if cand in k:
+                return c
+    return None
+
+
+def read_csv(path):
+    df = pd.read_csv(path, dtype=str, encoding_errors="replace", skipinitialspace=True)
+    df.columns = [c.strip().strip('"').strip("﻿") for c in df.columns]
+    return df
+
+
+def num(x):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return np.nan
+    s = str(x).replace(",", "").replace("₹", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return np.nan
+
+
+def rs(x, d=2):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    return f"₹{x:,.{d}f}"
+
+
+def day(d):
+    return pd.Timestamp(d).strftime("%a %d %b %Y")
+
+
+class Cal:
+    def __init__(self, holidays):
+        self.hol = [np.datetime64(pd.Timestamp(h).date(), "D") for h in holidays]
+        self.cal = np.busdaycalendar(weekmask="1111100", holidays=self.hol)
+
+    def roll(self, d, n=0):
+        d = np.datetime64(pd.Timestamp(d).date(), "D")
+        return pd.Timestamp(np.busday_offset(d, n, roll="forward", busdaycal=self.cal))
+
+    def next_session(self, d):
+        d = np.datetime64(pd.Timestamp(d).date(), "D")
+        return pd.Timestamp(np.busday_offset(d, 1, roll="backward", busdaycal=self.cal))
+
+    def count(self, a, b):
+        return int(np.busday_count(np.datetime64(pd.Timestamp(a).date(), "D"),
+                                   np.datetime64(pd.Timestamp(b).date(), "D"), busdaycal=self.cal))
+
+
+# ----------------------------------------------------------------------------------------------------------
+# loaders
+def ratio_from_purpose(purpose):
+    p = str(purpose).lower()
+    kinds, R = [], 1.0
+    m = re.search(r"bonus[^0-9]*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)", p)
+    if m and float(m.group(2)) > 0:
+        kinds.append("bonus")
+        R *= 1 + float(m.group(1)) / float(m.group(2))
+    if any(w in p for w in ["split", "splt", "sub-division", "sub division", "subdivision"]):
+        m = re.search(r"(?:from|frm)\s*(?:rs|re|inr|₹)?\.?\s*(\d+(?:\.\d+)?)\s*/?-?.*?\bto\s*(?:rs|re|inr|₹)?\.?\s*"
+                      r"(\d+(?:\.\d+)?)", p)
+        if m and float(m.group(2)) > 0:
+            kinds.append("split")
+            R *= float(m.group(1)) / float(m.group(2))
+    return ("+".join(kinds) or None), (R if kinds else np.nan)
+
+
+def load_actions(paths):
+    rows = []
+    for path in paths or []:
+        df = read_csv(path)
+        c_sym = pick(df.columns, "symbol", "security name", "scrip code", "security code")
+        c_co = pick(df.columns, "company name", "security name", "company")
+        c_pur = pick(df.columns, "purpose", "subject")
+        c_ex = pick(df.columns, "ex date", "exdate")
+        c_rec = pick(df.columns, "record date")
+        c_ser = pick(df.columns, "series")
+        if c_sym is None or c_pur is None or (c_ex is None and c_rec is None):
+            sys.exit(f"{path}: need symbol, purpose and ex-date/record-date columns; found {list(df.columns)}")
+        for _, r in df.iterrows():
+            ex = pd.to_datetime(r[c_ex] if c_ex else None, dayfirst=True, errors="coerce", format="mixed")
+            if pd.isna(ex) and c_rec:
+                ex = pd.to_datetime(r[c_rec], dayfirst=True, errors="coerce", format="mixed")
+            kind, R = ratio_from_purpose(r[c_pur])
+            if kind is None or pd.isna(ex):
+                continue
+            rows.append(dict(symbol=str(r[c_sym]).strip(), company=str(r[c_co]).strip() if c_co else "",
+                             series=str(r[c_ser]).strip() if c_ser else "", purpose=str(r[c_pur]).strip(),
+                             ex_date=ex.normalize(), kind=kind, R=R))
+    if not rows:
+        return pd.DataFrame(columns=["symbol", "company", "series", "purpose", "ex_date", "kind", "R"])
+    df = pd.DataFrame(rows)
+    # NSE lists a bonus and a split on the same date as two rows: merge them
+    g = df.groupby(["symbol", "ex_date"], as_index=False).agg(
+        company=("company", "first"), series=("series", "first"), purpose=("purpose", " | ".join),
+        kind=("kind", lambda k: "+".join(sorted(set("+".join(k).split("+"))))), R=("R", "prod"))
+    return g.sort_values("ex_date").reset_index(drop=True)
+
+
+def load_announcements(paths):
+    rows = []
+    for path in paths or []:
+        df = read_csv(path)
+        c_sym = pick(df.columns, "symbol", "security code", "scrip code", "security name")
+        c_co = pick(df.columns, "company name", "security name", "company")
+        c_sub = pick(df.columns, "subject", "category", "headline")
+        c_det = pick(df.columns, "details", "announcement", "description", "more")
+        c_dt = pick(df.columns, "broadcast date time", "broadcast date", "dissemination", "date", "news dt")
+        c_att = pick(df.columns, "attachment", "attachmentname", "pdf", "link")
+        for _, r in df.iterrows():
+            rows.append(dict(symbol=str(r[c_sym]).strip() if c_sym else "", company=str(r[c_co]).strip() if c_co else "",
+                             subject=str(r[c_sub]) if c_sub else "", details=str(r[c_det]) if c_det else "",
+                             when=pd.to_datetime(r[c_dt], dayfirst=True, errors="coerce", format="mixed") if c_dt else pd.NaT,
+                             link=str(r[c_att]).strip() if c_att and isinstance(r[c_att], str) else ""))
+    return pd.DataFrame(rows, columns=["symbol", "company", "subject", "details", "when", "link"])
+
+
+def load_bhav(paths):
+    """Latest close, series and median traded value (Rs crore) per symbol from bhavcopies of any NSE format."""
+    frames = []
+    for path in paths or []:
+        df = read_csv(path)
+        c_sym = pick(df.columns, "symbol", "tckrsymb")
+        c_ser = pick(df.columns, "series", "sctysrs")
+        c_dt = pick(df.columns, "timestamp", "date1", "traddt", "date")
+        c_cl = pick(df.columns, "close", "close price", "clspric")
+        if c_sym is None or c_cl is None:
+            print(f"warning: {path}: not a bhavcopy (no symbol/close column); skipped", file=sys.stderr)
+            continue
+        c_val = pick(df.columns, "tottrdval", "ttltrfval")
+        c_lacs = pick(df.columns, "turnover lacs")
+        out = pd.DataFrame({"symbol": df[c_sym].str.strip(),
+                            "series": df[c_ser].str.strip() if c_ser else "EQ",
+                            "date": pd.to_datetime(df[c_dt], dayfirst=True, errors="coerce", format="mixed") if c_dt else pd.NaT,
+                            "close": df[c_cl].map(num)})
+        if c_val:
+            out["value_cr"] = df[c_val].map(num) / 1e7
+        elif c_lacs:
+            out["value_cr"] = df[c_lacs].map(num) / 100
+        else:
+            out["value_cr"] = np.nan
+        frames.append(out)
+    if not frames:
+        return {}
+    b = pd.concat(frames, ignore_index=True)
+    b = b[b.series.isin(["EQ", "BE", "BZ", "SM", "ST", "BE ", "EQ "]) | b.series.isna()]
+    b = b.sort_values("date")
+    info = {}
+    for sym, g in b.groupby("symbol"):
+        last = g.iloc[-1]
+        info[sym] = dict(close=last.close, date=last.date, series=str(last.series).strip(),
+                         value_cr=g.value_cr.tail(20).median(), sessions=len(g))
+    return info
+
+
+def load_bands(path):
+    if not path:
+        return {}
+    df = read_csv(path)
+    c_sym, c_band, c_ser = pick(df.columns, "symbol"), pick(df.columns, "band"), pick(df.columns, "series")
+    if c_sym is None or c_band is None:
+        print(f"warning: {path}: no Symbol/Band columns; bands ignored", file=sys.stderr)
+        return {}
+    if c_ser:
+        df = df[df[c_ser].str.strip().isin(["EQ", "BE", "BZ", "SM", "ST"])]
+    return {str(s).strip(): str(b).strip() for s, b in zip(df[c_sym], df[c_band])}
+
+
+def load_surveillance(paths):
+    syms = {}
+    for path in paths or []:
+        df = read_csv(path)
+        c_sym = pick(df.columns, "symbol", "security symbol", "scrip")
+        if c_sym is None:
+            print(f"warning: {path}: no symbol column; skipped", file=sys.stderr)
+            continue
+        tag = os.path.splitext(os.path.basename(path))[0].upper()
+        for s in df[c_sym].dropna():
+            syms.setdefault(str(s).strip(), []).append(tag)
+    return syms
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Strategy 3: reading announcements
+PRICE_RES = [
+    r"(?:issue price|price of|at a price of|price)\s*(?:of\s*)?(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]+)?)",
+    r"\b(?:at|@)\s*(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]+)?)",
+    r"(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:/-\s*)?(?:per|each)",
+]
+
+
+def first_num(patterns, text):
+    for p in patterns:
+        m = re.search(p, text)
+        if m:
+            v = num(m.group(1))
+            if not math.isnan(v):
+                return v
+    return np.nan
+
+
+def classify(text, marquee):
+    t = " ".join(str(text).lower().split())
+    pref = ("preferential" in t) or ("warrant" in t)
+    if pref:
+        if "forfeit" in t or "lapse" in t:
+            ev = "LAPSE"
+        elif re.search(r"(?:upon|on|pursuant to|consequent (?:to|upon)|against)\s+(?:the\s+)?(?:conversion|exercise)"
+                       r"\s+of\s+(?:\S+\s+){0,4}warrants|warrants?\s+(?:were\s+|have been\s+)?converted", t):
+            ev = "CONVERSION"
+        elif "allot" in t:
+            ev = "ALLOTMENT"
+        elif "lock-in" in t or "lock in" in t:
+            ev = "LOCK-IN"
+        elif any(w in t for w in ["board", "approv", "consider", "egm", "general meeting", "postal ballot", "notice"]):
+            ev = "NEW DEAL"
+        else:
+            ev = "PREFERENTIAL (other)"
+        x = dict(event=ev, strategy=3)
+        x["price"] = first_num(PRICE_RES, t)
+        m = re.search(r"([0-9][0-9,]{2,})\s*(?:\([^)]*\)\s*)?(?:fully\s+)?(?:convertible\s+)?(?:share\s+)?warrants", t)
+        x["warrants"] = num(m.group(1)) if m else np.nan
+        m = re.search(r"([0-9][0-9,]{2,})\s*(?:\([^)]*\)\s*)?(?:fully\s+paid(?:-up)?\s+)?equity shares", t)
+        x["shares"] = num(m.group(1)) if m else np.nan
+        m = re.search(r"(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:crore|cr\b)", t)
+        x["amount_cr"] = num(m.group(1)) if m else np.nan
+        m = re.search(r"(\d{1,3})\s*(?:allottees|investors|persons|entities|subscribers|proposed allottees)", t)
+        x["n_allottees"] = int(m.group(1)) if m else np.nan
+        m = re.search(r"(\d{2})\s*%\s*(?:upfront|of the (?:issue|warrant) price|at the time of (?:subscription|allotment))", t)
+        x["upfront_pct"] = float(m.group(1)) if m else np.nan
+        nonprom = ("non-promoter" in t) or ("non promoter" in t) or ("public category" in t)
+        prom = bool(re.search(r"(?<!non-)(?<!non )promoter", t))
+        x["allottee_type"] = "mixed" if (nonprom and prom) else "promoter" if prom else "non-promoter" if nonprom else ""
+        x["marquee"] = "; ".join(sorted({n.title() for n in marquee if n in t}))
+        hot = [w for w in ["artificial intelligence", " ai ", "semiconductor", "defence", "defense", "electric vehicle",
+                           " ev ", "crypto", "drone"] if w in f" {t} "]
+        x["hot_words"] = ", ".join(w.strip() for w in hot)
+        return x
+    if re.search(r"\bbonus\b", t) or any(w in t for w in ["stock split", "sub-division", "sub division", "subdivision",
+                                                             "split of"]):
+        return dict(event="BONUS/SPLIT NEWS", strategy=1)
+    if "resignation" in t and "auditor" in t:
+        return dict(event="AUDITOR RESIGNED", strategy=0)
+    return None
+
+
+DEAL_COLS = ["symbol", "company", "issue_price", "instrument", "allottee_type", "marquee_names", "n_allottees",
+             "pct_of_company", "upfront_pct", "board_date", "allotment_date", "conversion_deadline", "lockin_end",
+             "red_flags", "status", "last_event", "last_event_date", "link", "notes"]
+
+
+def load_deals(path):
+    if path and os.path.exists(path):
+        d = read_csv(path)
+        for c in DEAL_COLS:
+            if c not in d.columns:
+                d[c] = ""
+        return d[DEAL_COLS].fillna("")
+    return pd.DataFrame(columns=DEAL_COLS)
+
+
+def update_deals(deals, filings):
+    """Add new Strategy 3 filings to the watchlist and record allotments, conversions and lapses."""
+    for _, f in filings.iterrows():
+        x = f.x
+        sym = f.symbol
+        when = "" if pd.isna(f.when) else pd.Timestamp(f.when).strftime("%Y-%m-%d")
+        open_rows = deals.index[(deals.symbol == sym) & (deals.status.isin(["open", ""]))]
+        price = x.get("price", np.nan)
+        if len(open_rows) and not math.isnan(price):
+            same = [i for i in open_rows if abs(num(deals.at[i, "issue_price"]) - price) < 0.011
+                    or deals.at[i, "issue_price"] == ""]
+            open_rows = same if same else []
+        if len(open_rows) == 0:
+            if x["event"] in ("LAPSE", "CONVERSION") and math.isnan(price):
+                pass   # an event about an older deal we never tracked: still add a row so it is visible
+            new = {c: "" for c in DEAL_COLS}
+            new.update(symbol=sym, company=f.company, status="open", link=f.link,
+                       issue_price="" if math.isnan(price) else f"{price:g}",
+                       instrument="warrants" if not math.isnan(x.get("warrants", np.nan)) or "warrant" in f.text.lower()
+                       else "shares",
+                       allottee_type=x.get("allottee_type", ""), marquee_names=x.get("marquee", ""),
+                       n_allottees="" if math.isnan(x.get("n_allottees", np.nan)) else str(int(x["n_allottees"])),
+                       upfront_pct="" if math.isnan(x.get("upfront_pct", np.nan)) else f"{x['upfront_pct']:g}",
+                       board_date=when if x["event"] == "NEW DEAL" else "")
+            deals = pd.concat([deals, pd.DataFrame([new])], ignore_index=True)
+            i = deals.index[-1]
+        else:
+            i = open_rows[0]
+            for col, key in (("allottee_type", "allottee_type"), ("marquee_names", "marquee")):
+                if not deals.at[i, col] and x.get(key):
+                    deals.at[i, col] = x[key]
+            if not deals.at[i, "issue_price"] and not math.isnan(price):
+                deals.at[i, "issue_price"] = f"{price:g}"
+        deals.at[i, "last_event"] = x["event"]
+        deals.at[i, "last_event_date"] = when
+        if f.link:
+            deals.at[i, "link"] = f.link
+        if x["event"] == "ALLOTMENT" and when:
+            deals.at[i, "allotment_date"] = when
+            if deals.at[i, "instrument"] == "warrants" and not deals.at[i, "conversion_deadline"]:
+                deals.at[i, "conversion_deadline"] = (pd.Timestamp(when) + pd.DateOffset(months=18)).strftime("%Y-%m-%d")
+        if x["event"] == "LAPSE":
+            deals.at[i, "status"] = "lapsed"
+        if x["event"] == "CONVERSION":
+            note = f"conversion filed {when}"
+            deals.at[i, "notes"] = (deals.at[i, "notes"] + "; " if deals.at[i, "notes"] else "") + note
+    return deals
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Strategy 1 cards
+BAND_OK = {"10", "20", "no band", "nil", "f&o", "fo"}
+
+
+def band_info(sym, bands):
+    b = bands.get(sym)
+    if b is None:
+        return None, None
+    s = b.strip().lower().replace("%", "")
+    if s in ("no band", "nil", "f&o", "fo", "-", ""):
+        return "no band (F&O)", None
+    try:
+        return f"{float(s):g}%", float(s) / 100
+    except ValueError:
+        return b, None
+
+
+def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note):
+    sym = ev.symbol
+    kind = "split" if "split" in ev.kind else "bonus"
+    bi = bhav.get(sym, {})
+    series = (bi.get("series") or ev.series or "").upper()
+    band_txt, b = band_info(sym, bands)
+    val = bi.get("value_cr", np.nan)
+    close = bi.get("close", np.nan)
+    checks, fails, unknown = [], [], []
+
+    def chk(ok, label, why_bad):
+        if ok is None:
+            checks.append(f"❓ {label}: check in your broker app")
+            unknown.append(label)
+        elif ok:
+            checks.append(f"✅ {label}")
+        else:
+            checks.append(f"❌ {label}: {why_bad}")
+            fails.append(why_bad)
+
+    chk(None if not series else series == "EQ", f"series {series or '?'}",
+        "not EQ (trade-for-trade or SME): intraday shorting isn't allowed")
+    chk(None if band_txt is None else (b is None and "f&o" in band_txt.lower()) or (b is not None and b >= 0.10),
+        f"price band {band_txt or '?'}", "2% or 5% band: the stock can lock at the circuit and trap a short")
+    chk(None if math.isnan(val) else val >= cfg["min_value_cr"],
+        f"traded value {'?' if math.isnan(val) else f'₹{val:.1f} cr/day'}",
+        f"trades under ₹{cfg['min_value_cr']:g} cr a day: too thin")
+    chk(ev.R >= cfg["min_ratio"], f"ratio {ev.R:.2f}x", "bonus too small to cause selling")
+    s_tags = surv.get(sym)
+    chk(None if not surv else (s_tags is None), "not on ASM/GSM/ESM lists" if not s_tags else f"on {', '.join(s_tags)}",
+        "under surveillance")
+    checks.append("❓ your broker allows intraday (MIS) selling on it: check in the app")
+
+    verdict = "SKIP IT" if fails else ("CHECK FIRST, then take it" if unknown else "TAKE IT")
+    if slot_note and verdict != "SKIP IT":
+        verdict = "SKIP IT"
+        fails.append(slot_note)
+    # size
+    stage = int(cfg["s1_stage"])
+    share = 0.5 if kind == "split" else 0.25
+    if stage == 0:
+        qty_txt = "**1 share** (Stage 0: you are measuring your fills, not making money yet)"
+    else:
+        mult = {1: 0.25, 2: 1.0, 3: 1.0}.get(stage, 1.0)
+        lev = 2.0 if (stage == 3 and band_txt and "f&o" in band_txt.lower()) else 1.0
+        budget = cfg["account_rupees"] * mult * share * lev
+        qty = int(budget // close) if close and not math.isnan(close) else None
+        qty_txt = (f"up to ₹{budget:,.0f} → **{qty} shares** at about {rs(close)}" if qty else
+                   f"up to ₹{budget:,.0f} (divide by the price)")
+        qty_txt += f" ({'split: full size' if kind == 'split' else 'bonus: half size'}, Stage {stage}"
+        qty_txt += ", 2x because it is an F&O stock)" if lev > 1 else ")"
+    # numbers
+    nums = []
+    if close and not math.isnan(close):
+        when = bi.get("date")
+        nums.append(f"Previous close: **{rs(close)}**" + (f" (from {day(when)}; use the latest close)" if when is not None and not pd.isna(when) else ""))
+        if b:
+            uc = close * (1 + b)
+            nums.append(f"Upper circuit: about **{rs(uc)}**. Skip if the 9:07 indicative price is above **{rs(uc / 1.05)}**")
+        elif band_txt and "f&o" in band_txt.lower():
+            nums.append("No fixed circuit (F&O stock), so no headroom check is needed")
+        ex = close
+        nums.append(f"If the indicative price is {rs(ex)}: limit sell at **{rs(ex * 0.99)}**, stop trigger "
+                    f"**{rs(ex * 1.04)}** (limit {rs(ex * 1.045)})")
+    t0 = ev.ex_date
+    lines = [f"### {sym}{' — ' + ev.company if ev.company else ''}",
+             f"**Strategy 1, {which} of a {ev.kind.replace('+', ' + ')} (1 share became {ev.R:g}). "
+             f"Ex-date {day(t0)}; this trade is for {day(sess)}.**", "",
+             f"**In simple words:** people bought {sym} to get the extra shares before {day(t0)}. Now they tend to sell, "
+             f"so we short it at the open on {day(sess)} and buy it back before the close the same day.", "",
+             f"**Verdict: {verdict}**" + (f": {'; '.join(fails)}" if fails else ""), ""]
+    lines += [f"- {c}" for c in checks]
+    if verdict != "SKIP IT":
+        lines += ["", f"**Size:** {qty_txt}", ""]
+        if nums:
+            lines += [f"- {n}" for n in nums] + [f"- ({TICK_NOTE})", ""]
+        lines += ["**How to execute:**",
+                  "1. 9:00–9:05: place nothing (pre-open market orders can't be cancelled after 9:05).",
+                  "2. 9:05–9:07: read the indicative opening price in market depth. "
+                  + ("Skip if it is above the skip level." if b else "No circuit, so no skip level (F&O stock)."
+                     if band_txt and "f&o" in band_txt.lower() else "Skip if it is within 5% of the upper circuit."),
+                  "3. Place: SELL, product **Intraday/MIS**, type **LIMIT**, price about 1% below the indicative price. "
+                  "Cancel if the indicative price jumps toward the circuit before ~9:08.",
+                  "4. After 9:15: confirm the fill. Not filled? Leave the limit; never chase lower.",
+                  "5. Immediately: BUY **stop-loss**, Intraday/MIS, trigger = your sell price + 4%, limit 0.5% above.",
+                  "6. 3:00–3:18 pm: buy everything back (up to 3 parts). Cancel the leftover stop. Never hold overnight.",
+                  "7. Evening: log the 9:07 indicative price, your sell, the official open, the 9:16 price, your buy-back "
+                  "and the official close."]
+    return "\n".join(lines) + "\n", verdict
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Strategy 3 cards
+def red_flags(deal, bhav, surv, ann):
+    flags, unknown = [], []
+    sym = deal.symbol
+    na = num(deal.n_allottees)
+    if math.isnan(na):
+        unknown.append("number of allottees")
+    elif na >= 20 and deal.allottee_type not in ("promoter",):
+        flags.append(f"{int(na)} allottees")
+    pc = num(deal.pct_of_company)
+    if math.isnan(pc):
+        unknown.append("size of the issue vs the company")
+    elif pc >= 25:
+        flags.append(f"issue is {pc:g}% of the company")
+    series = bhav.get(sym, {}).get("series", "")
+    if series in ("BE", "BZ", "ST"):
+        flags.append(f"trade-for-trade series {series}")
+    if surv.get(sym):
+        flags.append("on " + ", ".join(surv[sym]))
+    for f in [f.strip() for f in str(deal.red_flags).split(";") if f.strip()]:
+        flags.append(f)
+    if len(ann):
+        a = ann[ann.symbol == sym]
+        if len(a) and a.text.str.lower().str.contains("auditor").any() and \
+                a.text.str.lower().str.contains("resign").any():
+            flags.append("auditor resigned")
+        orders = a.text.str.lower().str.contains(r"\border\b|\bmou\b|letter of intent|bagged|secures").sum() if len(a) else 0
+        if orders >= 3:
+            flags.append(f"{orders} order/MoU announcements recently")
+    return flags, unknown
+
+
+def s3_card(deal, cfg, bhav, surv, ann, today):
+    sym = deal.symbol
+    price = num(deal.issue_price)
+    bi = bhav.get(sym, {})
+    close = bi.get("close", np.nan)
+    cdate = bi.get("date")
+    on = f" on {pd.Timestamp(cdate).strftime('%d %b')}" if cdate is not None and not pd.isna(cdate) else ""
+    paper = cfg["s3_mode"] != "live"
+    credible = bool(deal.marquee_names) or deal.allottee_type in ("promoter", "institution", "marquee")
+    flags, unknown = red_flags(deal, bhav, surv, ann)
+    head = [f"### {sym}{' — ' + deal.company if deal.company else ''}"]
+    who = deal.marquee_names or {"promoter": "the promoters", "institution": "an institution",
+                                 "non-promoter": "non-promoter investors", "mixed": "promoters and other investors"}.get(
+        deal.allottee_type, "investors (read the notice to see who)")
+    inst = deal.instrument or "shares"
+    took = ("took warrants" if deal.allotment_date else "are taking warrants (approved, not yet allotted)") \
+        if inst == "warrants" else "bought new shares"
+    head.append(f"**Strategy 3: {who} {took}"
+                f"{' at ' + rs(price) if not math.isnan(price) else ''}. Last filing: {deal.last_event or 'deal added'}"
+                f"{' on ' + deal.last_event_date if deal.last_event_date else ''}.**")
+    if deal.link:
+        head.append(f"Filing: {deal.link}")
+    head.append("")
+    simple = (f"**In simple words:** {who} agreed to pay {rs(price) if not math.isnan(price) else '(price not found yet)'} "
+              f"per share. ")
+    if deal.status == "lapsed":
+        simple = (f"**In simple words:** {who} had agreed to pay {rs(price)} per share and paid part of it upfront. "
+                  "The stock fell far below their price, so they let the warrants lapse and lost that money. "
+                  "The people who knew the company best gave up on it. ")
+    elif inst == "warrants":
+        up = num(deal.upfront_pct)
+        simple += (f"They paid {'%g%%' % up if not math.isnan(up) else 'part (usually 25%)'} now and must pay the rest "
+                   f"by {deal.conversion_deadline or 'the 18-month deadline'}, or lose what they paid. "
+                   f"So they want the price above {rs(price)}. ")
+        if not math.isnan(up) and up >= 50:
+            simple += "Paying 50% or more upfront is extra commitment. "
+    if deal.status != "lapsed":
+        simple += "We use their price as a map: buy near it, exit if it breaks, step aside before they can sell."
+    out = head + [simple, ""]
+
+    # verdict
+    steps = []
+    if deal.status == "lapsed":
+        verdict = "EXIT / AVOID: the investors walked away and lost their money. Don't hold this stock."
+    elif math.isnan(price):
+        verdict = "NEEDS INFO: open the filing and fill issue_price (and the other blanks) in deals.csv"
+    elif len(flags) >= 2:
+        verdict = f"SKIP IT: {len(flags)} red flags ({'; '.join(flags)})"
+    elif len(flags) == 1 and unknown:
+        verdict = (f"CHECK FIRST: 1 red flag ({flags[0]}) and {len(unknown)} unknown ({', '.join(unknown)}). "
+                   "Read the EGM notice: if one more flag applies, skip it")
+    elif not credible:
+        verdict = "SKIP IT: no credible investor (fill allottee_type / marquee_names if the notice shows one)"
+    elif math.isnan(close):
+        verdict = "NEEDS PRICE: add a bhavcopy that includes this stock"
+    else:
+        r = close / price
+        lock = pd.to_datetime(deal.lockin_end, errors="coerce")
+        dl = pd.to_datetime(deal.conversion_deadline, errors="coerce")
+        zone_hi, stop = price * 1.10, price * 0.90
+        if not pd.isna(lock) and 0 <= (lock - today).days <= 28 and r >= 2:
+            verdict = f"STEP ASIDE (3C): they are {r:.1f}x in profit and can sell from {day(lock)}. Don't hold it."
+        elif r < 0.90:
+            verdict = (f"NO TRADE: the stock ({rs(close)}{on}) is {1 - r:.0%} below their price, past the exit level "
+                       f"{rs(stop)}. Watch: if they still pay {rs(price)} to convert, that's a strong signal; "
+                       f"if they let it lapse, avoid.")
+        elif r <= 1.10:
+            tag = "PAPER-TRADE IT" if paper else "TAKE IT (small)"
+            verdict = f"{tag}: in the buy zone ({rs(close)}{on} vs their {rs(price)})"
+            if unknown:
+                verdict += f". First fill the unknowns: {', '.join(unknown)}"
+            budget = cfg["s3_sleeve_rupees"] * 0.25
+            qty = int(budget // close)
+            t1, t2 = close * 1.30, close * 1.50
+            steps = ["**How to execute (setup 3A):**",
+                     f"1. Buy with a **LIMIT** order, product **Delivery/CNC** (not intraday), at or below "
+                     f"**{rs(zone_hi)}** — today's {rs(close)} is fine.",
+                     f"2. Size: at most a quarter of your Strategy 3 money in one stock → about **{qty} shares** "
+                     f"(₹{budget:,.0f})." + (" In paper mode, write it in your log instead of buying." if paper else ""),
+                     f"3. Set a price alert at **{rs(stop)}**. If the stock **closes** below it, sell at the next "
+                     "morning's open. Don't use an exact intraday stop: noise hits it.",
+                     f"4. Take profit: half at **{rs(t1)}** (+30%), the rest at **{rs(t2)}** (+50%)"
+                     + (f", or 3–4 weeks before the lock-in ends ({deal.lockin_end})" if deal.lockin_end else "") + ".",
+                     "5. Weekly: if they convert at or above the market price, hold (strong). If the warrants lapse, "
+                     "sell. Recount the red flags."]
+        elif r <= 1.15:
+            verdict = f"WAIT: {rs(close)} is {r - 1:.0%} above their price. Buy only at or below {rs(zone_hi)}."
+        else:
+            verdict = f"TOO HIGH for 3A: {r - 1:.0%} above their price. No entry."
+            if r >= 2:
+                verdict += " If their lock-in ends soon, this becomes a 3C (step-aside) case."
+        if not pd.isna(dl) and 0 <= (dl - today).days <= 60 and r < 1:
+            verdict += f" ⚠️ Conversion deadline {day(dl)} with the price below theirs: walk-away risk."
+    out.append(f"**Verdict: {verdict}**")
+    out.append("")
+    if deal.status == "lapsed":
+        return "\n".join(out) + "\n", verdict
+    if flags:
+        out.append("- Red flags found: " + "; ".join(flags))
+    if unknown:
+        out.append("- Not known yet (read the EGM notice, fill deals.csv): " + ", ".join(unknown))
+    if not flags and not unknown:
+        out.append("- Red flags: none found")
+    if steps:
+        out += [""] + steps
+    return "\n".join(out) + "\n", verdict
+
+
+# ----------------------------------------------------------------------------------------------------------
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--actions", nargs="*")
+    ap.add_argument("--announcements", nargs="*")
+    ap.add_argument("--bhav", nargs="*")
+    ap.add_argument("--bands")
+    ap.add_argument("--surveillance", nargs="*")
+    ap.add_argument("--deals", default="deals.csv")
+    ap.add_argument("--config")
+    ap.add_argument("--today", help="date the files were downloaded (default: today)")
+    ap.add_argument("--for", dest="for_date", help="session to prepare for (default: next trading day)")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+
+    cfg = dict(DEFAULTS)
+    if a.config:
+        cfg.update(json.load(open(a.config)))
+    cal = Cal(cfg.get("holidays", []))
+    today = pd.Timestamp(a.today or pd.Timestamp.today().date())
+    sess = pd.Timestamp(a.for_date) if a.for_date else cal.next_session(today)
+
+    acts = load_actions(a.actions)
+    ann = load_announcements(a.announcements)
+    bhav = load_bhav(a.bhav)
+    bands = load_bands(a.bands)
+    surv = load_surveillance(a.surveillance)
+    deals = load_deals(a.deals)
+
+    # ---------------- Strategy 1 ----------------
+    trade_cards, upcoming, exday, summary = [], [], [], []
+    if len(acts):
+        acts["d0"] = [cal.roll(t) for t in acts.ex_date]
+        acts["d1"] = [cal.roll(t, 1) for t in acts.d0]
+        acts["d2"] = [cal.roll(t, 2) for t in acts.d0]
+        todays = acts[(acts.d1 == sess) | (acts.d2 == sess)].copy()
+        # at most 2 names a day: splits first, then the most liquid
+        todays["is_split"] = todays.kind.str.contains("split").astype(int)
+        todays["val"] = [bhav.get(s, {}).get("value_cr", 0) or 0 for s in todays.symbol]
+        todays = todays.sort_values(["is_split", "val"], ascending=False)
+        taken = 0
+        for _, e in todays.iterrows():
+            which = "T+1 (first short day)" if e.d1 == sess else "T+2 (second short day)"
+            card, v = s1_card(e, sess, which, cfg, bhav, bands, surv, "already 2 trades today" if taken >= 2 else "")
+            if not v.startswith("SKIP"):
+                taken += 1
+            trade_cards.append(card)
+            summary.append(f"- **S1 · {e.symbol}** ({which.split(' ')[0]} short on {day(sess)}): {v.split(':')[0]}")
+        for _, e in acts[acts.d0 == sess].iterrows():
+            exday.append(f"- {e.symbol}: ex-date is {day(sess)} — **no trade on the ex-date**; shorts on "
+                         f"{day(e.d1)} and {day(e.d2)}.")
+        horizon = cal.roll(sess, 15)
+        for _, e in acts[(acts.d1 > sess) & (acts.d0 <= horizon)].iterrows():
+            upcoming.append(f"| {e.symbol} | {e.kind} ({e.R:g}x) | {day(e.d0)} | {day(e.d1)} | {day(e.d2)} |")
+
+    # ---------------- Strategy 3 ----------------
+    filings = pd.DataFrame()
+    s1_news, other_news = [], []
+    if len(ann):
+        ann["text"] = (ann.subject.fillna("") + " " + ann.details.fillna("")).str.replace(r"\s+", " ", regex=True)
+        recent = ann[(ann.when.isna()) | (ann.when >= today - pd.Timedelta(days=cfg["lookback_days"]))].copy()
+        recent["x"] = [classify(t, cfg["marquee_investors"]) for t in recent.text]
+        recent = recent[recent.x.notna()]
+        filings = recent[[x["strategy"] == 3 for x in recent.x]]
+        for _, f in recent[[x["strategy"] == 1 for x in recent.x]].iterrows():
+            known = len(acts) and (acts.symbol == f.symbol).any()
+            s1_news.append(f"- {f.symbol}: bonus/split news — "
+                           + ("its ex-date is already in the calendar below." if known else
+                              "no ex-date yet. Watch for the record date; nothing to do until then."))
+        for _, f in recent[[x["strategy"] == 0 for x in recent.x]].iterrows():
+            other_news.append(f"- {f.symbol}: {f.x['event']} — a red flag for Strategy 3; don't buy it.")
+        if len(filings):
+            deals = update_deals(deals, filings)
+
+    s3_new = []
+    for _, f in filings.iterrows():
+        x = f.x
+        bits = [x["event"]]
+        if not math.isnan(x.get("price", np.nan)):
+            bits.append(f"price {rs(x['price'])}")
+        if x.get("allottee_type"):
+            bits.append(x["allottee_type"])
+        if x.get("marquee"):
+            bits.append("marquee: " + x["marquee"])
+        if x.get("hot_words"):
+            bits.append("hot-story words: " + x["hot_words"])
+        s3_new.append(f"- **{f.symbol}**: " + ", ".join(bits) + (f" ([filing]({f.link}))" if f.link else ""))
+
+    s3_cards = []
+    for _, d in deals.iterrows():
+        if d.status not in ("open", "lapsed", ""):
+            continue
+        card, v = s3_card(d, cfg, bhav, surv, ann if len(ann) else pd.DataFrame(columns=["symbol", "text"]), today)
+        s3_cards.append(card)
+        summary.append(f"- **S3 · {d.symbol}**: {v.split(':')[0]}")
+
+    # ---------------- report ----------------
+    R = [f"# Filings report for {day(sess)} (files from {day(today)})", "",
+         f"Settings: account ₹{cfg['account_rupees']:,.0f} · Strategy 1 Stage {cfg['s1_stage']} · "
+         f"Strategy 3 in **{cfg['s3_mode']}** mode · rules in RULEBOOK.md", "",
+         "## At a glance", ""] + (summary or ["Nothing to do."]) + [""]
+    R += ["## 1. Strategy 1 trades for " + day(sess), ""]
+    R += trade_cards if trade_cards else ["No T+1 or T+2 short for this session.", ""]
+    if exday:
+        R += ["**Ex-dates on this session (no trade):**"] + exday + [""]
+    R += ["## 2. Strategy 1 calendar (next 15 sessions)", ""]
+    if upcoming:
+        R += ["| Stock | Action | Ex-date (no trade) | Short #1 (T+1) | Short #2 (T+2) |", "|---|---|---|---|---|"]
+        R += upcoming + ["", "Run the engine the evening before each short day for the go / no-go card.", ""]
+    else:
+        R += ["Nothing in the next 15 sessions.", ""]
+    if s1_news:
+        R += ["**New bonus/split announcements:**"] + s1_news + [""]
+    R += ["## 3. New Strategy 3 filings (last %d days)" % cfg["lookback_days"], ""]
+    R += s3_new + [""] if s3_new else ["No new preferential or warrant filings.", ""]
+    if other_news:
+        R += other_news + [""]
+    R += ["## 4. Strategy 3 watchlist", ""]
+    R += s3_cards if s3_cards else ["Watchlist is empty.", ""]
+    R += ["---", "*Research, not investment advice. Check every number in your broker app before trading.*"]
+    text = "\n".join(R)
+
+    if a.deals:
+        deals.to_csv(a.deals, index=False)
+    out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deals)) if a.deals else ".",
+                                f"report_{sess.strftime('%Y-%m-%d')}.md")
+    with open(out, "w") as fh:
+        fh.write(text + "\n")
+    print(text)
+    print(f"\n(saved {out}; watchlist {a.deals})", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
