@@ -6,6 +6,8 @@ linked. Return figures marked **estimate** are my judgement, not backtests.*
 These are run as **four experiments with separate capital buckets**: two grounded in data, two aspirational.
 Each has its own pass/fail rule. Every quarter, capital moves toward whatever is working **live**.
 
+> **Rulebook:** the day-to-day rules for Strategies 1 and 3 are on one page in [RULEBOOK.md](RULEBOOK.md).
+>
 > **Updated after round 2 (Dec 2026; evidence in [ROUND2.md](ROUND2.md)).**
 > - Strategy 1 now trades splits first and bonuses at half size.
 > - It enters with a pre-open limit order after checking the indicative price, skips 2% and 5% band stocks, and

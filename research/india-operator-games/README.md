@@ -56,7 +56,8 @@ weakened after Oct-2024 (see §2.6).*
      - Backtest of the exact v2 rules: about +44% a year at 1× and 0.8% costs (max drawdown −11%).
      - The return is lumpy: +119% in 2024, +13% in 2023, +38% in 2025.
    - **The SME migration sleeve is downgraded.** SEBI proposes a one-share trading lot for every SME stock.
-8. **Worked examples to check yourself** ([EXAMPLES.md](EXAMPLES.md)):
+8. **One-page rulebook** for Strategies 1 and 3: [RULEBOOK.md](RULEBOOK.md).
+9. **Worked examples to check yourself** ([EXAMPLES.md](EXAMPLES.md)):
    - Real Strategy 1 trades with dates and prices, plus all 371 backtest trades in
      `results/strategy1_v2_trades.csv`.
    - Real Strategy 3 cases: Jet Freight, Ind-Swift Labs, PC Jeweller, Sarveshwar, RRP Semiconductor, Bharat Global
