@@ -133,7 +133,8 @@ map.
    1. files I download in my browser;
    2. official NSE or BSE archive files, if a plain request works;
    3. my broker's official API with my own key, read-only;
-   4. my own browser through Claude in Chrome, with my OK for each site.
+   4. my own browser through Claude in Chrome. No need to ask me first, for any site. If a file I'd normally
+      download is missing, open the page in Chrome and get it yourself instead of asking me.
 
    **Never** scrape NSE or BSE with faked browser headers, copied cookies or bots, and never work around a block.
 2. **Never place, modify or cancel orders.** You prepare; I click. API orders need a registered static IP, and NSE's
