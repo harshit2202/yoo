@@ -1,0 +1,37 @@
+# Strategy 5 (RULEBOOK.md): R >= 6, not top-250, >= Rs 10 lakh a day, T-10 close to T-1 close
+
+## 1. Trades per year (all ex-dates in the data, to 16-Nov-2026)
+  2017: hold to T-1 n=2   mean  +0.6% median  +0.6% win 100% | with -15% exit n=2   mean  +0.6% median  +0.6% win 100% | stops 0
+  2018: hold to T-1 n=3   mean  +6.6% median  +4.7% win 100% | with -15% exit n=3   mean  +6.6% median  +4.7% win 100% | stops 0
+  2019: hold to T-1 n=1   mean  +1.8% median  +1.8% win 100% | with -15% exit n=1   mean  +1.8% median  +1.8% win 100% | stops 0
+  2020: hold to T-1 n=1   mean  +6.3% median  +6.3% win 100% | with -15% exit n=1   mean  +6.3% median  +6.3% win 100% | stops 0
+  2021: hold to T-1 n=6   mean +10.4% median +11.3% win 100% | with -15% exit n=6   mean +10.4% median +11.3% win 100% | stops 0
+  2022: hold to T-1 n=14  mean +11.2% median  +7.2% win  79% | with -15% exit n=14  mean +11.2% median  +7.2% win  79% | stops 0
+  2023: hold to T-1 n=18  mean +11.1% median  +6.3% win  89% | with -15% exit n=18  mean +11.1% median  +6.3% win  89% | stops 0
+  2024: hold to T-1 n=22  mean  +9.9% median  +9.3% win  82% | with -15% exit n=22  mean  +9.9% median  +9.3% win  82% | stops 0
+  2025: hold to T-1 n=14  mean  +6.7% median  +3.4% win  86% | with -15% exit n=14  mean  +6.7% median  +3.4% win  86% | stops 0
+  2026: hold to T-1 n=18  mean  +6.6% median  +6.5% win  72% | with -15% exit n=18  mean  +7.5% median  +6.5% win  72% | stops 1
+  Oct-2024 on: hold n=40  mean  +6.7% median  +4.5% win  80% | with exit n=40  mean  +7.1% median  +4.5% win  80%
+
+## 2. Worst and best trades (with the -15% exit)
+  2026-03-05 AQYLON      R=10    hold  -33.7% | rule  -18.5% (stopped)
+  2022-04-26 SAREGAMA    R=10    hold  -10.0% | rule  -10.0%
+  2026-02-26 ANGELONE    R=10    hold   -9.8% | rule   -9.8%
+  2022-11-30 RAJMET      R=10    hold   -5.1% | rule   -5.1%
+  2023-10-27 BCLIND      R=10    hold   -4.2% | rule   -4.2%
+  2023-06-05 HARDWYN     R=13.3333 hold  +64.9% | rule  +64.9%
+  2022-07-12 STEELXIND   R=10    hold  +49.6% | rule  +49.6%
+  2026-11-16 BNAGROCHEM  R=10    hold  +44.8% | rule  +44.8% (doubtful data)
+  2023-03-13 OSIAHYPER   R=10    hold  +42.0% | rule  +42.0%
+  2022-09-23 BSHSL       R=10    hold  +41.5% | rule  +41.5%
+
+## 3. Account: 3 slots of 1/3 each, from 2021 (2026 runs to mid-Nov)
+  with -15% exit   : 2021:  +22% 2022:  +62% 2023:  +86% 2024: +104% 2025:  +34% 2026:  +52% | per year (compound) +59% | worst fall -12% | skipped 0
+      2025: worst fall inside the year -4%
+      2026: worst fall inside the year -12%
+  hold to T-1, no exit: 2021:  +22% 2022:  +62% 2023:  +86% 2024: +104% 2025:  +34% 2026:  +44% | per year (compound) +58% | worst fall -17% | skipped 0
+      2025: worst fall inside the year -4%
+      2026: worst fall inside the year -17%
+  with exit, no BNAGROCHEM: 2021:  +22% 2022:  +62% 2023:  +86% 2024: +104% 2025:  +34% 2026:  +32% | per year (compound) +56% | worst fall -12% | skipped 0
+      2025: worst fall inside the year -4%
+      2026: worst fall inside the year -12%

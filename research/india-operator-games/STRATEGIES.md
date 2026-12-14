@@ -1,4 +1,4 @@
-# Four strategies for a small account targeting 2× a year (Dec 2026)
+# Five strategies for a small account targeting 2× a year (Dec 2026)
 
 *Research, not investment advice. "Our data" means the NSE panel in [README.md](README.md). Outside facts are
 linked. Return figures marked **estimate** are my judgement, not backtests.*
@@ -14,6 +14,9 @@ Each has its own pass/fail rule. Every quarter, capital moves toward whatever is
 >   uses a 4% stop.
 > - It caps each name at 50% of the account, with no leverage on non-F&O stocks.
 > - Strategy 4 is cut to 10%, because SEBI proposes a one-share trading lot for every SME stock.
+>
+> **Added 14-Dec-2026:** Strategy 5 (Big-Split Run-Up), live at 33% of the account per trade. Rules are in
+> [RULEBOOK.md](RULEBOOK.md), evidence in [S5_EDGE_STUDY.md](S5_EDGE_STUDY.md).
 
 | # | Strategy | Type | Risk | Evidence | Role |
 |---|---|---|---|---|---|
@@ -21,6 +24,7 @@ Each has its own pass/fail rule. Every quarter, capital moves toward whatever is
 | 2 | Small-Holder Edge Stack | Grounded | Low | Structural rules, published outcomes | Floor; uses idle cash and family PANs |
 | 3 | Preferential Smart-Money Calendar | Aspirational | High | Partial (studies, cases, rule mechanics) | Upside sleeve |
 | 4 | SME → Mainboard Migration Hunter | Aspirational | Very high | Our data, small n, look-ahead risk; regulation may remove it | Small moonshot sleeve (≤ 10%) |
+| 5 | Big-Split Run-Up | Grounded | Medium-high | Our data, 2017–2026; ratio filter chosen partly on recent data | Uses idle cash before ex-dates (33% per trade, max 3 open) |
 
 ---
 
@@ -333,6 +337,30 @@ The run-up starts about 3 months before the move. After migration there is no ed
 - Illiquid exits.
 - Operator stocks.
 - Capital tied up for months.
+
+---
+
+## Strategy 5: Big-Split Run-Up (grounded, medium-high risk)
+
+**Rules:** [RULEBOOK.md](RULEBOOK.md), Strategy 5. **Evidence:** [S5_EDGE_STUDY.md](S5_EDGE_STUDY.md) and
+[results/s5_rulebook_backtest_output.txt](results/s5_rulebook_backtest_output.txt).
+
+- **The trade:** buy at the T−10 close and sell at the T−1 close, only when the split or bonus gives 6× or more
+  shares, in liquid stocks outside the top 250.
+- **Why the ratio:** of 32 volume, indicator, price-action and market-mood features, only the ratio held up out of
+  sample. Since Oct-2024, ×6 and above averaged about +7% a trade with 80% wins. ×5 and below averaged about
+  +0.5%.
+- **Size:** 33% of the account per trade, at most 3 open, with a −15% emergency exit on closing prices.
+- **Backtest at that size:**
+  - 2025: +34%
+  - 2026 to mid-Nov: +52% (+32% without one doubtful row)
+  - 2021–2024: +22% to +104% a year, during a small-cap boom
+  - Worst fall: −12%
+- **Not a separate bucket.** It uses cash before ex-dates; Strategy 1 trades with whatever is left that day.
+- **Risks:**
+  - The ×6 cut-off was chosen after seeing the recent data.
+  - Fills in thin stocks may be worse than the close.
+  - A lower-circuit crash can't be exited in time.
 
 ---
 

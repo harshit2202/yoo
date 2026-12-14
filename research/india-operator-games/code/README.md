@@ -53,6 +53,7 @@ python s5_edge_features.py <day.parquet> <nse_corporate_actions.csv> amfi/ ../re
 python s5_edge_tests.py ../results/s5_edge_panel.csv ../results/s5_edge_output.txt              # each feature: learn to Sep-2024, check after; walk-forward model
 python s5_edge_rules.py ../results/s5_edge_panel.csv ../results/s5_edge_rules_output.txt        # simple rules with frozen cut-offs
 python s5_edge_stress.py ../results/s5_edge_panel.csv <day.parquet> ../results/s5_edge_stress_output.txt   # ratio bands, entry day, -15% exit, bootstrap
+python s5_rulebook_backtest.py ../results/s5_edge_panel.csv <day.parquet> ../results/s5_rulebook_backtest_output.txt   # Strategy 5 as in RULEBOOK.md: x6+, 33% per trade, max 3 open
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

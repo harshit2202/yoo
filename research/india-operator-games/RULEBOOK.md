@@ -1,10 +1,10 @@
-# Rulebook: Strategy 1 (Ex-Date Fade) and Strategy 3 (Preferential Calendar), Dec 2026
+# Rulebook: Strategy 1 (Ex-Date Fade), Strategy 3 (Preferential Calendar) and Strategy 5 (Big-Split Run-Up), Dec 2026
 
-*Research, not investment advice. The numbers come from the backtests in [ROUND2.md](ROUND2.md). The real cases
-are in [EXAMPLES.md](EXAMPLES.md).*
+*Research, not investment advice. The numbers come from the backtests in [ROUND2.md](ROUND2.md) (Strategy 1) and
+[S5_EDGE_STUDY.md](S5_EDGE_STUDY.md) (Strategy 5). The real cases are in [EXAMPLES.md](EXAMPLES.md).*
 
 **Run it every evening with the [filings engine](engine/README.md).** It applies these rules to NSE's downloads and
-tells you what to do.
+tells you what to do. The engine does not cover Strategy 5 yet, so check those events by hand (Strategy 5, Rule 1).
 
 ---
 
@@ -181,3 +181,128 @@ Then the result after costs.
   - Then read the EGM notice.
 - **Log each setup:** the price, the allottees, the dates (relevant date, allotment, conversion deadline, lock-in end),
   the red-flag count and the price path.
+
+---
+
+## Strategy 5: Big-Split Run-Up
+
+*Added 14-Dec-2026. Evidence: [S5_EDGE_STUDY.md](S5_EDGE_STUDY.md). Backtest of exactly these rules:
+[code/s5_rulebook_backtest.py](code/s5_rulebook_backtest.py), output in
+[results/s5_rulebook_backtest_output.txt](results/s5_rulebook_backtest_output.txt).*
+
+### The idea in plain words
+
+- When a small company announces a **big** split or bonus, small buyers pile in over the two weeks before the
+  ex-date, and the price tends to rise.
+- **We buy 10 trading days before the ex-date and sell at the close on the last day before it.** We never hold
+  through the ex-date. (After the ex-date the price tends to slide, which is Strategy 1's trade.)
+- **Only big ratios work.** Since Oct-2024, events with 6× or more shares averaged about +7% a trade. Events with
+  5× or fewer averaged about +0.5%, close to nothing after costs.
+
+### Words you need
+
+- **Ex-date (T):** as in Strategy 1.
+- **T−10:** the 10th trading day before the ex-date. **T−1:** the last trading day before it. Skip weekends and
+  NSE holidays when counting.
+- **Ratio:** how many shares you hold after the event for each share before.
+  - Split: old face value ÷ new face value.
+  - Bonus "A:B" (A free shares for every B held): (A + B) ÷ B.
+  - Split and bonus together: multiply the two.
+
+| Event | Ratio | Trade it? |
+|---|---|---|
+| Split ₹10 → ₹1 | ×10 | Yes |
+| Split ₹10 → ₹2 plus bonus 1:1 | ×10 | Yes |
+| Bonus 5:1 | ×6 | Yes |
+| Split ₹10 → ₹2 | ×5 | No |
+| Bonus 4:1 | ×5 | No |
+| Split ₹10 → ₹5, or bonus 1:1 | ×2 | No |
+
+### Rule 1: find the events (each evening)
+- Go to NSE → Corporate Filings → Corporate Actions (and Announcements, for new board decisions). Filter for "Bonus"
+  and "Split".
+- For each event with an ex-date (record date) already set, work out the ratio and count the trading days to the
+  ex-date.
+- Mark T−10 and T−1 on your calendar.
+
+### Rule 2: what to trade
+- **Ratio ×6 or more only.**
+- Skip ×5 and smaller. If you like, note them on paper to see whether ×5 comes back.
+
+### Rule 3: is the stock allowed? Every answer must be yes.
+1. **Not a top-250 company.** On AMFI's latest list it is "Small Cap", or it is not on the list. ("Large Cap" or
+   "Mid Cap" means skip.)
+2. It trades at least **₹10 lakh a day** (median of the last 20 days).
+3. Your order is at most **5% of that daily traded value.** If 33% of your account is more, buy less.
+4. It is a main-board stock you can buy for delivery (EQ or BE series). **Not SME.**
+5. You know the ex-date by **T−7** at the latest.
+
+### Rule 4: entry, at the close on T−10
+1. **Day:** T−10. If you learn of the event later, buy at the close on the next day, up to T−7. After T−7, skip.
+2. **Time:** 3:20–3:29 pm.
+3. **Order:** BUY, product **Delivery/CNC**, type **LIMIT**, price at the last traded price (at most 0.5% above).
+   If it doesn't fill by 3:29, don't chase it. Try once more at the next day's close, if that is still T−7 or
+   earlier.
+4. **Skip the buy if the stock is locked at its upper circuit.**
+
+### Rule 5: emergency exit
+- **Every day at 3:15 pm, check each open position.** If the price is **15% or more below your buy price**, sell it
+  that day between 3:20 and 3:29 (LIMIT at the last traded price, CNC).
+- Use the closing price as the test, not an intraday stop order. Intraday stops get hit by noise.
+- If the stock is locked at its lower circuit, you can't sell. Sell at the first chance after.
+
+### Rule 6: exit, at the close on T−1
+1. **On T−1, sell everything** between 3:20 and 3:29 pm (LIMIT at the last traded price, CNC).
+2. **Never hold into the ex-date.** If something is still unsold, sell it at the open on T. Don't wait.
+
+### Rule 7: size
+- **33% of the account per trade,** based on the account value that morning.
+- **At most 3 open at once.** If a 4th qualifies, skip it. If two qualify on the same day, take the bigger ratio
+  first, then the more liquid stock.
+- **No borrowed money:** no leverage and no margin trading facility (MTF). Delivery only.
+- **Sharing with Strategy 1:** open Strategy 5 positions come first. Strategy 1 trades with the cash that is left
+  that day.
+
+### Rule 8: kill switches
+- **Last 10 trades average below zero after costs:** drop to 11% per trade (one third of normal size) until the
+  next 10 trades average above zero.
+- **Account 35% below its peak:** stop, as for Strategy 1.
+
+### Rule 9: log every trade
+Keep Strategy 5 trades in their own file, `private/s5_log.csv`, so they don't mix into the Strategy 1 scoreboard.
+Write down:
+1. the stock, the ratio, the ex-date;
+2. your buy price and the official close that day;
+3. your sell price and the official close that day;
+4. whether the −15% exit was used;
+5. the result after costs.
+
+### What to expect (backtest of exactly these rules, 2021 to mid-Nov 2026)
+- **How often:** about 15–20 trades a year (22 in 2024, 14 in 2025, 18 in 2026 to mid-Nov). That's one or two a
+  month, and some months have none. Money is in use on about half the trading days.
+- **Per trade:** since Oct-2024, about 8 in 10 trades win, and the average is about +7% after costs (median
+  +4.5%, 40 trades).
+- **For the account, at 33% per trade:**
+  - 2021: +22%
+  - 2022: +62%
+  - 2023: +86%
+  - 2024: +104%
+  - 2025: +34%
+  - 2026 to mid-Nov: +52%, or +32% without BNAGROCHEM (+44.8%, doubtful data)
+  - The worst fall from a peak was −12%. Without the −15% exit it was −17%.
+- **Plan on the recent years, not the boom.** 2022–2024 were a small-cap boom. Expect something like 2025–26,
+  about +30–35% a year, and a loss in a bad year for small caps.
+- **Why the numbers may be too high:**
+  - The ×6 cut-off was picked after seeing the post-2024 results. Before 2024, ×5 did as well as ×10.
+  - The backtest buys and sells at the official close. Real fills in thin stocks can be worse.
+  - The −15% exit was hit only once in the backtest (AQYLON, 2026: −33.7% held, −18.5% with the exit).
+- **The biggest single risk:** a stock that falls through its lower circuit. LEMERITE (a ×5 event, so outside
+  this rule) fell 55% in 2026. At 33% per trade, a loss like that costs about 7–18% of the account (7% with the exit, 18% without).
+- **Tax:** these are delivery trades held under 12 months, so short-term capital gains tax of 20%.
+
+### Daily routine
+- **Evening:** list events with a ratio of ×6 or more and an ex-date 7–15 trading days away. Run the Rule 3
+  checks, and mark T−10 and T−1.
+- **3:15 pm:** check open positions for the −15% exit.
+- **3:20–3:29 pm:** buy on T−10, sell on T−1 or on an exit.
+- **Evening:** log the trades.

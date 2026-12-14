@@ -1,6 +1,6 @@
 # Strategy 5 edge search: what predicts the split/bonus run-up?
 
-*This is research, not investment advice. Paper-test it before using real money.*
+*This is research, not investment advice. The rules in force are in [RULEBOOK.md](RULEBOOK.md), Strategy 5.*
 
 Date: 14-Dec-2026. Question: can volume, an indicator, price action or market mood tell us which
 split/bonus run-ups (buy at the T−10 close, sell at the T−1 close; T = ex-date) are worth taking?
@@ -162,7 +162,19 @@ The idea: trade only when the small-cap market is above its 200-day average at T
   request, and the rules forbid working around a block. 24 of 760 ledger events had no prices (mostly
   delisted or renamed stocks), which may flatter results slightly. Costs are estimates.
 
-## 7. Proposed change to Strategy 5 (not applied; needs your OK)
+## 7. Proposed change to Strategy 5 (applied 14-Dec-2026, with changes)
+
+**Applied in [RULEBOOK.md](RULEBOOK.md), with these changes:**
+- the ratio filter is ×6 or more, not ×5 (your choice);
+- the size is 33% of the account per trade, with at most 3 open (your choice);
+- it goes live at that size with no paper stage; Rule 8's kill switch takes the place of one.
+
+Plain ×5 averaged +0.8% since Oct-2024 (31 trades) and −2.7% in 2026, while ×10 averaged +6.7%. Before 2024 the
+two were equal, so this cut-off uses the recent data. The account-level backtest of the final rules is in
+[code/s5_rulebook_backtest.py](code/s5_rulebook_backtest.py).
+
+The original proposal follows.
+
 
 Add one filter to the Strategy 5 proposal:
 

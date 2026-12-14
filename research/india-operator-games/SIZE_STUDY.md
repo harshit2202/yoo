@@ -167,3 +167,6 @@ close), after costs:
 
 **Reading:** 2026 is negative, and 2024 → 2025 → 2026 (+8.1% → +1.8% → −1.8%) looks like a real fade of the edge,
 not one bad patch. The second half of 2026 is about flat. Strategy 5 has no live edge right now: paper only.
+
+**Update, 14-Dec-2026:** Strategy 5 is now in [RULEBOOK.md](RULEBOOK.md), with only ×6-or-bigger ratios. That filter
+turns 2026 positive (+6.6% a trade, 18 trades). The full study is in [S5_EDGE_STUDY.md](S5_EDGE_STUDY.md).
