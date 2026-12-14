@@ -50,6 +50,17 @@ def test_morning_skips_when_late_or_holiday(tmp_path, monkeypatch):
     assert "too late" in (private / "logs" / "autorun.log").read_text()
 
 
+def test_morning_sends_only_strategy1(tmp_path, monkeypatch):
+    s1 = {"strategy": 1, "symbol": "SPAL", "day": "T+1", "kind": "split", "ratio": 5.0, "ex_date": "11 Dec",
+          "verdict": "TAKE IT", "bad": [], "unknown": [], "qty": 1, "close": None}
+    s5 = {"strategy": 5, "action": "sell", "symbol": "S5CO", "verdict": "SELL", "held": False, "why": "T−1"}
+    private, _, sent = setup(tmp_path, monkeypatch, {"session": "2026-12-14", "items": [s1, s5]})
+    monkeypatch.setattr(ar, "run_routine", lambda *a, **k: 0)
+    run(private, "morning", "2026-12-14 08:50")
+    assert len(sent) == 1 and sent[0].startswith("**S1 · Ex-Date Fade · Mon 14 Dec · morning check**")
+    assert "S5CO" not in sent[0]
+
+
 def test_evening_reminds_once_then_waits_for_files(tmp_path, monkeypatch):
     private, dl, sent = setup(tmp_path, monkeypatch)
     run(private, "evening", "2026-12-14 18:45")

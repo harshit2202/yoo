@@ -130,8 +130,11 @@ The evening summary (and the Saturday scoreboard) can arrive on your phone throu
 3. Open your new bot in Telegram and send it any message ("hi").
 4. `python engine/notify_telegram.py --setup` finds your chat, saves `TELEGRAM_CHAT_ID` in `.env` and sends a test message.
 
-From then on `run_evening.py` sends two short messages: a TL;DR (trades, skips, what to check, missing files)
-and an order ticket for each Strategy 1 trade. `scoreboard.py` sends the weekly page. `--no-telegram` skips it.
+From then on `run_evening.py` sends three short messages, one each for Strategies 1, 3 and 5. Each one starts with
+a one-line reminder of the strategy, then lists today's candidates with TAKE, CHECK or SKIP and the reason. Trades
+to take come with the order: time, product, order type, price, stop and exit. Each message ends with the missing or
+old files that matter to that strategy. Strategy 5's message is left out when `s5_on` is false.
+`scoreboard.py` sends the weekly page. `--no-telegram` skips it.
 The full report stays in `private/reports/`.
 Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
 Messages go only to your own chat. Nothing is posted anywhere public.
@@ -144,12 +147,14 @@ python engine/autorun.py status       # what is scheduled, last log lines
 python engine/autorun.py uninstall
 ```
 Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
-- **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades, sends the TL;DR and order ticket.
+- **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades and sends the Strategy 1 message
+  (only Strategy 1 can change overnight).
 - **14:55, afternoon reminder:** on days with a Strategy 1 trade, buy back between 3:00 and 3:18 pm and cancel the
   stop. On days with a Strategy 5 buy or sell, or while you hold Strategy 5 positions, the orders for 3:20–3:29 pm
   and each position's 3:15 exit level.
 - **Evening (every 15 minutes, 18:30–23:45):** once new NSE files are in Downloads and have stopped changing for
-  10 minutes, it runs the routine for the next session and sends the TL;DR. At 19:30, if nothing has arrived,
+  10 minutes, it runs the routine for the next session and sends the three strategy messages. At 19:30, if nothing
+  has arrived,
   it sends the download steps.
 
 The NSE downloads still need your clicks. The Mac must be on and awake; a run missed while it sleeps is skipped

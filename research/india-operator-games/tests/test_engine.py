@@ -349,7 +349,7 @@ def test_real_surveillance_and_band_change_layouts(tmp_path):
     assert fe.load_band_changes([str(chg)]) == {"KAPSTON": ("BE", "5")}
 
 
-def test_phone_summary_is_short_and_complete():
+def test_phone_messages_one_per_strategy():
     brief = {"session": "2026-12-14", "items": [
         {"strategy": 1, "symbol": "SPAL", "day": "T+2", "kind": "split", "ratio": 5.0, "ex_date": "10 Dec",
          "verdict": "TAKE IT", "slot_note": "", "ok": ["EQ", "20% band", "₹58 cr/day", "no surveillance", "MIS 5x"],
@@ -359,21 +359,38 @@ def test_phone_summary_is_short_and_complete():
          "verdict": "SKIP IT", "slot_note": "", "ok": [], "bad": ["BE series", "5% band"], "unknown": [],
          "qty": 1, "stage": 0, "close": 146.2, "skip_above": None, "fno": False},
         {"strategy": 3, "symbol": "JETFREIGHT", "verdict": "CHECK FIRST", "flags": ["55 allottees"],
-         "unknown": ["size of the issue vs the company"], "close": 17.0, "issue_price": 18.0},
-        {"strategy": 3, "symbol": "AEQUS", "verdict": "PAPER-TRADE IT", "flags": [], "unknown": []},
-        {"strategy": 3, "symbol": "SARVESHWAR", "verdict": "EXIT / AVOID", "flags": [], "unknown": []}]}
+         "unknown": ["size of the issue vs the company"], "close": 17.0, "issue_price": 18.0,
+         "note": "55 allottees; unknown: size of the issue vs the company", "who": "Mukul Agrawal"},
+        {"strategy": 3, "symbol": "AEQUS", "verdict": "PAPER-TRADE IT", "flags": [], "unknown": [],
+         "note": "₹225.25 vs their ₹231.55", "zone_hi": 254.71, "stop": 208.4, "t1": 292.82, "t2": 337.88,
+         "qty": 16, "rupees": 3750.0, "lockin_end": ""},
+        {"strategy": 3, "symbol": "BIGJUMP", "verdict": "WAIT", "flags": [], "unknown": [],
+         "note": "12% above their price; buy only at or below ₹110.00"},
+        {"strategy": 3, "symbol": "SARVESHWAR", "verdict": "EXIT / AVOID", "flags": [], "unknown": [],
+         "note": "investors walked away, warrants lapsed"}],
+        "upcoming": [{"strategy": 1, "symbol": "NEXTCO", "kind": "bonus", "ratio": 2.0, "ex_date": "Thu 17 Dec",
+                      "short_days": "Fri 18 Dec, Mon 21 Dec"}]}
     warn = ["No announcements file from the last 7 days: new Strategy 3 filings are not checked.",
+            "Newest bhavcopy is for Fri 11 Dec; the last session before Mon 14 Dec is Fri 11 Dec.",
             "Liquidity uses 2 bhavcopies (the rule wants a 20-day median)."]
-    tldr, ticket = rev.phone_summary(brief, pd.Timestamp("2026-12-14"), warn)
-    assert "SPAL**: short 1 share" in tldr and "₹226.97" in tldr
-    assert "Skip KAPSTON: BE series, 5% band" in tldr and "JETFREIGHT (S3): check first" in tldr
-    assert "paper buy: AEQUS" in tldr and "SARVESHWAR" not in tldr       # paper mode: nothing to sell
-    assert "No Strategy 5 trade." in tldr                                # checked, nothing to do
-    assert "Strategy 5" not in rev.phone_summary(brief, pd.Timestamp("2026-12-14"), s5_on=False)[0]
-    assert "No announcements file from the last 7 days" in tldr and "Liquidity" not in tldr
-    assert "KAPSTON" not in ticket and "₹196.61" in ticket and "₹206.54, limit ₹207.54" in ticket
-    assert len(tldr) < 700 and len(ticket) < 700
-    assert "Sell if you hold: SARVESHWAR" in rev.phone_summary(brief, pd.Timestamp("2026-12-14"), s3_live=True)[0]
+    m1, m3, m5 = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), warn)
+    assert m1.startswith("**S1 · Ex-Date Fade · Mon 14 Dec**") and "Never on the ex-date itself" in m1
+    assert "🟢 **TAKE SPAL** (split 1→5, T+2, ex 10 Dec): short 1 share" in m1
+    assert "Skip if above ₹226.97" in m1 and "₹196.61 if it is ₹198.60" in m1 and "₹206.54, limit ₹207.54" in m1
+    assert "⚪ SKIP KAPSTON (split 1→5, T+2, ex 10 Dec): BE series, 5% band" in m1
+    assert "Next: NEXTCO (bonus 1→2) shorts Fri 18 Dec, Mon 21 Dec" in m1
+    assert "Newest bhavcopy" in m1 and "announcements" not in m1 and "Liquidity" not in m1
+    assert "paper mode" in m3 and "📝 **PAPER BUY AEQUS**: ₹225.25 vs their ₹231.55" in m3
+    assert "Log it, don't buy. Live order: LIMIT, CNC" in m3 and "at or below ₹254.71, 16 shares" in m3
+    assert "Exit on a close below ₹208.40" in m3 and "🟡 **CHECK JETFREIGHT** (Mukul Agrawal)" in m3
+    assert "⏳ Wait: BIGJUMP (12% above" in m3 and "⚪ Skip: SARVESHWAR (investors walked away" in m3
+    assert "No announcements file" in m3 and "No trade today." not in m3
+    assert m5.startswith("**S5 · Big-Split Run-Up") and "No trade today." in m5
+    assert all(m.endswith("*Research, not investment advice.*") and len(m) < 1500 for m in (m1, m3, m5))
+    assert len(rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s5_on=False)) == 2
+    live = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s3_live=True, only=(3,))
+    assert len(live) == 1 and "🔴 **SELL SARVESHWAR if you hold it**" in live[0] and "paper" not in live[0]
+    assert "· morning check**" in rev.phone_messages(brief, pd.Timestamp("2026-12-14"), title="morning check")[0]
 
 
 def test_engine_writes_brief(tmp_path):
@@ -508,20 +525,32 @@ def test_load_amfi_xlsx_with_title_row(tmp_path):
     assert fe.is_top250(fe.amfi_lookup(amfi, "BIGCO", "")) and not fe.is_top250((300.0, "Small Cap"))
 
 
-def test_phone_summary_strategy5_lines():
+def test_phone_message_strategy5():
     brief = {"items": [
-        {"strategy": 5, "action": "buy", "symbol": "SMALLCO", "ratio": 10.0, "verdict": "TAKE IT", "bad": [],
-         "unknown": [], "slot_note": "", "qty": 1980, "rupees": 99000.0, "sell_date": "Tue 29 Dec"},
-        {"strategy": 5, "action": "buy", "symbol": "BIGCO", "ratio": 10.0, "verdict": "SKIP IT",
+        {"strategy": 5, "action": "buy", "symbol": "SMALLCO", "kind": "split", "ratio": 10.0, "t_minus": 10,
+         "ex_date": "30 Dec", "verdict": "TAKE IT", "bad": [], "unknown": [], "slot_note": "", "qty": 1980,
+         "rupees": 99000.0, "sell_date": "Tue 29 Dec", "close": 50.0, "exit_level": 42.5},
+        {"strategy": 5, "action": "buy", "symbol": "BIGCO", "kind": "split", "ratio": 10.0, "t_minus": 10,
+         "ex_date": "30 Dec", "verdict": "SKIP IT",
          "bad": ["a top-250 company: the run-up doesn't work for big companies"], "unknown": [], "slot_note": "",
          "qty": None, "rupees": 99000.0, "sell_date": "Tue 29 Dec"},
         {"strategy": 5, "action": "sell", "symbol": "SELLME", "verdict": "SELL", "held": True,
-         "why": "T−1 (ex-date Thu 17 Dec 2026): sell between 3:20 and 3:29 pm"}]}
-    tldr, _ = rev.phone_summary(brief, pd.Timestamp("2026-12-16"))
-    assert "**SMALLCO** (S5, 10x): buy 1980 shares at 3:20–3:29 pm (CNC, LIMIT). Sell Tue 29 Dec" in tldr
-    assert "Skip BIGCO (S5): a top-250 company" in tldr
-    assert "**SELLME** (S5): sell at 3:20–3:29 pm. T−1 (ex-date Thu 17 Dec 2026)." in tldr
-    assert "No Strategy 5 trade." not in tldr
+         "why": "T−1 (ex-date Thu 17 Dec 2026): sell between 3:20 and 3:29 pm"},
+        {"strategy": 5, "action": "sell", "symbol": "LATE", "verdict": "SELL", "held": True,
+         "why": "the ex-date (Wed 16 Dec 2026) has come: sell at the open, don't wait"}],
+        "upcoming": [{"strategy": 5, "symbol": "SOON", "kind": "bonus", "ratio": 6.0, "buy_date": "Mon 04 Jan",
+                      "ex_date": "Mon 18 Jan", "top250": False},
+                     {"strategy": 5, "symbol": "HUGE", "kind": "split", "ratio": 10.0, "buy_date": "Tue 05 Jan",
+                      "ex_date": "Tue 19 Jan", "top250": True}]}
+    (m5,) = rev.phone_messages(brief, pd.Timestamp("2026-12-16"), only=(5,))
+    assert "🟢 **BUY SMALLCO** (split 10x, ex 30 Dec, T−10): 1980 shares (₹99,000)" in m5
+    assert "• Wed 16 Dec, 3:20–3:29 pm: BUY, LIMIT at the last price, CNC" in m5
+    assert "at or below ₹42.50 (−15%)" in m5 and "• Sell Tue 29 Dec, 3:20–3:29 pm" in m5
+    assert "⚪ Skip: BIGCO 10x (a top-250 company)" in m5
+    assert "🔴 **SELL SELLME**: T−1 (ex-date Thu 17 Dec 2026). 3:20–3:29 pm, LIMIT, CNC" in m5
+    assert "🔴 **SELL LATE**: the ex-date (Wed 16 Dec 2026) has come. at the open" in m5
+    assert "Next: SOON 6x, buy from Mon 04 Jan" in m5 and "HUGE" not in m5
+    assert "No trade today." not in m5
 
 
 def test_run_evening_files_amfi_and_reads_s5_log(tmp_path, capsys):

@@ -7,13 +7,14 @@
 
 What each run does (Monday to Friday; NSE holidays from private/config.json are skipped):
 - morning   (default 08:50): refreshes Zerodha's intraday (MIS) list, re-checks today's trades and sends the
-              TL;DR and order ticket. Skipped if the Mac wakes up too late (after 09:10).
+              Strategy 1 message. Skipped if the Mac wakes up too late (after 09:10).
 - afternoon (default 14:55): if there is a Strategy 1 trade today, a reminder to buy it back between 3:00 and
               3:18 pm and cancel the stop. If Strategy 5 has a buy or sell today, or you hold Strategy 5 positions
               (private/s5_log.csv), the orders for 3:20–3:29 pm and each position's 3:15 exit level.
               Silent on days with nothing to do. Skipped after 15:18.
 - evening   (every 15 minutes from 18:30 to 23:45): as soon as new NSE files are in Downloads (and have stopped
-              changing for 10 minutes) it runs the routine for the next session and sends the TL;DR.
+              changing for 10 minutes) it runs the routine for the next session and sends one message each
+              for Strategies 1, 3 and 5.
               At the reminder time (default 19:30), if nothing has arrived yet, it sends the download steps.
 
 NSE files still need your own clicks to download: NSE blocks scripts, and the rules say not to get around that.
@@ -157,9 +158,8 @@ def do_morning(private, cfg, now):
         send(private, f"**{today:%a %d %b} · morning check**\nThe routine failed (exit {code}). "
                       "Look at private/logs/autorun.log before trading.")
         return f"routine failed ({code})"
-    tldr, ticket = rev.phone_summary(b, today, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
-                                     title="morning check", s5_on=cfg.get("s5_on", True))
-    n = send(private, tldr, ticket)
+    # overnight only Strategy 1 can change (the intraday list): one message
+    n = send(private, *rev.phone_messages(b, today, b.get("warnings", []), title="morning check", only=(1,)))
     return f"sent {n} message(s)"
 
 
@@ -237,9 +237,8 @@ def do_evening(private, cfg, now):
             return f"routine failed ({code})"
         sess, b = rs
         again = st.get("evening_sent") == f"{today:%Y-%m-%d}"
-        tldr, ticket = rev.phone_summary(b, sess, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
-                                         title="TL;DR (updated)" if again else "TL;DR", s5_on=cfg.get("s5_on", True))
-        n = send(private, tldr, ticket)
+        n = send(private, *rev.phone_messages(b, sess, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
+                                              s5_on=cfg.get("s5_on", True), title="updated" if again else ""))
         st["evening_sent"] = f"{today:%Y-%m-%d}"
         save_state(private, st)
         return f"ran on {len(pending)} file(s), sent {n} message(s)"

@@ -755,20 +755,26 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
     out = head + [simple, ""]
 
     # verdict
-    steps = []
+    steps, note, plan = [], "", {}
     if deal.status == "lapsed":
         verdict = "EXIT / AVOID: the investors walked away and lost their money. Don't hold this stock."
+        note = "investors walked away, warrants lapsed"
     elif math.isnan(price):
         verdict = "NEEDS INFO: open the filing and fill issue_price (and the other blanks) in deals.csv"
+        note = "their price is missing in deals.csv"
     elif len(flags) >= 2:
         verdict = f"SKIP IT: {len(flags)} red flags ({'; '.join(flags)})"
+        note = "; ".join(flags)
     elif len(flags) == 1 and unknown:
         verdict = (f"CHECK FIRST: 1 red flag ({flags[0]}) and {len(unknown)} unknown ({', '.join(unknown)}). "
                    "Read the EGM notice: if one more flag applies, skip it")
+        note = f"{flags[0]}; unknown: {', '.join(unknown)}"
     elif not credible:
         verdict = "SKIP IT: no credible investor (fill allottee_type / marquee_names if the notice shows one)"
+        note = "no credible investor"
     elif math.isnan(close):
         verdict = "NEEDS PRICE: add a bhavcopy that includes this stock"
+        note = "no price yet"
     else:
         r = close / price
         lock = pd.to_datetime(deal.lockin_end, errors="coerce")
@@ -776,7 +782,9 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
         zone_hi, stop = price * 1.10, price * 0.90
         if not pd.isna(lock) and 0 <= (lock - today).days <= 28 and r >= 2:
             verdict = f"STEP ASIDE (3C): they are {r:.1f}x in profit and can sell from {day(lock)}. Don't hold it."
+            note = f"they are {r:.1f}x in profit and can sell from {day(lock)}"
         elif r < 0.90:
+            note = f"{1 - r:.0%} below their price"
             verdict = (f"NO TRADE: the stock ({rs(close)}{on}) is {1 - r:.0%} below their price, past the exit level "
                        f"{rs(stop)}. Watch: if they still pay {rs(price)} to convert, that's a strong signal; "
                        f"if they let it lapse, avoid.")
@@ -788,6 +796,9 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
             budget = cfg["s3_sleeve_rupees"] * 0.25
             qty = int(budget // close)
             t1, t2 = close * 1.30, close * 1.50
+            note = f"{rs(close)} vs their {rs(price)}"
+            plan = {"zone_hi": float(zone_hi), "stop": float(stop), "t1": float(t1), "t2": float(t2),
+                    "qty": qty, "rupees": float(budget), "lockin_end": deal.lockin_end or ""}
             steps = ["**How to execute (setup 3A):**",
                      f"1. Buy with a **LIMIT** order, product **Delivery/CNC** (not intraday), at or below "
                      f"**{rs(zone_hi)}** — today's {rs(close)} is fine.",
@@ -801,18 +812,22 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
                      "sell. Recount the red flags."]
         elif r <= 1.15:
             verdict = f"WAIT: {rs(close)} is {r - 1:.0%} above their price. Buy only at or below {rs(zone_hi)}."
+            note = f"{r - 1:.0%} above their price; buy only at or below {rs(zone_hi)}"
         else:
             verdict = f"TOO HIGH for 3A: {r - 1:.0%} above their price. No entry."
+            note = f"{r - 1:.0%} above their price"
             if r >= 2:
                 verdict += " If their lock-in ends soon, this becomes a 3C (step-aside) case."
         if not pd.isna(dl) and 0 <= (dl - today).days <= 60 and r < 1:
             verdict += f" ⚠️ Conversion deadline {day(dl)} with the price below theirs: walk-away risk."
+            note += f"; ⚠️ conversion deadline {day(dl)}"
     out.append(f"**Verdict: {verdict}**")
     out.append("")
     if brief is not None:
         brief.append({"strategy": 3, "symbol": sym, "verdict": verdict.split(":")[0], "flags": flags,
                       "unknown": unknown, "close": None if math.isnan(close) else float(close),
-                      "issue_price": None if math.isnan(price) else float(price)})
+                      "issue_price": None if math.isnan(price) else float(price), "note": note,
+                      "who": deal.marquee_names or "", **plan})
     if deal.status == "lapsed":
         return "\n".join(out) + "\n", verdict
     if flags:
@@ -932,7 +947,7 @@ def s5_buy_card(ev, sess, cfg, share, bhav, amfi, slot_note, series_from=None, b
     return "\n".join(lines) + "\n", verdict
 
 
-def s5_plan(acts, sess, cal, cfg, bhav, amfi, log, series_from=None, summary=None, brief=None):
+def s5_plan(acts, sess, cal, cfg, bhav, amfi, log, series_from=None, summary=None, brief=None, nxt=None):
     """Strategy 5 for one session: buy cards, sell / exit / hold lines, a calendar and notes."""
     cards, moves, cal_rows, notes = [], [], [], []
     share = float(cfg["s5_share"])
@@ -1027,6 +1042,10 @@ def s5_plan(acts, sess, cal, cfg, bhav, amfi, log, series_from=None, summary=Non
             status = "holding" if e.symbol in held else "too late to buy"
         else:
             status = "sell day (T−1)"
+        if nxt is not None and e.k > 10:
+            nxt.append({"strategy": 5, "symbol": e.symbol, "kind": e.kind,
+                          "ratio": float(e.R), "buy_date": f"{e.buy:%a %d %b}", "ex_date": f"{e.d0:%a %d %b}",
+                          "top250": None if amfi is None else bool(hit is not None and is_top250(hit))})
         cal_rows.append(f"| {e.symbol} | {e.kind} ({e.R:g}x) | {day(e.buy)} | {day(e.last_buy)} | {day(e.sell)} | "
                         f"{day(e.d0)} | {size} | {status} |")
     return cards, moves, cal_rows, notes, share
@@ -1079,7 +1098,7 @@ def main():
     s5log = load_s5_log(a.s5_log, cfg["s5_cost"])
 
     # ---------------- Strategy 1 ----------------
-    trade_cards, upcoming, exday, summary, brief = [], [], [], [], []
+    trade_cards, upcoming, exday, summary, brief, nxt = [], [], [], [], [], []
     if len(acts):
         acts["d0"] = [cal.roll(t) for t in acts.ex_date]
         acts["d1"] = [cal.roll(t, 1) for t in acts.d0]
@@ -1104,12 +1123,14 @@ def main():
         horizon = cal.roll(sess, 15)
         for _, e in acts[(acts.d1 > sess) & (acts.d0 <= horizon)].iterrows():
             upcoming.append(f"| {e.symbol} | {e.kind} ({e.R:g}x) | {day(e.d0)} | {day(e.d1)} | {day(e.d2)} |")
+            nxt.append({"strategy": 1, "symbol": e.symbol, "kind": e.kind, "ratio": float(e.R),
+                        "ex_date": f"{e.d0:%a %d %b}", "short_days": f"{e.d1:%a %d %b}, {e.d2:%a %d %b}"})
 
     # ---------------- Strategy 5 ----------------
     s5_cards, s5_moves, s5_cal, s5_notes, s5_share = [], [], [], [], float(cfg["s5_share"])
     if cfg.get("s5_on", True):
         s5_cards, s5_moves, s5_cal, s5_notes, s5_share = s5_plan(
-            acts, sess, cal, cfg, bhav, amfi, s5log, series_from=series_from, summary=summary, brief=brief)
+            acts, sess, cal, cfg, bhav, amfi, s5log, series_from=series_from, summary=summary, brief=brief, nxt=nxt)
         if amfi is None and s5_cards:
             print("warning: no AMFI market-cap list: Strategy 5 can't check the top-250 rule. Download it from "
                   "amfiindia.com (see engine/README.md)", file=sys.stderr)
@@ -1207,7 +1228,7 @@ def main():
         fh.write(text + "\n")
     if a.brief:
         with open(a.brief, "w") as fh:
-            json.dump({"session": f"{sess:%Y-%m-%d}", "items": brief}, fh, indent=1, ensure_ascii=False)
+            json.dump({"session": f"{sess:%Y-%m-%d}", "items": brief, "upcoming": nxt}, fh, indent=1, ensure_ascii=False)
     print(text)
     print(f"\n(saved {out}; watchlist {a.deals})", file=sys.stderr)
 
