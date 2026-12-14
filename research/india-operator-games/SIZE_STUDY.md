@@ -138,3 +138,32 @@ No rule in [RULEBOOK.md](RULEBOOK.md) was changed by this study.
 - The data ends in Jul-2026. Aug–Dec 2026 events are not in it.
 - AMFI ranks are six-month averages, so a stock that ran up fast may be ranked below its current size.
 - Many cells in the era tables have fewer than 20 events. Trust the size pattern (t-stats 4–6), not single cells.
+
+## Update: all of 2026 so far (Jan to mid-Nov), with the proposed Strategy 5 rules
+
+The event file stops in Jul-2026. Jul–Nov 2026 events come from NSE's official corporate-action list, and their
+prices from a public mirror (Hugging Face `Radha7/indian-stock-market-minute-data`, prices to 13-Nov-2026). On the
+26 overlapping 2026 events the mirror matches our data within 0.5%. Code: [code/s5_2026_check.py](code/s5_2026_check.py).
+Every trade: [results/s5_2026_trades.csv](results/s5_2026_trades.csv) (prices there are adjusted for later splits;
+use the % columns). Rule tests: [code/s5_variants.py](code/s5_variants.py),
+[results/s5_variants_output.txt](results/s5_variants_output.txt).
+
+Proposed rules (rank 251–2000, ≥ ₹10 lakh a day, not up > 40% in the 20 days before, buy T−10 close, sell T−1
+close), after costs:
+
+| Period | Trades | Mean | Median | Wins |
+|---|---|---|---|---|
+| 2024 | 76 | +8.1% | +5.1% | 76% |
+| 2025 | 80 | +1.8% | +1.9% | 59% |
+| Jan–Jun 2026 | 14 | −4.6% | −3.0% | 29% |
+| Jul–Nov 2026 | 20 | +0.1% | −0.6% | 45% |
+| **2026 so far** | **34** | **−1.8%** | **−1.3%** | **38%** |
+
+(2024 and 2025 rows: NSE EQ stocks with clean price paths, from `s5_variants_output.txt`.)
+
+- Biggest 2026 winners: TDPOWERSYS +23.9%, RMDRIP +16.0%, BRIGADE +9.6%, TEMBO +8.9%, JLHL +7.9%.
+- Biggest 2026 losers: AQYLON −33.9%, HARDWYN −20.1%, SKMEGGPROD −20.0%, ANGELONE −10.0%, GOLDIAM −9.8%.
+- Top-250 companies in 2026: +2.5% (5 events, too few to read anything into).
+
+**Reading:** 2026 is negative, and 2024 → 2025 → 2026 (+8.1% → +1.8% → −1.8%) looks like a real fade of the edge,
+not one bad patch. The second half of 2026 is about flat. Strategy 5 has no live edge right now: paper only.
