@@ -47,6 +47,7 @@ weakened after Oct-2024 (see §2.6).*
      +4.2% a trade since Oct-2024 (70% wins) vs +0.4% for smaller ratios; 2026 +3.1% vs −3.6%.
    - **Strategy 5 added to [RULEBOOK.md](RULEBOOK.md)** (14-Dec-2026): ratio ×6 or more, buy at T−10 and sell at
      T−1, 33% per trade, at most 3 open, −15% exit. Backtest: +34% in 2025, +52% in 2026 to mid-Nov, worst fall −12%.
+     The evening engine lists Strategy 5 buys and sells, and the 2:55 pm reminder covers its orders and exit levels.
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).
    - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).

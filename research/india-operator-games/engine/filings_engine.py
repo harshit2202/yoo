@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Filings engine for Strategy 1 (Ex-Date Fade) and Strategy 3 (Preferential Calendar).
+"""Filings engine for Strategy 1 (Ex-Date Fade), Strategy 3 (Preferential Calendar) and Strategy 5 (Big-Split
+Run-Up).
 
 It reads the files you download from NSE each evening and writes one plain-language report:
 for every relevant filing, which strategy it belongs to, what it means, TAKE / SKIP / CHECK / PAPER-TRADE,
 and exactly how to execute. Rules: ../RULEBOOK.md.
 
 Inputs (CSV exports from the NSE website; BSE exports also work):
-  --actions        Corporate Filings -> Corporate Actions -> Download (.csv)            (Strategy 1)
+  --actions        Corporate Filings -> Corporate Actions -> Download (.csv)            (Strategies 1 and 5)
   --announcements  Corporate Filings -> Announcements -> Download (.csv)                 (Strategy 3)
   --bhav           daily bhavcopy CSVs, ideally the last 20 sessions (closes, series, traded value)
   --bands          NSE price-band file (sec_list.csv: Symbol, Series, ..., Band)        [optional]
   --surveillance   ASM / GSM / ESM list CSVs                                            [optional]
+  --amfi           AMFI's half-yearly market-cap list (.xlsx or .csv)                   (Strategy 5) [optional]
+  --s5-log         your Strategy 5 log (private/s5_log.csv)                             (Strategy 5) [optional]
   --deals          your Strategy 3 watchlist (deals.csv); new filings are added to it
   --config         config.json (account size, stage, marquee investors, holidays)
   --for            the session you are preparing for (default: next trading day)
@@ -46,6 +49,13 @@ DEFAULTS = {
         "morgan stanley", "sbi mutual fund", "hdfc mutual fund", "nippon india", "icici prudential",
         "kotak mahindra", "societe generale", "bnp paribas", "nomura", "jupiter", "elara"],
     "holidays": [],
+    "s5_on": True,                 # Strategy 5 (Big-Split Run-Up): buy at the T-10 close, sell at the T-1 close
+    "s5_share": 0.33,              # Strategy 5: share of the account per trade
+    "s5_max_open": 3,              # Strategy 5: positions open at once
+    "s5_min_ratio": 6,             # Strategy 5: share count must rise 6x or more
+    "s5_min_value_cr": 0.1,        # Strategy 5: median traded value, Rs crore a day (Rs 10 lakh)
+    "s5_max_pct_of_value": 0.05,   # Strategy 5: order at most 5% of the daily traded value
+    "s5_cost": 0.0025,             # Strategy 5: round-trip costs used for the kill switch
 }
 TICK_NOTE = "prices are approximate; your broker shows the exact circuit"
 
@@ -302,6 +312,104 @@ def load_surveillance(paths):
         for s in df[c_sym].dropna():
             syms.setdefault(str(s).strip(), []).append(tag)
     return syms
+
+
+def _co_key(name):
+    """Company name reduced for matching: 'S.P. Apparels Limited' -> 's p apparels'."""
+    s = re.sub(r"[^a-z0-9 ]", " ", str(name).lower())
+    s = re.sub(r"\b(limited|ltd|the)\b", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def load_amfi(path):
+    """AMFI's half-yearly list of listed companies by average market cap (amfiindia.com; .xlsx or .csv).
+    Returns {"sym": {NSE symbol: (rank, category)}, "name": {company key: (rank, category)}}, or None."""
+    if not path:
+        return None
+    is_xl = str(path).lower().endswith((".xlsx", ".xls"))
+    df = None
+    for hdr in range(4):                      # AMFI's .xlsx has a title row above the header
+        try:
+            t = (pd.read_excel(path, header=hdr, dtype=str) if is_xl else
+                 pd.read_csv(path, header=hdr, dtype=str, encoding_errors="replace"))
+        except Exception as e:  # a bad file must not stop the whole report
+            print(f"warning: {path}: can't read the AMFI list ({e}); Strategy 5's top-250 check is skipped",
+                  file=sys.stderr)
+            return None
+        t.columns = [str(c).strip() for c in t.columns]
+        if pick(t.columns, "nse symbol") and pick(t.columns, "company name"):
+            df = t
+            break
+    if df is None:
+        print(f"warning: {path}: no 'NSE Symbol' / 'Company name' columns; not an AMFI list", file=sys.stderr)
+        return None
+    c_sym, c_co = pick(df.columns, "nse symbol"), pick(df.columns, "company name")
+    c_cat = pick(df.columns, "categorization", "categorisation", "category")
+    c_rank = pick(df.columns, "sr. no.", "sr no", "sr. no", "rank")
+    out = {"sym": {}, "name": {}}
+    for i, r in enumerate(df.itertuples(index=False)):
+        r = dict(zip(df.columns, r))
+        co = r.get(c_co)
+        if not isinstance(co, str) or not co.strip():
+            continue
+        rank = num(r.get(c_rank)) if c_rank else np.nan
+        cat = str(r.get(c_cat) or "").strip() if c_cat else ""
+        cat = "" if cat.lower() == "nan" else cat
+        if not cat and math.isnan(rank):
+            rank = i + 1                                  # no category or rank column: the list is sorted by size
+        sym = str(r.get(c_sym) or "").strip().upper()
+        if sym and sym != "NAN":
+            out["sym"].setdefault(sym, (rank, cat))
+        out["name"].setdefault(_co_key(co), (rank, cat))
+    return out
+
+
+def amfi_lookup(amfi, symbol, company):
+    if amfi is None:
+        return None
+    return amfi["sym"].get(str(symbol).strip().upper()) or amfi["name"].get(_co_key(company))
+
+
+def amfi_label(hit):
+    rank, cat = hit
+    return " ".join(x for x in (cat, "" if math.isnan(rank) else f"#{rank:.0f}") if x) or "listed"
+
+
+def is_top250(hit):
+    rank, cat = hit
+    c = cat.lower()
+    if "large" in c or "mid" in c:
+        return True
+    if "small" in c:
+        return False
+    return rank <= 250
+
+
+S5_LOG_COLUMNS = ["symbol", "ratio", "ex_date", "buy_date", "buy_price", "qty", "sell_date", "sell_price",
+                  "exit_used", "buy_close", "sell_close", "notes"]
+
+
+def load_s5_log(path, cost):
+    """Your Strategy 5 log (private/s5_log.csv, columns as in engine/s5_log_template.csv).
+    Returns {"open": rows with no sell price yet, "closed": sold rows with 'net' after costs}, or None."""
+    if not path or not os.path.exists(path):
+        return None
+    df = read_csv(path)
+    df.columns = [c.strip().lower() for c in df.columns]
+    if "symbol" not in df.columns or "buy_price" not in df.columns:
+        print(f"warning: {path}: needs at least 'symbol' and 'buy_price' columns; Strategy 5 log ignored",
+              file=sys.stderr)
+        return None
+    for c in ("ratio", "buy_price", "qty", "sell_price"):
+        df[c] = df[c].map(num) if c in df.columns else np.nan
+    for c in ("ex_date", "buy_date", "sell_date"):
+        df[c] = pd.to_datetime([to_date(x) for x in df[c]]) if c in df.columns else pd.NaT
+    df["symbol"] = df["symbol"].fillna("").astype(str).str.strip().str.upper()
+    df = df[(df.symbol != "") & df.buy_price.notna()].copy()
+    closed = df[df.sell_price.notna()].copy()
+    closed["net"] = closed.sell_price / closed.buy_price - 1 - cost
+    closed = closed.sort_values(["sell_date", "buy_date"], na_position="first", kind="stable")
+    return {"open": df[df.sell_price.isna()].copy(), "closed": closed}
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -719,6 +827,212 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
 
 
 # ----------------------------------------------------------------------------------------------------------
+# Strategy 5: Big-Split Run-Up (RULEBOOK.md). Buy at the T-10 close (T-7 at the latest), sell at the T-1 close.
+def s5_events(acts, sess, cal, cfg):
+    """Events with a big enough ratio, with their key dates and k = sessions from `sess` to the ex-date
+    (k = 10 means `sess` is T-10, k = 1 means it is T-1)."""
+    cols = ["symbol", "company", "series", "purpose", "ex_date", "kind", "R", "d0", "k", "buy", "last_buy", "sell"]
+    if not len(acts):
+        return pd.DataFrame(columns=cols)
+    big = acts[acts.R >= cfg["s5_min_ratio"] - 1e-9].copy()
+    if not len(big):
+        return pd.DataFrame(columns=cols)
+    big["d0"] = [cal.roll(t) for t in big.ex_date]
+    big["k"] = [cal.count(sess, d) for d in big.d0]
+    big["buy"] = [cal.roll(d, -10) for d in big.d0]
+    big["last_buy"] = [cal.roll(d, -7) for d in big.d0]
+    big["sell"] = [cal.roll(d, -1) for d in big.d0]
+    return big[cols].sort_values(["d0", "symbol"]).reset_index(drop=True)
+
+
+def s5_buy_card(ev, sess, cfg, share, bhav, amfi, slot_note, series_from=None, brief=None):
+    sym = ev.symbol
+    bi = bhav.get(sym, {})
+    series = ((series_from or {}).get(sym) or bi.get("series") or ev.series or "").upper()
+    val = bi.get("value_cr", np.nan)
+    close = bi.get("close", np.nan)
+    has_close = bool(close) and not math.isnan(close)
+    checks, fails, unknown = [], [], []
+
+    def chk(ok, label, why_bad):
+        if ok is None:
+            checks.append(f"❓ {label}")
+            unknown.append(label)
+        elif ok:
+            checks.append(f"✅ {label}")
+        else:
+            checks.append(f"❌ {label}: {why_bad}")
+            fails.append(why_bad)
+
+    chk(True, f"ratio {ev.R:g}x (6 or more)", "")
+    hit = amfi_lookup(amfi, sym, ev.company)
+    if amfi is None:
+        chk(None, "not a top-250 company: no AMFI list loaded, check its category on amfiindia.com", "")
+    elif hit is None:
+        chk(None, "not found on AMFI's list: if it really isn't there it's allowed, but check the spelling", "")
+    else:
+        chk(not is_top250(hit), f"AMFI size: {amfi_label(hit)}",
+            "a top-250 company: the run-up doesn't work for big companies")
+    chk(None if math.isnan(val) else val >= cfg["s5_min_value_cr"],
+        f"traded value {'?' if math.isnan(val) else f'₹{val * 100:,.0f} lakh/day'}",
+        f"trades under ₹{cfg['s5_min_value_cr'] * 100:g} lakh a day: too thin")
+    chk(None if not series else series in ("EQ", "BE"), f"series {series or '?'}",
+        "SME or BZ series: Strategy 5 is for main-board EQ/BE stocks only")
+    late = int(ev.k) < 10
+    verdict = "SKIP IT" if fails else ("CHECK FIRST, then take it" if unknown else "TAKE IT")
+    if slot_note and verdict != "SKIP IT":
+        verdict = "SKIP IT"
+        fails.append(slot_note)
+
+    budget = cfg["account_rupees"] * share
+    cap = cfg["s5_max_pct_of_value"] * val * 1e7 if not math.isnan(val) else np.nan
+    use = min(budget, cap) if not math.isnan(cap) else budget
+    qty = int(use // close) if has_close else None
+    qty_txt = (f"₹{use:,.0f} → **{qty} shares** at about {rs(close)}" if qty else
+               f"₹{use:,.0f} ÷ the price")
+    qty_txt += f" ({share:.0%} of the account"
+    qty_txt += (f"; cut from ₹{budget:,.0f} to 5% of the stock's daily traded value)" if use < budget else ")")
+    if brief is not None:
+        brief.append({
+            "strategy": 5, "action": "buy", "symbol": sym, "kind": ev.kind, "ratio": float(ev.R),
+            "t_minus": int(ev.k), "ex_date": f"{ev.d0:%d %b}", "sell_date": f"{ev.sell:%a %d %b}",
+            "verdict": verdict.split(":")[0].split(",")[0], "bad": fails, "unknown": unknown,
+            "slot_note": slot_note, "qty": qty, "rupees": float(use), "close": float(close) if has_close else None,
+            "exit_level": float(close * 0.85) if has_close else None})
+    lines = [f"### {sym}{' — ' + ev.company if ev.company else ''}",
+             f"**Strategy 5, buy day T−{int(ev.k)} of a {ev.kind.replace('+', ' + ')} (1 share becomes {ev.R:g}). "
+             f"Ex-date {day(ev.d0)}. Buy at the close on {day(sess)}, sell at the close on {day(ev.sell)}.**", "",
+             "**In simple words:** small buyers tend to pile into a big split or bonus in the two weeks before the "
+             "ex-date. We buy now and sell the day before the ex-date.", "",
+             f"**Verdict: {verdict}**" + (f": {'; '.join(fails)}" if fails else ""), ""]
+    lines += [f"- {c}" for c in checks]
+    if late:
+        lines.append(f"- ℹ️ Late entry (T−{int(ev.k)}): buying is allowed up to T−7, {day(ev.last_buy)}. "
+                     "Skip it if you already bought it.")
+    if verdict != "SKIP IT":
+        lines += ["", f"**Size:** {qty_txt}", ""]
+        if has_close:
+            when = bi.get("date")
+            lines += [f"- Last close: **{rs(close)}**"
+                      + (f" (from {day(when)}; use the live price)" if when is not None and not pd.isna(when) else ""),
+                      f"- Emergency exit level: 85% of your buy price (about **{rs(close * 0.85)}** if you buy at "
+                      f"{rs(close)})", f"- ({TICK_NOTE})", ""]
+        lines += ["**How to execute:**",
+                  f"1. {day(sess)}, 3:15–3:20 pm: check the price. Skip if the stock is locked at its upper circuit "
+                  "(no sellers), or if you already hold 3 Strategy 5 positions.",
+                  "2. 3:20–3:29 pm: BUY, product **Delivery/CNC**, type **LIMIT**, price = the last traded price "
+                  "(at most 0.5% above). Not filled by 3:29? Don't chase. "
+                  + (f"Try once more at the next close, up to {day(ev.last_buy)}." if int(ev.k) > 7
+                     else "Today is the last buy day, so skip it."),
+                  "3. Tonight: add it to private/s5_log.csv (symbol, ratio, ex-date, buy date, buy price, qty).",
+                  "4. Every day at 3:15 pm: if the price is 15% or more below your buy price, sell that day "
+                  "(LIMIT at the last price, CNC).",
+                  f"5. {day(ev.sell)} (T−1), 3:20–3:29 pm: sell everything (LIMIT at the last price, CNC). "
+                  "Never hold into the ex-date."]
+    return "\n".join(lines) + "\n", verdict
+
+
+def s5_plan(acts, sess, cal, cfg, bhav, amfi, log, series_from=None, summary=None, brief=None):
+    """Strategy 5 for one session: buy cards, sell / exit / hold lines, a calendar and notes."""
+    cards, moves, cal_rows, notes = [], [], [], []
+    share = float(cfg["s5_share"])
+    if log is not None and len(log["closed"]) >= 10:
+        last10 = log["closed"].net.tail(10).mean()
+        if last10 < 0:
+            share /= 3
+            notes.append(f"⚠️ **Kill switch:** your last 10 Strategy 5 trades average {last10:+.1%} after costs, "
+                         f"so the size is cut to {share:.0%} per trade until the next 10 average above zero.")
+    ev = s5_events(acts, sess, cal, cfg)
+    held = {}
+    if log is not None:
+        for r in log["open"].itertuples():
+            held[r.symbol] = r
+
+    # sells, exits and holds for positions in your log
+    for sym, p in held.items():
+        e = ev[(ev.symbol == sym) & (ev.d0 >= (p.buy_date if not pd.isna(p.buy_date) else sess - pd.Timedelta(days=60)))]
+        if len(e):
+            d0, sell = e.iloc[0].d0, e.iloc[0].sell
+        elif not pd.isna(p.ex_date):
+            d0 = cal.roll(p.ex_date)
+            sell = cal.roll(d0, -1)
+        else:
+            d0 = sell = None
+        close = bhav.get(sym, {}).get("close", np.nan)
+        exit_lvl = p.buy_price * 0.85
+        if sell is None:
+            act, why = "check", "no ex-date in your log or the corporate-actions file: fill ex_date in s5_log.csv"
+        elif sess >= d0:
+            act, why = "sell", f"the ex-date ({day(d0)}) has come: sell at the open, don't wait"
+        elif sess == sell:
+            act, why = "sell", f"T−1 (ex-date {day(d0)}): sell between 3:20 and 3:29 pm"
+        elif not math.isnan(close) and close <= exit_lvl:
+            act, why = "exit", (f"the last close {rs(close)} is 15% or more below your buy price {rs(p.buy_price)}: "
+                                "sell between 3:20 and 3:29 pm")
+        else:
+            act, why = "hold", (f"sell on {day(sell)} (T−1). Emergency exit if the price at 3:15 pm is at or below "
+                                f"{rs(exit_lvl)}")
+        word = {"sell": "SELL", "exit": "EXIT", "hold": "Hold", "check": "Check"}[act]
+        moves.append(f"- **{word} {sym}**" + (f" (bought at {rs(p.buy_price)})" if not math.isnan(p.buy_price) else "")
+                     + f": {why}.")
+        if act in ("sell", "exit") and summary is not None:
+            summary.append(f"- **S5 · {sym}**: {word} ({why.split(':')[0]})")
+        if brief is not None and act != "hold":
+            brief.append({"strategy": 5, "action": act, "symbol": sym, "verdict": word.upper(), "held": True,
+                          "why": why, "exit_level": float(exit_lvl)})
+
+    # without a log: reminders for events in their sell or holding days
+    if log is None:
+        for e in ev[(ev.k >= 1) & (ev.k <= 6)].itertuples():
+            if e.k == 1:
+                moves.append(f"- **If you hold {e.symbol}: SELL** between 3:20 and 3:29 pm on {day(sess)} "
+                             f"(T−1; ex-date {day(e.d0)}). LIMIT at the last price, CNC.")
+                if summary is not None:
+                    summary.append(f"- **S5 · {e.symbol}**: SELL at 3:20–3:29 pm if you hold it (T−1)")
+                if brief is not None:
+                    brief.append({"strategy": 5, "action": "sell", "symbol": e.symbol, "verdict": "SELL",
+                                  "held": False, "why": f"T−1 (ex-date {e.d0:%d %b})"})
+            else:
+                moves.append(f"- If you hold {e.symbol}: hold. Sell on {day(e.sell)} (T−1). At 3:15 pm each day, "
+                             "sell if the price is 15% or more below your buy price.")
+        if len(ev[(ev.k >= 1) & (ev.k <= 10)]):
+            notes.append("Keep your Strategy 5 trades in private/s5_log.csv (copy engine/s5_log_template.csv) "
+                         "and this section will track your positions, exit levels and the 3-position limit.")
+
+    # buys: T-10 to T-7, biggest ratio first, then the most liquid
+    cand = ev[(ev.k >= 7) & (ev.k <= 10) & ~ev.symbol.isin(list(held))].copy()
+    cand["val"] = [bhav.get(s, {}).get("value_cr", 0) or 0 for s in cand.symbol]
+    cand = cand.sort_values(["R", "val"], ascending=False)
+    slots = int(cfg["s5_max_open"]) - (len(held) if log is not None else 0)
+    taken = 0
+    for e in cand.itertuples():
+        note = "" if taken < slots else f"already {int(cfg['s5_max_open'])} Strategy 5 positions"
+        card, v = s5_buy_card(e, sess, cfg, share, bhav, amfi, note, series_from=series_from, brief=brief)
+        if not v.startswith("SKIP"):
+            taken += 1
+        cards.append(card)
+        if summary is not None:
+            summary.append(f"- **S5 · {e.symbol}** (buy at the close, T−{int(e.k)}; sell {day(e.sell)}): "
+                           f"{v.split(':')[0]}")
+
+    # calendar: the next 25 sessions
+    for e in ev[(ev.k >= 1) & (ev.k <= 25)].itertuples():
+        hit = amfi_lookup(amfi, e.symbol, e.company)
+        size = "no AMFI list" if amfi is None else ("not on the list" if hit is None else amfi_label(hit))
+        if e.k > 10:
+            status = "upcoming"
+        elif e.k >= 7:
+            status = f"buy window (T−{e.k})"
+        elif e.k >= 2:
+            status = "holding" if e.symbol in held else "too late to buy"
+        else:
+            status = "sell day (T−1)"
+        cal_rows.append(f"| {e.symbol} | {e.kind} ({e.R:g}x) | {day(e.buy)} | {day(e.last_buy)} | {day(e.sell)} | "
+                        f"{day(e.d0)} | {size} | {status} |")
+    return cards, moves, cal_rows, notes, share
+
+
+# ----------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--actions", nargs="*")
@@ -731,6 +1045,8 @@ def main():
     ap.add_argument("--band-changes", nargs="*",
                     help="NSE eq_band_changes_<date>.csv files that take effect on the session (band and series)")
     ap.add_argument("--surveillance", nargs="*")
+    ap.add_argument("--amfi", help="AMFI's market-cap list (.xlsx or .csv) for Strategy 5's top-250 check")
+    ap.add_argument("--s5-log", help="your Strategy 5 log (private/s5_log.csv) for positions and exit levels")
     ap.add_argument("--deals", default="deals.csv")
     ap.add_argument("--config")
     ap.add_argument("--today", help="date the files were downloaded (default: today)")
@@ -759,6 +1075,8 @@ def main():
     series_from = {s: ser for s, (ser, _) in changes.items() if ser}
     surv = load_surveillance(a.surveillance)
     deals = load_deals(a.deals)
+    amfi = load_amfi(a.amfi)
+    s5log = load_s5_log(a.s5_log, cfg["s5_cost"])
 
     # ---------------- Strategy 1 ----------------
     trade_cards, upcoming, exday, summary, brief = [], [], [], [], []
@@ -786,6 +1104,15 @@ def main():
         horizon = cal.roll(sess, 15)
         for _, e in acts[(acts.d1 > sess) & (acts.d0 <= horizon)].iterrows():
             upcoming.append(f"| {e.symbol} | {e.kind} ({e.R:g}x) | {day(e.d0)} | {day(e.d1)} | {day(e.d2)} |")
+
+    # ---------------- Strategy 5 ----------------
+    s5_cards, s5_moves, s5_cal, s5_notes, s5_share = [], [], [], [], float(cfg["s5_share"])
+    if cfg.get("s5_on", True):
+        s5_cards, s5_moves, s5_cal, s5_notes, s5_share = s5_plan(
+            acts, sess, cal, cfg, bhav, amfi, s5log, series_from=series_from, summary=summary, brief=brief)
+        if amfi is None and s5_cards:
+            print("warning: no AMFI market-cap list: Strategy 5 can't check the top-250 rule. Download it from "
+                  "amfiindia.com (see engine/README.md)", file=sys.stderr)
 
     # ---------------- Strategy 3 ----------------
     filings = pd.DataFrame()
@@ -832,7 +1159,9 @@ def main():
     # ---------------- report ----------------
     R = [f"# Filings report for {day(sess)} (files from {day(today)})", "",
          f"Settings: account ₹{cfg['account_rupees']:,.0f} · Strategy 1 Stage {cfg['s1_stage']} · "
-         f"Strategy 3 in **{cfg['s3_mode']}** mode · rules in RULEBOOK.md", "",
+         f"Strategy 3 in **{cfg['s3_mode']}** mode"
+         + (f" · Strategy 5 at {s5_share:.0%} per trade (max {int(cfg['s5_max_open'])} open)"
+            if cfg.get("s5_on", True) else "") + " · rules in RULEBOOK.md", "",
          "## At a glance", ""] + (summary or ["Nothing to do."]) + [""]
     R += ["## 1. Strategy 1 trades for " + day(sess), ""]
     R += trade_cards if trade_cards else ["No T+1 or T+2 short for this session.", ""]
@@ -852,6 +1181,21 @@ def main():
         R += other_news + [""]
     R += ["## 4. Strategy 3 watchlist", ""]
     R += s3_cards if s3_cards else ["Watchlist is empty.", ""]
+    if cfg.get("s5_on", True):
+        R += ["## 5. Strategy 5 for " + day(sess), ""]
+        R += [n + "\n" for n in s5_notes]
+        R += s5_cards if s5_cards else ["No Strategy 5 buy for this session.", ""]
+        if s5_moves:
+            R += ["**Your Strategy 5 positions:**" if s5log is not None else "**Sell and hold reminders:**"]
+            R += s5_moves + [""]
+        R += ["## 6. Strategy 5 calendar (6x or more, next 25 sessions)", ""]
+        if s5_cal:
+            R += ["| Stock | Action | Buy (T−10) | Last buy day (T−7) | Sell (T−1) | Ex-date | AMFI size | Status |",
+                  "|---|---|---|---|---|---|---|---|"]
+            R += s5_cal + ["", "Download corporate actions for about 45 days ahead so buy days show up 10 sessions "
+                           "early.", ""]
+        else:
+            R += ["No 6x-or-bigger split or bonus in the next 25 sessions.", ""]
     R += ["---", "*Research, not investment advice. Check every number in your broker app before trading.*"]
     text = "\n".join(R)
 

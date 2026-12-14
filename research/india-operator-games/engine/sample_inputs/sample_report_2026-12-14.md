@@ -1,12 +1,13 @@
 # Filings report for Mon 14 Dec 2026 (files from Sun 13 Dec 2026)
 
-Settings: account ₹100,000 · Strategy 1 Stage 0 · Strategy 3 in **paper** mode · rules in RULEBOOK.md
+Settings: account ₹100,000 · Strategy 1 Stage 0 · Strategy 3 in **paper** mode · Strategy 5 at 33% per trade (max 3 open) · rules in RULEBOOK.md
 
 ## At a glance
 
 - **S1 · SPAL** (T+2 short on Mon 14 Dec 2026): CHECK FIRST, then take it
 - **S1 · KAPSTON** (T+2 short on Mon 14 Dec 2026): SKIP IT
 - **S1 · USHAFIN** (T+1 short on Mon 14 Dec 2026): SKIP IT
+- **S5 · BOSCHLTD** (buy at the close, T−7; sell Tue 22 Dec 2026): SKIP IT
 - **S3 · AEQUS**: PAPER-TRADE IT
 - **S3 · KIMS**: PAPER-TRADE IT
 - **S3 · PIRAMALFIN**: NO TRADE
@@ -176,6 +177,31 @@ Filing: https://nsearchives.nseindia.com/corporate/SARVESHWAR_25012026090512_Int
 
 **Verdict: EXIT / AVOID: the investors walked away and lost their money. Don't hold this stock.**
 
+
+## 5. Strategy 5 for Mon 14 Dec 2026
+
+Keep your Strategy 5 trades in private/s5_log.csv (copy engine/s5_log_template.csv) and this section will track your positions, exit levels and the 3-position limit.
+
+### BOSCHLTD — Bosch Limited
+**Strategy 5, buy day T−7 of a bonus + split (1 share becomes 20). Ex-date Wed 23 Dec 2026. Buy at the close on Mon 14 Dec 2026, sell at the close on Tue 22 Dec 2026.**
+
+**In simple words:** small buyers tend to pile into a big split or bonus in the two weeks before the ex-date. We buy now and sell the day before the ex-date.
+
+**Verdict: SKIP IT**: a top-250 company: the run-up doesn't work for big companies
+
+- ✅ ratio 20x (6 or more)
+- ❌ AMFI size: Large Cap: a top-250 company: the run-up doesn't work for big companies
+- ❓ traded value ?
+- ✅ series EQ
+- ℹ️ Late entry (T−7): buying is allowed up to T−7, Mon 14 Dec 2026. Skip it if you already bought it.
+
+## 6. Strategy 5 calendar (6x or more, next 25 sessions)
+
+| Stock | Action | Buy (T−10) | Last buy day (T−7) | Sell (T−1) | Ex-date | AMFI size | Status |
+|---|---|---|---|---|---|---|---|
+| BOSCHLTD | bonus+split (20x) | Wed 09 Dec 2026 | Mon 14 Dec 2026 | Tue 22 Dec 2026 | Wed 23 Dec 2026 | Large Cap | buy window (T−7) |
+
+Download corporate actions for about 45 days ahead so buy days show up 10 sessions early.
 
 ---
 *Research, not investment advice. Check every number in your broker app before trading.*

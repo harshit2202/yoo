@@ -4,7 +4,8 @@
 [S5_EDGE_STUDY.md](S5_EDGE_STUDY.md) (Strategy 5). The real cases are in [EXAMPLES.md](EXAMPLES.md).*
 
 **Run it every evening with the [filings engine](engine/README.md).** It applies these rules to NSE's downloads and
-tells you what to do. The engine does not cover Strategy 5 yet, so check those events by hand (Strategy 5, Rule 1).
+tells you what to do. For Strategy 5 it lists each day's T−10 buys and T−1 sells, and tracks your positions if you
+keep `private/s5_log.csv`.
 
 ---
 
@@ -219,11 +220,11 @@ Then the result after costs.
 | Split ₹10 → ₹5, or bonus 1:1 | ×2 | No |
 
 ### Rule 1: find the events (each evening)
-- Go to NSE → Corporate Filings → Corporate Actions (and Announcements, for new board decisions). Filter for "Bonus"
-  and "Split".
-- For each event with an ex-date (record date) already set, work out the ratio and count the trading days to the
-  ex-date.
-- Mark T−10 and T−1 on your calendar.
+- **The evening engine does this** (report sections 5 and 6), as long as your corporate-actions download reaches
+  about 45 days ahead. It needs AMFI's market-cap list for the top-250 check (see engine/README.md).
+- By hand: go to NSE → Corporate Filings → Corporate Actions, and filter for "Bonus" and "Split". For each event
+  with an ex-date (record date) already set, work out the ratio and count the trading days to the ex-date. Mark
+  T−10 and T−1 on your calendar.
 
 ### Rule 2: what to trade
 - **Ratio ×6 or more only.**
@@ -269,13 +270,13 @@ Then the result after costs.
 - **Account 35% below its peak:** stop, as for Strategy 1.
 
 ### Rule 9: log every trade
-Keep Strategy 5 trades in their own file, `private/s5_log.csv`, so they don't mix into the Strategy 1 scoreboard.
+Keep Strategy 5 trades in their own file, `private/s5_log.csv` (copy `engine/s5_log_template.csv`), so they don't
+mix into the Strategy 1 scoreboard. The engine reads it to show your sell days, exit levels and open positions.
 Write down:
 1. the stock, the ratio, the ex-date;
-2. your buy price and the official close that day;
-3. your sell price and the official close that day;
-4. whether the −15% exit was used;
-5. the result after costs.
+2. your buy date, buy price, quantity and the official close that day;
+3. your sell date, sell price and the official close that day;
+4. whether the −15% exit was used.
 
 ### What to expect (backtest of exactly these rules, 2021 to mid-Nov 2026)
 - **How often:** about 15–20 trades a year (22 in 2024, 14 in 2025, 18 in 2026 to mid-Nov). That's one or two a
@@ -301,8 +302,8 @@ Write down:
 - **Tax:** these are delivery trades held under 12 months, so short-term capital gains tax of 20%.
 
 ### Daily routine
-- **Evening:** list events with a ratio of ×6 or more and an ex-date 7–15 trading days away. Run the Rule 3
-  checks, and mark T−10 and T−1.
+- **Evening:** run the engine. It lists the buys (T−10 to T−7) and sells (T−1) for the next session, with the
+  Rule 3 checks.
 - **3:15 pm:** check open positions for the −15% exit.
 - **3:20–3:29 pm:** buy on T−10, sell on T−1 or on an exit.
 - **Evening:** log the trades.

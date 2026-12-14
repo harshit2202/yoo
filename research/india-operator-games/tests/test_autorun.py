@@ -71,3 +71,28 @@ def test_launchd_plists():
     e = ar.plist_for("evening", Path("/p"), cfg)["StartCalendarInterval"]
     assert len(e) == 5 * 22 and {"Weekday": 1, "Hour": 19, "Minute": 30} in e
     assert m["ProgramArguments"][1].endswith("autorun.py") and m["ProgramArguments"][2] == "morning"
+
+
+def test_afternoon_strategy5_orders_and_exit_levels(tmp_path, monkeypatch):
+    brief = {"session": "2026-12-14", "items": [
+        {"strategy": 5, "action": "buy", "symbol": "SMALLCO", "verdict": "TAKE IT", "qty": 1980},
+        {"strategy": 5, "action": "buy", "symbol": "BIGCO", "verdict": "SKIP IT", "qty": None},
+        {"strategy": 5, "action": "sell", "symbol": "SELLME", "verdict": "SELL", "held": True, "why": "T−1"}]}
+    private, _, sent = setup(tmp_path, monkeypatch, brief)
+    (private / "s5_log.csv").write_text("symbol,ratio,ex_date,buy_date,buy_price,qty,sell_date,sell_price,exit_used,notes\n"
+                                        "SELLME,10,2026-12-15,2026-12-01,100,10,,,,\n"
+                                        "KEEP,10,2026-12-24,2026-12-10,200,5,,,,\n")
+    run(private, "afternoon", "2026-12-14 14:55")
+    assert len(sent) == 1
+    msg = sent[0]
+    assert msg.startswith("**Mon 14 Dec · Strategy 5 at 3:15–3:29 pm**")
+    assert "SMALLCO**: BUY 1980 shares between 3:20 and 3:29 pm, product CNC" in msg and "BIGCO" not in msg
+    assert "SELLME**: SELL between 3:20 and 3:29 pm, product CNC, LIMIT at the last price." in msg
+    assert "3:15 check **KEEP**: sell today if it is at or below ₹170.00" in msg and "check **SELLME**" not in msg
+
+
+def test_afternoon_holding_only_still_reminds(tmp_path, monkeypatch):
+    private, _, sent = setup(tmp_path, monkeypatch, {"items": []})
+    (private / "s5_log.csv").write_text("symbol,buy_price,sell_price\nKEEP,200,\nDONE,100,110\n")
+    run(private, "afternoon", "2026-12-14 14:55")
+    assert len(sent) == 1 and "KEEP" in sent[0] and "DONE" not in sent[0]

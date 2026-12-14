@@ -9,7 +9,9 @@ What each run does (Monday to Friday; NSE holidays from private/config.json are 
 - morning   (default 08:50): refreshes Zerodha's intraday (MIS) list, re-checks today's trades and sends the
               TL;DR and order ticket. Skipped if the Mac wakes up too late (after 09:10).
 - afternoon (default 14:55): if there is a Strategy 1 trade today, a reminder to buy it back between 3:00 and
-              3:18 pm and cancel the stop. Silent on days with no trade. Skipped after 15:18.
+              3:18 pm and cancel the stop. If Strategy 5 has a buy or sell today, or you hold Strategy 5 positions
+              (private/s5_log.csv), the orders for 3:20–3:29 pm and each position's 3:15 exit level.
+              Silent on days with nothing to do. Skipped after 15:18.
 - evening   (every 15 minutes from 18:30 to 23:45): as soon as new NSE files are in Downloads (and have stopped
               changing for 10 minutes) it runs the routine for the next session and sends the TL;DR.
               At the reminder time (default 19:30), if nothing has arrived yet, it sends the download steps.
@@ -168,17 +170,42 @@ def do_afternoon(private, cfg, now):
     if now.time() > datetime.strptime(LATEST["afternoon"], "%H:%M").time():
         return "too late for the buy-back reminder"
     b = brief_for(private, today)
-    trades = [x for x in (b or {}).get("items", []) if x["strategy"] == 1 and x["verdict"] != "SKIP IT"]
-    if not trades:
-        return "no Strategy 1 trade today: nothing sent"
-    lines = [f"**{today:%a %d %b} · buy back between 3:00 and 3:18 pm**"]
-    for x in trades:
-        q = x.get("qty")
-        lines.append(f"• **{x['symbol']}**: BUY {q if q else 'all'} share{'s' if q != 1 else ''}, product MIS, "
-                     "then cancel the leftover stop-loss order.")
-    lines += ["If you didn't sell this morning, or the stop already hit, there is nothing to do.",
-              "Never hold it overnight. Tonight, log: 9:07 price, sell, open, 9:16, buy-back, close.",
-              "_Research, not investment advice._"]
+    items = (b or {}).get("items", [])
+    trades = [x for x in items if x["strategy"] == 1 and x["verdict"] != "SKIP IT"]
+    s5 = [x for x in items if x["strategy"] == 5 and (x["action"] in ("sell", "exit") or
+                                                       (x["action"] == "buy" and x["verdict"] != "SKIP IT"))]
+    cfg5 = dict(fe.DEFAULTS, **cfg)
+    log = fe.load_s5_log(str(private / "s5_log.csv"), cfg5["s5_cost"]) if cfg5.get("s5_on", True) else None
+    held = log["open"] if log is not None else None
+    if not trades and not s5 and (held is None or not len(held)):
+        return "no Strategy 1 or 5 trade today: nothing sent"
+    lines = []
+    if trades:
+        lines.append(f"**{today:%a %d %b} · buy back between 3:00 and 3:18 pm**")
+        for x in trades:
+            q = x.get("qty")
+            lines.append(f"• **{x['symbol']}**: BUY {q if q else 'all'} share{'s' if q != 1 else ''}, product MIS, "
+                         "then cancel the leftover stop-loss order.")
+        lines += ["If you didn't sell this morning, or the stop already hit, there is nothing to do.",
+                  "Never hold it overnight. Tonight, log: 9:07 price, sell, open, 9:16, buy-back, close."]
+    if s5 or (held is not None and len(held)):
+        head = "Strategy 5 at 3:15–3:29 pm"
+        lines.append(f"**{head}**" if trades else f"**{today:%a %d %b} · {head}**")
+        for x in s5:
+            if x["action"] == "buy":
+                size = f"{x['qty']} shares" if x.get("qty") else "your Strategy 5 amount"
+                lines.append(f"• **{x['symbol']}**: BUY {size} between 3:20 and 3:29 pm, "
+                             "product CNC, LIMIT at the last price. Skip if it is locked at the upper circuit.")
+            else:
+                lines.append(f"• **{x['symbol']}**: SELL between 3:20 and 3:29 pm, product CNC, LIMIT at the last price"
+                             + ("." if x.get("held") else " (if you hold it)."))
+        selling = {x["symbol"] for x in s5 if x["action"] != "buy"}
+        for r in (held.itertuples() if held is not None else []):
+            if r.symbol not in selling:
+                lines.append(f"• 3:15 check **{r.symbol}**: sell today if it is at or below ₹{r.buy_price * 0.85:,.2f} "
+                             f"(15% under your ₹{r.buy_price:,.2f}).")
+        lines.append("Tonight, update private/s5_log.csv.")
+    lines.append("_Research, not investment advice._")
     n = send(private, "\n".join(lines))
     return f"sent {n} message(s)"
 

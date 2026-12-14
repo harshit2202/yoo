@@ -195,6 +195,7 @@ def test_sample_report_unchanged(tmp_path):
                     "--actions", str(SAMPLE / "corporate_actions.csv"),
                     "--announcements", str(SAMPLE / "announcements.csv"),
                     "--bhav", str(SAMPLE / "bhavcopy_11-Dec-2026.csv"), "--bands", str(SAMPLE / "sec_list.csv"),
+                    "--amfi", str(SAMPLE / "amfi_sample.csv"),
                     "--deals", str(deals), "--config", str(SAMPLE / "config_demo.json"),
                     "--today", "2026-12-13", "--out", str(out)], check=True, capture_output=True)
     assert out.read_text() == (SAMPLE / "sample_report_2026-12-14.md").read_text()
@@ -385,3 +386,161 @@ def test_engine_writes_brief(tmp_path):
     b = _json.loads((tmp_path / "r.json").read_text())
     spal = next(x for x in b["items"] if x["symbol"] == "SPAL")
     assert b["session"] == "2026-12-14" and spal["strategy"] == 1 and spal["qty"] == 1
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Strategy 5 (Big-Split Run-Up): made-up events, the calendar is NSE's 2026 holidays
+def _s5_acts(rows):
+    df = pd.DataFrame(rows, columns=["symbol", "company", "series", "purpose", "ex_date"])
+    df["ex_date"] = pd.to_datetime(df.ex_date)
+    k = [fe.ratio_from_purpose(p) for p in df.purpose]
+    df["kind"], df["R"] = [x[0] for x in k], [x[1] for x in k]
+    return df
+
+
+S5_CFG = dict(fe.DEFAULTS, account_rupees=300000)
+SPLIT10 = "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share"
+SPLIT5 = "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+AMFI_DEMO = {"sym": {"SMALLCO": (812.0, "Small Cap"), "BIGCO": (64.0, "Large Cap")},
+             "name": {"small co": (812.0, "Small Cap"), "big co": (64.0, "Large Cap")}}
+
+
+def test_s5_dates_skip_weekends_and_christmas():
+    cal = fe.Cal(HOLIDAYS_2026)
+    ev = fe.s5_events(_s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-31"]]),
+                      pd.Timestamp("2026-12-16"), cal, S5_CFG)
+    e = ev.iloc[0]
+    assert e.k == 10                                              # 16-Dec is T-10 (25-Dec is a holiday)
+    assert (e.buy, e.last_buy, e.sell) == (pd.Timestamp("2026-12-16"), pd.Timestamp("2026-12-21"),
+                                           pd.Timestamp("2026-12-30"))
+
+
+def test_s5_only_six_times_or_more():
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"],
+                     ["FIVECO", "Five Co Ltd", "EQ", SPLIT5, "2026-12-30"],          # x5: not traded
+                     ["BONUS5", "Bonus Five Ltd", "EQ", "Bonus 5:1", "2026-12-30"]])  # x6: traded
+    ev = fe.s5_events(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026), S5_CFG)
+    assert sorted(ev.symbol) == ["BONUS5", "SMALLCO"]
+
+
+def test_s5_buy_card_size_and_top250_skip():
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"],
+                     ["BIGCO", "Big Co Ltd", "EQ", SPLIT10, "2026-12-30"]])
+    bhav = {"SMALLCO": dict(close=50.0, value_cr=1.0, series="EQ", date=pd.Timestamp("2026-12-15")),
+            "BIGCO": dict(close=900.0, value_cr=80.0, series="EQ", date=pd.Timestamp("2026-12-15"))}
+    summary, brief = [], []
+    cards, moves, cal_rows, notes, share = fe.s5_plan(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026),
+                                                      S5_CFG, bhav, AMFI_DEMO, None, summary=summary, brief=brief)
+    b = {x["symbol"]: x for x in brief if x["action"] == "buy"}
+    assert b["SMALLCO"]["verdict"] == "TAKE IT"
+    assert b["SMALLCO"]["qty"] == 1980                           # 33% of 3,00,000 = 99,000 at Rs 50
+    assert b["BIGCO"]["verdict"] == "SKIP IT" and "top-250" in b["BIGCO"]["bad"][0]
+    assert share == pytest.approx(0.33) and len(cal_rows) == 2
+
+
+def test_s5_order_capped_at_five_percent_of_traded_value():
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"]])
+    bhav = {"SMALLCO": dict(close=50.0, value_cr=0.1, series="EQ", date=pd.Timestamp("2026-12-15"))}
+    brief = []
+    fe.s5_plan(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026), S5_CFG, bhav, AMFI_DEMO, None, brief=brief)
+    assert brief[0]["rupees"] == pytest.approx(50000)             # 5% of Rs 10 lakh a day, under the Rs 99,000
+    assert brief[0]["qty"] == 1000
+
+
+def test_s5_unknowns_without_amfi_or_prices():
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"]])
+    brief = []
+    fe.s5_plan(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026), S5_CFG, {}, None, None, brief=brief)
+    assert brief[0]["verdict"] == "CHECK FIRST" and len(brief[0]["unknown"]) == 2
+
+
+def _s5_log(tmp_path, rows):
+    p = tmp_path / "s5_log.csv"
+    pd.DataFrame([r[:9] + ["", ""] + r[9:] for r in rows], columns=fe.S5_LOG_COLUMNS).to_csv(p, index=False)
+    return fe.load_s5_log(str(p), 0.0025)
+
+
+def test_s5_log_sell_exit_hold_and_slot_limit(tmp_path):
+    log = _s5_log(tmp_path, [
+        ["SELLME", 10, "2026-12-17", "2026-12-03", 100, 10, "", "", "", ""],      # 16-Dec is its T-1
+        ["DROPPED", 10, "2026-12-24", "2026-12-09", 100, 10, "", "", "", ""],     # closed 15%+ below the buy
+        ["KEEP", 10, "2026-12-28", "2026-12-11", 100, 10, "", "", "", ""]])
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"]])
+    bhav = {"SMALLCO": dict(close=50.0, value_cr=1.0, series="EQ", date=pd.Timestamp("2026-12-15")),
+            "DROPPED": dict(close=84.0, value_cr=1.0, series="EQ", date=pd.Timestamp("2026-12-15")),
+            "KEEP": dict(close=96.0, value_cr=1.0, series="EQ", date=pd.Timestamp("2026-12-15"))}
+    summary, brief = [], []
+    cards, moves, _, _, _ = fe.s5_plan(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026), S5_CFG, bhav,
+                                       AMFI_DEMO, log, summary=summary, brief=brief)
+    acts_by = {x["symbol"]: x for x in brief}
+    assert acts_by["SELLME"]["action"] == "sell" and acts_by["DROPPED"]["action"] == "exit"
+    assert any(m.startswith("- **Hold KEEP**") and "₹85.00" in m for m in moves)
+    assert acts_by["SMALLCO"]["verdict"] == "SKIP IT"              # 3 already open
+    assert "already 3" in acts_by["SMALLCO"]["slot_note"]
+
+
+def test_s5_kill_switch_cuts_size(tmp_path):
+    rows = [[f"L{i}", 10, "2026-11-01", "2026-10-15", 100, 1, "2026-10-30", 95, "", ""] for i in range(10)]
+    log = _s5_log(tmp_path, rows)
+    acts = _s5_acts([["SMALLCO", "Small Co Ltd", "EQ", SPLIT10, "2026-12-30"]])
+    bhav = {"SMALLCO": dict(close=50.0, value_cr=10.0, series="EQ", date=pd.Timestamp("2026-12-15"))}
+    brief = []
+    _, _, _, notes, share = fe.s5_plan(acts, pd.Timestamp("2026-12-16"), fe.Cal(HOLIDAYS_2026), S5_CFG, bhav,
+                                       AMFI_DEMO, log, brief=brief)
+    assert share == pytest.approx(0.11) and "Kill switch" in notes[0]
+    assert brief[0]["qty"] == 660                                 # 11% of 3,00,000 at Rs 50
+
+
+def test_load_amfi_xlsx_with_title_row(tmp_path):
+    p = tmp_path / "AverageMarketCapitalization30Jun2026.xlsx"
+    body = pd.DataFrame({"Sr. No.": ["1", "300"], "Company name": ["Big Co Limited", "S.P. Apparels Limited"],
+                         "ISIN": ["INE000000001", "INE000000002"], "NSE Symbol": ["BIGCO", ""],
+                         "Categorization as per SEBI Circular dated Oct 6, 2017": ["Large Cap", "Small Cap"]})
+    with pd.ExcelWriter(p) as xw:
+        pd.DataFrame([["Average Market Capitalization of listed companies (made-up rows)"]]).to_excel(
+            xw, index=False, header=False, startrow=0)
+        body.to_excel(xw, index=False, startrow=1)
+    amfi = fe.load_amfi(str(p))
+    assert fe.amfi_lookup(amfi, "BIGCO", "") == (1.0, "Large Cap")
+    assert fe.amfi_lookup(amfi, "SPAL", "S.P. Apparels Ltd") == (300.0, "Small Cap")   # matched by name
+    assert fe.is_top250(fe.amfi_lookup(amfi, "BIGCO", "")) and not fe.is_top250((300.0, "Small Cap"))
+
+
+def test_phone_summary_strategy5_lines():
+    brief = {"items": [
+        {"strategy": 5, "action": "buy", "symbol": "SMALLCO", "ratio": 10.0, "verdict": "TAKE IT", "bad": [],
+         "unknown": [], "slot_note": "", "qty": 1980, "rupees": 99000.0, "sell_date": "Tue 29 Dec"},
+        {"strategy": 5, "action": "buy", "symbol": "BIGCO", "ratio": 10.0, "verdict": "SKIP IT",
+         "bad": ["a top-250 company: the run-up doesn't work for big companies"], "unknown": [], "slot_note": "",
+         "qty": None, "rupees": 99000.0, "sell_date": "Tue 29 Dec"},
+        {"strategy": 5, "action": "sell", "symbol": "SELLME", "verdict": "SELL", "held": True,
+         "why": "T−1 (ex-date Thu 17 Dec 2026): sell between 3:20 and 3:29 pm"}]}
+    tldr, _ = rev.phone_summary(brief, pd.Timestamp("2026-12-16"))
+    assert "**SMALLCO** (S5, 10x): buy 1980 shares at 3:20–3:29 pm (CNC, LIMIT). Sell Tue 29 Dec" in tldr
+    assert "Skip BIGCO (S5): a top-250 company" in tldr
+    assert "**SELLME** (S5): sell at 3:20–3:29 pm. T−1 (ex-date Thu 17 Dec 2026)." in tldr
+
+
+def test_run_evening_files_amfi_and_reads_s5_log(tmp_path, capsys):
+    private = tmp_path / "private"
+    inbox = private / "inbox"
+    inbox.mkdir(parents=True)
+    shutil.copy(SAMPLE / "corporate_actions.csv", inbox / "CF-CA-equities.csv")
+    shutil.copy(SAMPLE / "bhavcopy_11-Dec-2026.csv", inbox / "bhav.csv")
+    shutil.copy(SAMPLE / "amfi_sample.csv", inbox / "AverageMarketCapitalization30Jun2026.csv")
+    pd.DataFrame([["SPAL", 5, "2026-12-30", "2026-12-10", 100, 10, "", "", "", "", "", ""]],
+                 columns=fe.S5_LOG_COLUMNS).to_csv(private / "s5_log.csv", index=False)
+    cfg = json.load(open(ENGINE / "config.example.json"))
+    cfg.update(holidays=HOLIDAYS_2026, holidays_official_through="2026-12-31")
+    (private / "config.json").write_text(json.dumps(cfg))
+    deals = tmp_path / "deals.csv"
+    shutil.copy(SAMPLE / "deals_start.csv", deals)
+    assert rev.main(["--private", str(private), "--no-downloads", "--deals", str(deals), "--today", "2026-12-13",
+                     "--offline", "--no-telegram"]) == 0
+    shown = capsys.readouterr().out
+    assert (private / "amfi" / "AverageMarketCapitalization30Jun2026.csv").exists()
+    assert "AMFI list yes, Strategy 5 log yes" in shown
+    assert "S5 · BOSCHLTD** (buy at the close, T−7; sell Tue 22 Dec 2026): SKIP IT" in shown
+    report = (private / "reports" / "report_2026-12-14.md").read_text()
+    assert "**Hold SPAL** (bought at ₹100.00): sell on Tue 29 Dec 2026 (T−1)" in report
+    assert "No AMFI market-cap list" not in shown

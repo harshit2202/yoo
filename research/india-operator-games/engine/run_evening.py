@@ -4,8 +4,10 @@
 1. Picks up tonight's NSE downloads from private/inbox/ and your Downloads folder:
    corporate actions, announcements, bhavcopy (any NSE layout, .csv or .zip), and optionally sec_list.csv
    (price bands) and the ASM / GSM / ESM lists. Files are recognised by their columns, not their names.
-2. Moves them to private/data/YYYY-MM-DD/ (bhavcopies are renamed bhav_<trade date>.csv).
-3. Runs filings_engine.py on the newest files and the last 20 bhavcopies, with --deals engine/deals.csv.
+2. Moves them to private/data/YYYY-MM-DD/ (bhavcopies are renamed bhav_<trade date>.csv). AMFI's market-cap list
+   (a file named like AverageMarketCapitalization*.xlsx or amfi*) goes to private/amfi/.
+3. Runs filings_engine.py on the newest files and the last 20 bhavcopies, with --deals engine/deals.csv, the newest
+   AMFI list and your Strategy 5 log (private/s5_log.csv) if you keep one.
 4. Writes the report to private/reports/report_<session>.md.
 5. Prints only "At a glance" and the cards whose verdict is TAKE IT or CHECK FIRST.
 
@@ -192,6 +194,30 @@ def file_downloads(private, downloads, max_age_hours, run_date, log):
     return filed
 
 
+AMFI_NAME = re.compile(r"amfi|average\W*market\W*cap", re.I)
+
+
+def file_amfi(private, downloads, max_age_hours, log):
+    """Move AMFI's market-cap list (.xlsx/.xls/.csv named like AverageMarketCapitalization... or amfi...) from the
+    inbox or recent Downloads into private/amfi/. Returns the newest file there, or None."""
+    dest_dir = private / "amfi"
+    cutoff = datetime.now().timestamp() - max_age_hours * 3600
+    for folder, recent_only in ((private / "inbox", False), (downloads, True)):
+        if not folder or not folder.is_dir():
+            continue
+        for p in sorted(folder.iterdir()):
+            if (p.is_file() and p.suffix.lower() in (".xlsx", ".xls", ".csv") and AMFI_NAME.search(p.name)
+                    and (not recent_only or p.stat().st_mtime >= cutoff)):
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                dest = free_name(dest_dir, p.stem, p.suffix)
+                shutil.move(str(p), str(dest))
+                log.append(f"filed {p.name} as {dest.relative_to(private)}")
+    if not dest_dir.is_dir():
+        return None
+    files = [p for p in dest_dir.iterdir() if p.is_file() and p.suffix.lower() in (".xlsx", ".xls", ".csv")]
+    return max(files, key=lambda p: p.stat().st_mtime) if files else None
+
+
 # ----------------------------------------------------------------------------------------------------------
 # choosing what to feed the engine
 def data_days(private):
@@ -271,6 +297,7 @@ def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR"):
     items = brief.get("items", [])
     s1 = [b for b in items if b["strategy"] == 1]
     s3 = [b for b in items if b["strategy"] == 3]
+    s5 = [b for b in items if b["strategy"] == 5]
     lines = [f"**{sess:%a %d %b} · {title}**"]
     trades = [b for b in s1 if b["verdict"] != "SKIP IT"]
     for b in trades:
@@ -286,6 +313,20 @@ def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR"):
             lines.append(f"⚪ Skip {b['symbol']}: {', '.join(why)}")
     if not s1:
         lines.append("No Strategy 1 trade.")
+    for b in s5:
+        if b["action"] == "buy" and b["verdict"] != "SKIP IT":
+            qty = f"{b['qty']} shares" if b.get("qty") else f"₹{b['rupees']:,.0f} worth"
+            first = f" First check: {', '.join(u.split(':')[0] for u in b['unknown'])}." if b["unknown"] else ""
+            lines.append(f"🟢 **{b['symbol']}** (S5, {b['ratio']:g}x): buy {qty} at 3:20–3:29 pm (CNC, LIMIT). "
+                         f"Sell {b['sell_date']} 3:20–3:29 pm.{first}")
+        elif b["action"] == "buy":
+            why = b["bad"] or ([b["slot_note"]] if b.get("slot_note") else [])
+            lines.append(f"⚪ Skip {b['symbol']} (S5): {', '.join(w.split(':')[0] for w in why)}")
+        elif b["action"] in ("sell", "exit"):
+            lines.append(f"🔴 **{b['symbol']}** (S5): sell at 3:20–3:29 pm"
+                         + ("" if b.get("held") else " if you hold it") + f". {b['why'].split(':')[0]}.")
+        elif b["action"] == "check":
+            lines.append(f"🟡 {b['symbol']} (S5): {b['why']}")
     for b in s3:
         if b["verdict"].startswith("CHECK FIRST"):
             bits = b["flags"] + [f"unknown: {u}" for u in b["unknown"]]
@@ -404,6 +445,8 @@ def main(argv=None):
     if not a.no_downloads:
         downloads = Path(a.downloads or cfg.get("downloads_dir", "~/Downloads")).expanduser()
     file_downloads(private, downloads, float(cfg.get("downloads_max_age_hours", 36)), today, log)
+    amfi = file_amfi(private, downloads, float(cfg.get("downloads_max_age_hours", 36)), log)
+    s5_log = private / "s5_log.csv"
 
     # public broker lists (Zerodha MIS, Fyers F&O): fetched once a day into today's folder
     if not a.offline and cfg.get("broker_public_lists", True):
@@ -449,6 +492,13 @@ def main(argv=None):
         if len(bhav) < want:
             warn.append(f"Liquidity uses {len(bhav)} bhavcopies (the rule wants a {want}-day median). "
                         "It fills up as you run this every evening.")
+    if cfg.get("s5_on", True):
+        if amfi is None:
+            warn.append("No AMFI market-cap list in private/amfi/: Strategy 5 can't check the top-250 rule. "
+                        "Download it from amfiindia.com (see engine/README.md).")
+        elif (datetime.now().timestamp() - amfi.stat().st_mtime) > 200 * 86400:
+            warn.append(f"The AMFI list ({amfi.name}) is over 200 days old: AMFI publishes a new one every January "
+                        "and July. Download the latest.")
     if not bands:
         warn.append("No sec_list.csv: price bands come from your broker app.")
     elif (today - band_day).days > 7:
@@ -479,6 +529,10 @@ def main(argv=None):
         cmd += ["--mis", str(mis[-1])]
     if fno:
         cmd += ["--fno", str(fno[-1])]
+    if amfi is not None:
+        cmd += ["--amfi", str(amfi)]
+    if s5_log.exists():
+        cmd += ["--s5-log", str(s5_log)]
     changes = band_changes_for(private, (band_day or today) - pd.Timedelta(days=7), sess)
     if changes:
         cmd += ["--band-changes"] + [str(p) for p in changes]
@@ -487,7 +541,7 @@ def main(argv=None):
         print(r.stdout[-2000:], r.stderr[-4000:], sep="\n", file=sys.stderr)
         sys.exit(f"The engine failed (exit {r.returncode}). Nothing was saved as last run.")
     for ln in r.stderr.splitlines():
-        if ln.startswith("warning:"):
+        if ln.startswith("warning:") and not (amfi is None and ln.startswith("warning: no AMFI")):
             warn.append(ln[len("warning: "):])
 
     bj = out.with_suffix(".json")                     # keep the heads-up lines with the verdicts (autorun.py)
@@ -506,7 +560,8 @@ def main(argv=None):
     print(f"Used: {len(actions)} corporate-actions, {len(anns)} announcements (last {lookback} days), "
           f"{len(bhav)} bhavcopies" + (f" ({bhav[0][0]:%d %b}–{bhav[-1][0]:%d %b})" if bhav else "")
           + f", bands {'yes' if bands else 'no'}, surveillance {len(surv)} file(s), "
-          f"Zerodha MIS {'yes' if mis else 'no'}, F&O list {'yes' if fno else 'no'}.")
+          f"Zerodha MIS {'yes' if mis else 'no'}, F&O list {'yes' if fno else 'no'}, "
+          f"AMFI list {'yes' if amfi is not None else 'no'}, Strategy 5 log {'yes' if s5_log.exists() else 'no'}.")
     for ln in log:
         print("  · " + ln)
     if warn:
