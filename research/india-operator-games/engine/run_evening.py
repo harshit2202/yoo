@@ -291,7 +291,7 @@ def short_warning(w):
     return re.split(r"[:;.(]", w, maxsplit=1)[0].strip()
 
 
-def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR"):
+def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR", s5_on=True):
     """Two short messages for Telegram: a TL;DR, and an order ticket for each Strategy 1 trade to place.
     `brief` is the JSON the engine writes with --brief."""
     items = brief.get("items", [])
@@ -327,6 +327,8 @@ def phone_summary(brief, sess, warn=(), s3_live=False, title="TL;DR"):
                          + ("" if b.get("held") else " if you hold it") + f". {b['why'].split(':')[0]}.")
         elif b["action"] == "check":
             lines.append(f"🟡 {b['symbol']} (S5): {b['why']}")
+    if s5_on and not s5:
+        lines.append("No Strategy 5 trade.")
     for b in s3:
         if b["verdict"].startswith("CHECK FIRST"):
             bits = b["flags"] + [f"unknown: {u}" for u in b["unknown"]]
@@ -583,7 +585,8 @@ def main(argv=None):
     if not a.no_telegram and notify_telegram.configured():
         try:
             brief = json.loads(out.with_suffix(".json").read_text())
-            tldr, tickets = phone_summary(brief, sess, warn, s3_live=cfg.get("s3_mode") == "live")
+            tldr, tickets = phone_summary(brief, sess, warn, s3_live=cfg.get("s3_mode") == "live",
+                                          s5_on=cfg.get("s5_on", True))
             n = sum(notify_telegram.send(m) for m in (tldr, tickets) if m)
             print(f"\n(sent to Telegram: {n} message{'s' if n > 1 else ''})")
         except Exception as e:  # the report is saved either way

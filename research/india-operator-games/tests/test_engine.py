@@ -368,6 +368,8 @@ def test_phone_summary_is_short_and_complete():
     assert "SPAL**: short 1 share" in tldr and "₹226.97" in tldr
     assert "Skip KAPSTON: BE series, 5% band" in tldr and "JETFREIGHT (S3): check first" in tldr
     assert "paper buy: AEQUS" in tldr and "SARVESHWAR" not in tldr       # paper mode: nothing to sell
+    assert "No Strategy 5 trade." in tldr                                # checked, nothing to do
+    assert "Strategy 5" not in rev.phone_summary(brief, pd.Timestamp("2026-12-14"), s5_on=False)[0]
     assert "No announcements file from the last 7 days" in tldr and "Liquidity" not in tldr
     assert "KAPSTON" not in ticket and "₹196.61" in ticket and "₹206.54, limit ₹207.54" in ticket
     assert len(tldr) < 700 and len(ticket) < 700
@@ -519,6 +521,7 @@ def test_phone_summary_strategy5_lines():
     assert "**SMALLCO** (S5, 10x): buy 1980 shares at 3:20–3:29 pm (CNC, LIMIT). Sell Tue 29 Dec" in tldr
     assert "Skip BIGCO (S5): a top-250 company" in tldr
     assert "**SELLME** (S5): sell at 3:20–3:29 pm. T−1 (ex-date Thu 17 Dec 2026)." in tldr
+    assert "No Strategy 5 trade." not in tldr
 
 
 def test_run_evening_files_amfi_and_reads_s5_log(tmp_path, capsys):

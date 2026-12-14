@@ -158,7 +158,7 @@ def do_morning(private, cfg, now):
                       "Look at private/logs/autorun.log before trading.")
         return f"routine failed ({code})"
     tldr, ticket = rev.phone_summary(b, today, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
-                                     title="morning check")
+                                     title="morning check", s5_on=cfg.get("s5_on", True))
     n = send(private, tldr, ticket)
     return f"sent {n} message(s)"
 
@@ -197,13 +197,13 @@ def do_afternoon(private, cfg, now):
                 lines.append(f"• **{x['symbol']}**: BUY {size} between 3:20 and 3:29 pm, "
                              "product CNC, LIMIT at the last price. Skip if it is locked at the upper circuit.")
             else:
-                lines.append(f"• **{x['symbol']}**: SELL between 3:20 and 3:29 pm, product CNC, LIMIT at the last price"
-                             + ("." if x.get("held") else " (if you hold it)."))
+                lines.append(f"• **{x['symbol']}**: SELL between 3:20 and 3:29 pm, product CNC, "
+                             "LIMIT at the last price" + ("." if x.get("held") else " (if you hold it)."))
         selling = {x["symbol"] for x in s5 if x["action"] != "buy"}
         for r in (held.itertuples() if held is not None else []):
             if r.symbol not in selling:
-                lines.append(f"• 3:15 check **{r.symbol}**: sell today if it is at or below ₹{r.buy_price * 0.85:,.2f} "
-                             f"(15% under your ₹{r.buy_price:,.2f}).")
+                lines.append(f"• 3:15 check **{r.symbol}**: sell today if it is at or below "
+                             f"₹{r.buy_price * 0.85:,.2f} (15% under your ₹{r.buy_price:,.2f}).")
         lines.append("Tonight, update private/s5_log.csv.")
     lines.append("_Research, not investment advice._")
     n = send(private, "\n".join(lines))
@@ -238,7 +238,7 @@ def do_evening(private, cfg, now):
         sess, b = rs
         again = st.get("evening_sent") == f"{today:%Y-%m-%d}"
         tldr, ticket = rev.phone_summary(b, sess, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
-                                         title="TL;DR (updated)" if again else "TL;DR")
+                                         title="TL;DR (updated)" if again else "TL;DR", s5_on=cfg.get("s5_on", True))
         n = send(private, tldr, ticket)
         st["evening_sent"] = f"{today:%Y-%m-%d}"
         save_state(private, st)
