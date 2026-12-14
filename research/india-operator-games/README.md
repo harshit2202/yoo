@@ -39,6 +39,9 @@ weakened after Oct-2024 (see §2.6).*
    - Make the short the main engine, and run the long leg small until its live record turns positive.
    - The review also covers why the common "order-win scanner + preferential-allotment ride" playbook doesn't
      hold up, and which small-holder edges to add.
+   - **Size study** ([SIZE_STUDY.md](SIZE_STUDY.md)): the run-up is a small-company effect. The top 250 companies
+     show ~0% above same-size stocks; rank 251–2000 show +2.9% to +5.6% until 2025, then −3.5% in 2026 (n=17).
+     The T+1 short works for every size.
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).
    - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).
