@@ -1,0 +1,68 @@
+# Strategy 5: stress tests for the big-ratio filter (R >= 5)
+
+## 1. Ratio threshold (net return T-10 close to T-1 close)
+  R < 2       2017-Sep24: n=47  mean  +0.3% median  +0.1% win  51% | Oct24-Dec25: n=6   mean  +3.0% median  +3.6% win  67% | 2026: n=6   mean  -0.5% median  +0.3% win  67% | Oct24-Nov26: n=12  mean  +1.3% median  +0.5% win  67%
+  R 2 to <3   2017-Sep24: n=106 mean  +4.1% median  +3.0% win  68% | Oct24-Dec25: n=48  mean  +1.5% median  -0.1% win  50% | 2026: n=17  mean  -2.7% median  -1.8% win  35% | Oct24-Nov26: n=65  mean  +0.4% median  -0.7% win  46%
+  R 3 to <5   2017-Sep24: n=24  mean  +4.6% median  +0.2% win  54% | Oct24-Dec25: n=11  mean  +3.8% median  +3.0% win  73% | 2026: n=4   mean -12.1% median  -6.4% win  25% | Oct24-Nov26: n=15  mean  -0.4% median  +1.5% win  60%
+  R 5 to <10  2017-Sep24: n=80  mean  +9.8% median  +5.7% win  84% | Oct24-Dec25: n=21  mean  +2.5% median  +1.7% win  62% | 2026: n=12  mean  -1.7% median  +0.0% win  50% | Oct24-Nov26: n=33  mean  +1.0% median  +1.1% win  58%
+  R >= 10     2017-Sep24: n=54  mean +10.1% median  +6.3% win  85% | Oct24-Dec25: n=21  mean  +7.3% median  +4.9% win  90% | 2026: n=17  mean  +6.5% median  +4.2% win  71% | Oct24-Nov26: n=38  mean  +6.9% median  +4.5% win  82%
+
+## 2. Big ratio vs the rest, with 95% bootstrap ranges for the average
+  2017-Sep24   R>=5 n=134 mean  +9.9% median  +6.1% win  84% [+7.6, +12.6] | R<5 n=177 mean  +3.2% median  +1.8% win  62% [+1.6, +4.8] | gap +6.8 pts, chance gap <= 0: 0.0%
+  Oct24-Dec25  R>=5 n=42  mean  +4.9% median  +3.9% win  76% [+2.4, +7.7] | R<5 n=65  mean  +2.0% median  +0.5% win  55% [+0.3, +3.8] | gap +2.9 pts, chance gap <= 0: 2.9%
+  2026         R>=5 n=29  mean  +3.1% median  +1.4% win  62% [-3.7, +9.3] | R<5 n=27  mean  -3.6% median  -1.8% win  41% [-8.8, +1.1] | gap +6.7 pts, chance gap <= 0: 5.6%
+  Oct24-Nov26  R>=5 n=71  mean  +4.2% median  +3.6% win  70% [+1.0, +7.1] | R<5 n=92  mean  +0.4% median  +0.1% win  51% [-1.7, +2.3] | gap +3.7 pts, chance gap <= 0: 2.3%
+
+## 3. Without the doubtful row and without the best trades (R >= 5, Oct-2024 onward)
+  as is:                     n=71  mean  +4.2% median  +3.6% win  70%
+  without doubtful rows:     n=70  mean  +3.6% median  +3.4% win  70%
+  without best 3:            n=68  mean  +2.7% median  +2.7% win  69%
+  without best 5:            n=66  mean  +2.0% median  +2.2% win  68%
+  2026 without doubtful:     n=28  mean  +1.6% median  +1.2% win  61%
+
+## 4. Entry day for R >= 5 (always sell at the T-1 close; same costs)
+  buy at T-20 early n=134 mean +14.0% median +10.4% win  84% | late n=71  mean  +5.4% median  +4.7% win  65% | 2026 n=29  mean  +1.1% median  +0.5% win  52%
+  buy at T-15 early n=134 mean +12.2% median  +8.9% win  81% | late n=71  mean  +4.5% median  +3.9% win  72% | 2026 n=29  mean  +2.1% median  +2.4% win  62%
+  buy at T-10 early n=134 mean +10.0% median  +6.3% win  84% | late n=71  mean  +4.2% median  +3.6% win  70% | 2026 n=29  mean  +3.1% median  +1.4% win  62%
+  buy at T-7  early n=134 mean  +5.6% median  +3.8% win  71% | late n=71  mean  +2.2% median  +2.0% win  66% | 2026 n=29  mean  +0.9% median  +1.1% win  55%
+  buy at T-5  early n=134 mean  +3.7% median  +3.1% win  72% | late n=71  mean  +1.0% median  +0.2% win  52% | 2026 n=29  mean  +0.7% median  +0.7% win  55%
+  buy at T-3  early n=133 mean  +1.9% median  +1.5% win  62% | late n=71  mean  +0.2% median  -0.2% win  48% | 2026 n=29  mean  +0.7% median  +0.2% win  55%
+
+## 5. Emergency exit: sell when a close is 15% or more below the buy price (R >= 5)
+  early hold to T-1: n=134 mean +10.0% median  +6.3% win  84% | exit at that close: n=134 mean  +9.9% median  +6.3% win  84% | exit next close: n=134 mean  +9.9% median  +6.3% win  84% | stops hit 1
+  late  hold to T-1: n=71  mean  +4.2% median  +3.6% win  70% | exit at that close: n=71  mean  +4.8% median  +3.6% win  70% | exit next close: n=71  mean  +4.5% median  +3.6% win  70% | stops hit 2
+  2026  hold to T-1: n=29  mean  +3.1% median  +1.4% win  62% | exit at that close: n=29  mean  +4.7% median  +1.4% win  62% | exit next close: n=29  mean  +4.1% median  +1.4% win  62% | stops hit 2
+    2026-03-05 AQYLON      hold  -33.7% | stop same day  -18.5% | stop next day  -22.6%
+    2018-10-31 JINDWORLD   hold   -4.6% | stop same day  -17.4% | stop next day  -13.0%
+    2026-05-29 LEMERITE    hold  -54.6% | stop same day  -22.5% | stop next day  -37.7%
+
+## 6. R >= 5 by company size (AMFI rank, point in time)
+  251-500     early n=21  mean  +6.0% median  +4.5% win  86% | late n=8   mean  +1.5% median  +2.5% win  50%
+  501-1000    early n=39  mean  +4.8% median  +3.6% win  74% | late n=21  mean  +2.1% median  +1.1% win  62%
+  1001-2000   early n=64  mean +14.6% median  +9.4% win  89% | late n=32  mean  +4.6% median  +4.5% win  75%
+  2000+       early n=9   mean  +9.1% median  +9.0% win  89% | late n=8   mean +10.4% median  +6.6% win 100%
+  not ranked  early n=1   mean  +3.2% median  +3.2% win 100% | late n=2   mean  +4.8% median  +4.8% win  50%
+
+## 7. Proposed Strategy 5 universe (rank 251-2000) by year: all events vs R >= 5 only
+  2018: all n=23  mean  +1.9% median  +1.7% win  61% | R>=5 n=8   mean  +2.4% median  +2.0% win  62% | R<5 n=15  mean  +1.6% median  +1.7% win  60%
+  2019: all n=11  mean  -0.8% median  +1.7% win  55% | R>=5 n=1   mean  +1.8% median  +1.8% win 100% | R<5 n=10  mean  -1.0% median  +0.8% win  50%
+  2020: all n=14  mean  +7.9% median  +8.1% win  86% | R>=5 n=5   mean +11.6% median +10.4% win 100% | R<5 n=9   mean  +5.8% median  +6.1% win  78%
+  2021: all n=39  mean  +5.7% median  +4.5% win  72% | R>=5 n=16  mean +10.2% median +11.3% win  88% | R<5 n=23  mean  +2.6% median  +1.8% win  61%
+  2022: all n=63  mean  +4.9% median  +1.8% win  65% | R>=5 n=29  mean  +9.7% median  +5.6% win  83% | R<5 n=34  mean  +0.7% median  -0.1% win  50%
+  2023: all n=61  mean  +6.6% median  +5.8% win  75% | R>=5 n=33  mean +10.0% median  +6.3% win  85% | R<5 n=28  mean  +2.7% median  +3.4% win  64%
+  2024: all n=93  mean  +8.1% median  +5.0% win  73% | R>=5 n=37  mean +12.1% median  +5.0% win  86% | R<5 n=56  mean  +5.5% median  +3.9% win  64%
+  2025: all n=69  mean  +2.3% median  +1.7% win  64% | R>=5 n=23  mean  +2.3% median  +1.7% win  70% | R<5 n=46  mean  +2.3% median  +1.8% win  61%
+  2026: all n=49  mean  -1.3% median  -0.4% win  49% | R>=5 n=25  mean  +1.1% median  +0.5% win  56% | R<5 n=24  mean  -3.8% median  -1.7% win  42%
+
+## 8. Market check as an add-on (equal-weight small caps above their 200-day average at T-10)
+   Not visible in 2017-Sep24 data, so treat as unproven.
+  2017-Sep24   R>=5 & market up n=114 mean  +9.9% median  +6.3% win  83% | R>=5 & market down n=20  mean +10.3% median  +5.9% win  90%
+  Oct24-Dec25  R>=5 & market up n=31  mean  +5.4% median  +4.1% win  77% | R>=5 & market down n=11  mean  +3.4% median  +3.2% win  73%
+  2026         R>=5 & market up n=15  mean  +7.9% median  +7.9% win  73% | R>=5 & market down n=13  mean  -5.7% median  -0.4% win  46%
+  Oct24-Nov26  R>=5 & market up n=46  mean  +6.2% median  +4.5% win  76% | R>=5 & market down n=24  mean  -1.5% median  +0.6% win  58%
+
+## 9. Same add-on with the official Nifty Smallcap 250 index above its 200-day average
+  2017-Sep24   R>=5 & index up n=102 mean  +9.9% median  +6.3% win  83% | R>=5 & index down n=32  mean +10.1% median  +5.7% win  88%
+  Oct24-Dec25  R>=5 & index up n=33  mean  +5.2% median  +4.1% win  79% | R>=5 & index down n=9   mean  +3.6% median  +3.2% win  67%
+  2026         R>=5 & index up n=17  mean  +3.1% median  +6.5% win  65% | R>=5 & index down n=11  mean  -0.8% median  +0.2% win  55%
+  Oct24-Nov26  R>=5 & index up n=50  mean  +4.5% median  +4.2% win  74% | R>=5 & index down n=20  mean  +1.2% median  +1.2% win  60%

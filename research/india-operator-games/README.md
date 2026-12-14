@@ -42,6 +42,9 @@ weakened after Oct-2024 (see §2.6).*
    - **Size study** ([SIZE_STUDY.md](SIZE_STUDY.md)): the run-up is a small-company effect. The top 250 companies
      show ~0% above same-size stocks; rank 251–2000 show +2.9% to +5.6% until 2025, then −3.5% in 2026 (n=17).
      The T+1 short works for every size.
+   - **Strategy 5 edge search** ([S5_EDGE_STUDY.md](S5_EDGE_STUDY.md)): of 32 volume, indicator, price-action and
+     market-mood features, only the split/bonus ratio held up out of sample. Events with 5× or more shares:
+     +4.2% a trade since Oct-2024 (70% wins) vs +0.4% for smaller ratios; 2026 +3.1% vs −3.6%.
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).
    - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).

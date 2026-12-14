@@ -49,6 +49,10 @@ python short_leg_sensitivity.py ../results/bonus_split_events.csv work/panel_v2.
 python sme_migration_runup.py ../results/sme_to_mainboard_migrations.csv work/panel_v2.parquet   # 40-60 day pre-migration run-up (STRATEGIES.md, Strategy 4; cohorts in ROUND2 §3.5)
 python short_leg_stress.py ../results/bonus_split_events.csv work/panel_v2.parquet hfdata/master_eq.parquet ../results/strategy1_v2_trades.csv   # neon's stress tests, final v2 book, and the per-trade list (ROUND2.md, EXAMPLES.md)
 python size_study.py ../results/bonus_split_events.csv amfi/ hfdata/master_eq.parquet ../results   # run-up and fade by company size, AMFI lists as YYYY-MM.xlsx (SIZE_STUDY.md)
+python s5_edge_features.py <day.parquet> <nse_corporate_actions.csv> amfi/ ../results/s5_edge_panel.csv   # one row per split/bonus, features at T-10 (S5_EDGE_STUDY.md)
+python s5_edge_tests.py ../results/s5_edge_panel.csv ../results/s5_edge_output.txt              # each feature: learn to Sep-2024, check after; walk-forward model
+python s5_edge_rules.py ../results/s5_edge_panel.csv ../results/s5_edge_rules_output.txt        # simple rules with frozen cut-offs
+python s5_edge_stress.py ../results/s5_edge_panel.csv <day.parquet> ../results/s5_edge_stress_output.txt   # ratio bands, entry day, -15% exit, bootstrap
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 
