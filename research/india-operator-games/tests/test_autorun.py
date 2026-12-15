@@ -57,7 +57,7 @@ def test_morning_sends_only_strategy1(tmp_path, monkeypatch):
     private, _, sent = setup(tmp_path, monkeypatch, {"session": "2026-12-14", "items": [s1, s5]})
     monkeypatch.setattr(ar, "run_routine", lambda *a, **k: 0)
     run(private, "morning", "2026-12-14 08:50")
-    assert len(sent) == 1 and sent[0].startswith("**S1 · Ex-Date Fade · Mon 14 Dec · morning check**")
+    assert len(sent) == 1 and sent[0].startswith("**Mon 14 Dec · morning check**")
     assert "S5CO" not in sent[0]
 
 

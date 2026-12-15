@@ -321,6 +321,11 @@ def test_telegram_formatting():
                  "<i>Research, not advice.</i>")
 
 
+def test_telegram_table_block_is_fixed_width_and_untouched():
+    h = tg.to_html("**S3**\n```\nStock  Buy ≤\nA&B    *9*\n```\nafter")
+    assert h == "<b>S3</b>\n<pre>Stock  Buy ≤\nA&amp;B    *9*</pre>\nafter"
+
+
 def test_telegram_chunks_stay_under_limit():
     text = "\n\n".join(f"### Card {i}\n" + "line\n" * 300 for i in range(6))
     parts = tg.chunks(text, limit=1000)
@@ -393,7 +398,7 @@ def test_sebi_case_is_an_automatic_skip():
     (live,) = rev.phone_messages(phone, pd.Timestamp("2026-12-16"), s3_live=True, only=(3,))
     (paper,) = rev.phone_messages(phone, pd.Timestamp("2026-12-16"), only=(3,))
     assert "🔴 **SELL X if you hold it**" in live and "summons to the company" in live
-    assert "⚪ Skip: X (" in paper and "PAPER BUY" not in paper
+    assert "S3 avoid, or sell if held: X" in paper and "```" not in paper
 
 
 def test_sebi_case_applies_before_the_price_is_known():
@@ -430,7 +435,7 @@ def test_real_surveillance_and_band_change_layouts(tmp_path):
     assert fe.load_band_changes([str(chg)]) == {"KAPSTON": ("BE", "5")}
 
 
-def test_phone_messages_one_per_strategy():
+def test_phone_message_is_one_short_message():
     brief = {"session": "2026-12-14", "items": [
         {"strategy": 1, "symbol": "SPAL", "day": "T+2", "kind": "split", "ratio": 5.0, "ex_date": "10 Dec",
          "verdict": "TAKE IT", "slot_note": "", "ok": ["EQ", "20% band", "₹58 cr/day", "no surveillance", "MIS 5x"],
@@ -446,7 +451,7 @@ def test_phone_messages_one_per_strategy():
          "note": "₹225.25 vs their ₹231.55", "zone_hi": 254.71, "stop": 208.4, "t1": 292.82, "t2": 337.88,
          "qty": 16, "rupees": 3750.0, "lockin_end": ""},
         {"strategy": 3, "symbol": "BIGJUMP", "verdict": "WAIT", "flags": [], "unknown": [],
-         "note": "12% above their price; buy only at or below ₹110.00"},
+         "issue_price": 100.0, "note": "12% above their price; buy only at or below ₹110.00"},
         {"strategy": 3, "symbol": "SARVESHWAR", "verdict": "EXIT / AVOID", "flags": [], "unknown": [],
          "note": "investors walked away, warrants lapsed"}],
         "upcoming": [{"strategy": 1, "symbol": "NEXTCO", "kind": "bonus", "ratio": 2.0, "ex_date": "Thu 17 Dec",
@@ -454,24 +459,40 @@ def test_phone_messages_one_per_strategy():
     warn = ["No announcements file from the last 7 days: new Strategy 3 filings are not checked.",
             "Newest bhavcopy is for Fri 11 Dec; the last session before Mon 14 Dec is Fri 11 Dec.",
             "Liquidity uses 2 bhavcopies (the rule wants a 20-day median)."]
-    m1, m3, m5 = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), warn)
-    assert m1.startswith("**S1 · Ex-Date Fade · Mon 14 Dec**") and "Never on the ex-date itself" in m1
-    assert "🟢 **TAKE SPAL** (split 1→5, T+2, ex 10 Dec): short 1 share" in m1
-    assert "Skip if above ₹226.97" in m1 and "₹196.61 if it is ₹198.60" in m1 and "₹206.54, limit ₹207.54" in m1
-    assert "⚪ SKIP KAPSTON (split 1→5, T+2, ex 10 Dec): BE series, 5% band" in m1
-    assert "Next: NEXTCO (bonus 1→2) shorts Fri 18 Dec, Mon 21 Dec" in m1
-    assert "Newest bhavcopy" in m1 and "announcements" not in m1 and "Liquidity" not in m1
-    assert "paper mode" in m3 and "📝 **PAPER BUY AEQUS**: ₹225.25 vs their ₹231.55" in m3
-    assert "Log it, don't buy. Live order: LIMIT, CNC" in m3 and "at or below ₹254.71, 16 shares" in m3
-    assert "Exit on a close below ₹208.40" in m3 and "🟡 **CHECK JETFREIGHT** (Mukul Agrawal)" in m3
-    assert "⏳ Wait: BIGJUMP (12% above" in m3 and "⚪ Skip: SARVESHWAR (investors walked away" in m3
-    assert "No announcements file" in m3 and "No trade today." not in m3
-    assert m5.startswith("**S5 · Big-Split Run-Up") and "No trade today." in m5
-    assert all(m.endswith("*Research, not investment advice.*") and len(m) < 1500 for m in (m1, m3, m5))
-    assert len(rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s5_on=False)) == 2
-    live = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s3_live=True, only=(3,))
-    assert len(live) == 1 and "🔴 **SELL SARVESHWAR if you hold it**" in live[0] and "paper" not in live[0]
-    assert "· morning check**" in rev.phone_messages(brief, pd.Timestamp("2026-12-14"), title="morning check")[0]
+    (m,) = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), warn)
+    assert m.startswith("**Mon 14 Dec**\n")
+    # Strategy 1: one small block per trade, then the skips and the next dates on one line each
+    assert "🟢 **S1 · SHORT SPAL** · 1 share · MIS" in m
+    assert "9:05 am  skip if above 226.97" in m and "Sell     LIMIT 196.61" in m
+    assert "Stop     206.54, limit 207.54" in m and "By 3:18  buy back, cancel stop" in m
+    assert "If it isn't ₹198.60 at 9:05: sell 1% below, stop 4% above." in m
+    assert "S1 skip: KAPSTON (BE series)" in m and "S1 next: NEXTCO 18, 21 Dec" in m
+    # Strategy 3: one table
+    assert "📝 **S3 · PAPER, log only**" in m
+    assert "Stock  Qty   Buy ≤  Exit <\nAEQUS   16  254.71  208.40" in m
+    assert "half at +30%, rest at +50%" in m
+    assert "🟡 S3 check: JETFREIGHT (55 allottees; unknown: size of the issue vs the company)" in m
+    assert "S3 wait: BIGJUMP (₹110.00 or lower)" in m
+    assert "S3 avoid, or sell if held: SARVESHWAR" in m
+    assert "**No trade:** S5" in m
+    # warnings once, research line once, no strategy explanations
+    assert m.count("Newest bhavcopy") == 1 and "No announcements file" in m and "Liquidity" not in m
+    assert m.count("not investment advice") == 1 and m.endswith("*Research, not investment advice.*")
+    assert "buyers sell" not in m and len(m) < 1100
+    rows = [ln for block in m.split("```")[1::2] for ln in block.strip("\n").split("\n")]
+    assert rows and max(map(len, rows)) <= 32                           # fits a phone without wrapping
+    assert "S5" not in rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s5_on=False)[0]
+    (live,) = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), s3_live=True, only=(3,))
+    assert "🟢 **S3 · BUY**" in live and "🔴 **SELL SARVESHWAR if you hold it**" in live and "PAPER" not in live
+    (early,) = rev.phone_messages(brief, pd.Timestamp("2026-12-14"), title="morning check", only=(1,))
+    assert early.startswith("**Mon 14 Dec · morning check**") and "S3" not in early
+
+
+def test_phone_message_on_a_quiet_day_is_three_lines():
+    (m,) = rev.phone_messages({"items": [{"strategy": 3, "symbol": "ATL", "verdict": "NO TRADE", "note": "x"}]},
+                              pd.Timestamp("2026-12-16"))
+    assert m == ("**Wed 16 Dec**\n**No trade:** S1 Ex-Date Fade, S3 Preferential, S5 Big-Split\n"
+                 "S3 skip: 1 stock (reasons in the report)\n*Research, not investment advice.*")
 
 
 def test_engine_writes_brief(tmp_path):
@@ -624,14 +645,14 @@ def test_phone_message_strategy5():
                      {"strategy": 5, "symbol": "HUGE", "kind": "split", "ratio": 10.0, "buy_date": "Tue 05 Jan",
                       "ex_date": "Tue 19 Jan", "top250": True}]}
     (m5,) = rev.phone_messages(brief, pd.Timestamp("2026-12-16"), only=(5,))
-    assert "🟢 **BUY SMALLCO** (split 10x, ex 30 Dec, T−10): 1980 shares (₹99,000)" in m5
-    assert "• Wed 16 Dec, 3:20–3:29 pm: BUY, LIMIT at the last price, CNC" in m5
-    assert "at or below ₹42.50 (−15%)" in m5 and "• Sell Tue 29 Dec, 3:20–3:29 pm" in m5
-    assert "⚪ Skip: BIGCO 10x (a top-250 company)" in m5
-    assert "🔴 **SELL SELLME**: T−1 (ex-date Thu 17 Dec 2026). 3:20–3:29 pm, LIMIT, CNC" in m5
-    assert "🔴 **SELL LATE**: the ex-date (Wed 16 Dec 2026) has come. at the open" in m5
-    assert "Next: SOON 6x, buy from Mon 04 Jan" in m5 and "HUGE" not in m5
-    assert "No trade today." not in m5
+    assert "🟢 **S5 · BUY SMALLCO** · 1980 shares (₹99,000) · CNC" in m5
+    assert "Buy   Wed 16 Dec, 3:20-3:29 pm" in m5 and "Exit  if ≤ 42.50 at 3:15 pm" in m5
+    assert "Sell  Tue 29 Dec, 3:20-3:29 pm" in m5 and "Skip if it is locked at the upper circuit" in m5
+    assert "S5 skip: BIGCO (a top-250 company)" in m5
+    assert "🔴 **S5 · SELL SELLME** · 3:20-3:29 pm · LIMIT, CNC" in m5
+    assert "🔴 **S5 · SELL LATE** · at the open · LIMIT, CNC" in m5
+    assert "S5 next: SOON from Mon 04 Jan" in m5 and "HUGE" not in m5
+    assert "No trade" not in m5
 
 
 def test_run_evening_files_amfi_and_reads_s5_log(tmp_path, capsys):

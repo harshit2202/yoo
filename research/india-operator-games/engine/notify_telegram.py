@@ -52,10 +52,21 @@ def save_env_value(key, value, path=ENV):
 
 
 def to_html(md):
-    """The report's Markdown in Telegram's HTML: headings and **bold** become <b>, tables stay as text."""
-    out = []
+    """The report's Markdown in Telegram's HTML: headings and **bold** become <b>, a ``` block becomes fixed-width
+    <pre>, tables stay as text."""
+    out, pre = [], None
     for line in md.splitlines():
         t = html.escape(line, quote=False)
+        if line.strip() == "```":
+            if pre is None:
+                pre = []
+            else:
+                out.append("<pre>" + "\n".join(pre) + "</pre>")
+                pre = None
+            continue
+        if pre is not None:
+            pre.append(t)
+            continue
         t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
         t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", t)
         m = re.match(r"^#{1,4}\s+(.*)", t)

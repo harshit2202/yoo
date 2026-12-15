@@ -22,6 +22,7 @@ Research, not investment advice. It never places orders.
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import shutil
@@ -291,19 +292,13 @@ def short_warning(w):
     return re.split(r"[:;.(]", w, maxsplit=1)[0].strip()
 
 
-STRATEGY_LINES = {
-    1: ("Ex-Date Fade", "After a split or bonus ex-date, the buyers sell. Short at the open on the next two "
-                        "trading days (T+1, T+2) and buy back by 3:18 pm. Never on the ex-date itself."),
-    3: ("Preferential Calendar", "Chosen investors buy new shares at a fixed price. Buy near their price, exit on a "
-                                 "close 10% below it, and step aside before their lock-in ends."),
-    5: ("Big-Split Run-Up", "A 6x or bigger split or bonus in a small stock draws buyers before the ex-date. Buy at "
-                            "the close 10 trading days before (T−10), sell at the close the day before (T−1)."),
-}
+STRATEGY_NAMES = {1: "Ex-Date Fade", 3: "Preferential", 5: "Big-Split"}
 FOOTER = "*Research, not investment advice.*"
+PHONE_WIDTH = 30      # characters in a fixed-width block before a phone wraps the line
 
 
-def _warn_for(warn, n):
-    """The missing or old files that matter to strategy n (at most two lines)."""
+def _warnings(warn, only):
+    """The missing or old files that matter to the strategies in this message, once each (at most three lines)."""
     out = []
     for w in warn:
         if not (w.startswith(("No ", "Newest bhavcopy")) or " is from " in w):
@@ -311,145 +306,159 @@ def _warn_for(warn, n):
         lw = w.lower()
         tags = ({3} if "announcement" in lw else {5} if "amfi" in lw else {1, 5} if "corporate" in lw else
                 {1} if ("sec_list" in lw or "mis list" in lw or "f&o list" in lw) else {1, 3, 5})
-        if n in tags:
-            out.append(f"⚠️ {short_warning(w)}")
-    return out[:2]
-
-
-def _head(n, sess, title):
-    name, line = STRATEGY_LINES[n]
-    return [f"**S{n} · {name} · {sess:%a %d %b}" + (f" · {title}" if title else "") + "**", f"*{line}*"]
+        line = f"⚠️ {short_warning(w)}"
+        if tags & set(only) and line not in out:
+            out.append(line)
+    return out[:3]
 
 
 def _shares(q):
     return f"{q} share{'s' if q != 1 else ''}"
 
 
-def s1_message(brief, sess, warn=(), title=""):
-    """Strategy 1 on the phone: each candidate, TAKE / CHECK / SKIP, and the order steps for the ones to trade."""
-    items = [b for b in brief.get("items", []) if b["strategy"] == 1]
-    lines = _head(1, sess, title)
-    for b in items:
-        what = f"{b['kind'].replace('+', ' + ')} 1→{b['ratio']:g}, {b['day']}, ex {b['ex_date']}"
+def _block(rows):
+    """A fixed-width block for Telegram (it has no tables). The first column is left-aligned, numbers right-aligned."""
+    rows = [[str(c) for c in r] for r in rows]
+    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+    gap = "  " if sum(widths) + 2 * (len(widths) - 1) <= PHONE_WIDTH else " "
+    body = [gap.join([r[0].ljust(widths[0])] + [c.rjust(w) for c, w in zip(r[1:], widths[1:])]) for r in rows]
+    return ["```"] + body + ["```"]
+
+
+def _steps(rows):
+    """A fixed-width block of 'when / what' steps for one trade."""
+    w = max(len(k) for k, _ in rows)
+    return ["```"] + [f"{k.ljust(w)}  {v}" for k, v in rows] + ["```"]
+
+
+def _short_days(text):
+    """'Mon 21 Dec, Tue 22 Dec' -> '21, 22 Dec'."""
+    days = [d.split()[-2:] for d in text.split(", ")]
+    return ", ".join(d if i + 1 < len(days) and days[i + 1][1] == m else f"{d} {m}" for i, (d, m) in enumerate(days))
+
+
+def s1_section(brief, sess, live=True):
+    """Strategy 1 on the phone -> (lines for the trades, one-line notes)."""
+    trades, skips, notes = [], [], []
+    for b in (x for x in brief.get("items", []) if x["strategy"] == 1):
         if b["verdict"] == "SKIP IT":
             why = b["bad"] or ([b["slot_note"]] if b.get("slot_note") else [])
-            lines.append(f"⚪ SKIP {b['symbol']} ({what}): {', '.join(why)}")
+            skips.append(b["symbol"] + (f" ({why[0]})" if why else ""))
             continue
-        size = f"short {_shares(b['qty'])}" if b.get("qty") else "size: see the report"
-        if b["verdict"] == "TAKE IT":
-            lines.append(f"🟢 **TAKE {b['symbol']}** ({what}): {size}")
-        else:
-            lines.append(f"🟡 **CHECK {b['symbol']}** ({what}): {size}, only if the app shows "
-                         f"{', '.join(b['unknown'])}")
+        size = _shares(b["qty"]) if b.get("qty") else "size in the report"
+        take = b["verdict"] == "TAKE IT"
+        trades.append(f"{'🟢' if take else '🟡'} **S1 · {'SHORT' if take else 'CHECK, then SHORT'} {b['symbol']}** · "
+                      f"{size} · MIS")
+        if not take:
+            trades.append(f"Only if the app shows {', '.join(b['unknown'])}")
         c = b.get("close")
-        guard = (f". Skip if above {_rs(b['skip_above'])}" if b.get("skip_above") else
-                 " (F&O: no circuit)" if b.get("fno") else "")
-        lines += [f"• 9:05–9:07 am: read the indicative price{guard}",
-                  "• SELL, LIMIT, MIS, about 1% below it" + (f" ({_rs(b['sell'])} if it is {_rs(c)})" if c else ""),
-                  "• Then BUY stop-loss, MIS: trigger +4%"
-                  + (f" ({_rs(b['stop'])}, limit {_rs(b['stop_limit'])})" if c else " above your sell price"),
-                  "• 3:00–3:18 pm: buy back, cancel the stop. Never overnight"]
-    if not items:
-        lines.append("No trade today.")
+        guard = (f"skip if above {b['skip_above']:.2f}" if b.get("skip_above") else
+                 "read the price (F&O)" if b.get("fno") else "read the price")
+        trades += _steps([("9:05 am", guard),
+                          ("Sell", f"LIMIT {b['sell']:.2f}" if c else "LIMIT, 1% below it"),
+                          ("Stop", f"{b['stop']:.2f}, limit {b['stop_limit']:.2f}" if c else "4% above your sell"),
+                          ("By 3:18", "buy back, cancel stop")])
+        if c:
+            trades.append(f"If it isn't {_rs(c)} at 9:05: sell 1% below, stop 4% above.")
+    if skips:
+        notes.append("S1 skip: " + ", ".join(skips))
     nxt = [u for u in brief.get("upcoming", []) if u["strategy"] == 1][:3]
     if nxt:
-        lines.append("Next: " + "; ".join(f"{u['symbol']} ({u['kind'].replace('+', ' + ')} 1→{u['ratio']:g}) "
-                                          f"shorts {u['short_days']}" for u in nxt))
-    return "\n".join(lines + _warn_for(warn, 1) + [FOOTER])
+        notes.append("S1 next: " + "; ".join(f"{u['symbol']} {_short_days(u['short_days'])}" for u in nxt))
+    return trades, notes
 
 
-def s3_message(brief, sess, warn=(), s3_live=False, title=""):
-    """Strategy 3 on the phone: buys (or paper buys), checks, sells, and one line for the rest."""
-    items = [b for b in brief.get("items", []) if b["strategy"] == 3]
-    lines = _head(3, sess, title if s3_live else ("paper mode" + (f" · {title}" if title else "")))
-    waits, rest, acted = [], [], False
-    for b in items:
+def s3_section(brief, sess, live=False):
+    """Strategy 3 on the phone: one table of buys (or paper buys), then one line each for the rest."""
+    rows, first, checks, waits, sells, avoid, skipped = [], [], [], [], [], [], 0
+    for b in (x for x in brief.get("items", []) if x["strategy"] == 3):
         v, sym, note = b["verdict"], b["symbol"], b.get("note", "")
-        who = f" ({b['who']})" if b.get("who") else ""
         if v.startswith(("TAKE IT", "PAPER")):
-            acted = True
-            paper = v.startswith("PAPER")
-            lines.append(("📝 **PAPER BUY " if paper else "🟢 **BUY ") + f"{sym}**{who}: {note}")
-            if b.get("zone_hi"):
-                order = f"LIMIT, CNC, any time in market hours, at or below {_rs(b['zone_hi'])}, {_shares(b['qty'])}"
-                lines.append(f"• Log it, don't buy. Live order: {order}" if paper else f"• {order}")
-                lines.append(f"• Exit on a close below {_rs(b['stop'])} (sell next open). Take half at "
-                             f"{_rs(b['t1'])}, the rest at {_rs(b['t2'])}"
-                             + (f" or 3–4 weeks before the lock-in ends ({b['lockin_end']})"
-                                if b.get("lockin_end") else ""))
+            # round the buy limit down, never up (the small number guards against 856.9000000000001)
+            rows.append([sym, b["qty"], f"{math.floor(b['zone_hi'] * 100 + 1e-6) / 100:.2f}", f"{b['stop']:.2f}"])
             if b["unknown"]:
-                lines.append(f"• First check: {', '.join(b['unknown'])}")
+                first.append(f"{sym}: first check {', '.join(b['unknown'])}")
+            if b.get("lockin_end"):
+                first.append(f"{sym}: sell 3–4 weeks before the lock-in ends ({b['lockin_end']})")
         elif v.startswith("CHECK FIRST"):
-            acted = True
-            lines.append(f"🟡 **CHECK {sym}**{who}: {note}. Read the EGM notice; one more red flag means skip.")
-        elif s3_live and v.startswith(("STEP ASIDE", "EXIT")):
-            acted = True
-            lines.append(f"🔴 **SELL {sym} if you hold it**: {note}")
+            checks.append(f"🟡 S3 check: {sym} ({note})")
+        elif v.startswith(("STEP ASIDE", "EXIT")):
+            if live:
+                sells.append(f"🔴 **SELL {sym} if you hold it**: {note}")
+            else:
+                avoid.append(sym)
         elif v.startswith("WAIT"):
-            waits.append(f"{sym} ({note})")
+            waits.append(f"{sym} ({_rs(b['issue_price'] * 1.10)} or lower)")
         else:
-            rest.append(f"{sym} ({note})" if note else sym)
-    if not acted:
-        lines.append("No trade today.")
+            skipped += 1
+    trades = []
+    if rows:
+        trades.append("🟢 **S3 · BUY**" if live else "📝 **S3 · PAPER, log only**")
+        trades += _block([["Stock", "Qty", "Buy ≤", "Exit <"]] + rows)
+        trades += ["LIMIT, CNC. Sell half at +30%, rest at +50%.",
+                   "Exit: sell next open after a close below it."] + first
+    trades += sells + checks
+    notes = []
     if waits:
-        lines.append("⏳ Wait: " + "; ".join(waits))
-    if rest:
-        lines.append("⚪ Skip: " + "; ".join(rest))
-    return "\n".join(lines + _warn_for(warn, 3) + [FOOTER])
+        notes.append("S3 wait: " + ", ".join(waits))
+    if avoid:
+        notes.append("S3 avoid, or sell if held: " + ", ".join(avoid))
+    if skipped:
+        notes.append(f"S3 skip: {skipped} stock{'s' if skipped != 1 else ''} (reasons in the report)")
+    return trades, notes
 
 
-def s5_message(brief, sess, warn=(), title=""):
-    """Strategy 5 on the phone: buys with the full plan, sells and exits, skips, and what is coming."""
-    items = [b for b in brief.get("items", []) if b["strategy"] == 5]
-    lines = _head(5, sess, title)
-    skips, acted = [], False
-    for b in items:
+def s5_section(brief, sess, live=True):
+    """Strategy 5 on the phone: a small block per buy, one line per sell."""
+    trades, skips, notes = [], [], []
+    for b in (x for x in brief.get("items", []) if x["strategy"] == 5):
         a, sym = b["action"], b["symbol"]
         if a == "buy" and b["verdict"] != "SKIP IT":
-            acted = True
             size = _shares(b["qty"]) if b.get("qty") else "your Strategy 5 amount"
-            mark = "🟢 **BUY " if b["verdict"] == "TAKE IT" else "🟡 **CHECK, then BUY "
-            lines.append(f"{mark}{sym}** ({b['kind'].replace('+', ' + ')} {b['ratio']:g}x, ex {b['ex_date']}, "
-                         f"T−{b['t_minus']}): {size} (₹{b['rupees']:,.0f})")
+            take = b["verdict"] == "TAKE IT"
+            trades.append(f"{'🟢' if take else '🟡'} **S5 · {'BUY' if take else 'CHECK, then BUY'} {sym}** · {size} "
+                          f"(₹{b['rupees']:,.0f}) · CNC")
             if b["unknown"]:
-                lines.append(f"• First check: {', '.join(u.split(':')[0] for u in b['unknown'])}")
-            lines.append(f"• {sess:%a %d %b}, 3:20–3:29 pm: BUY, LIMIT at the last price, CNC. "
-                         "Skip if it is locked at the upper circuit")
+                trades.append(f"First check: {', '.join(u.split(':')[0] for u in b['unknown'])}")
+            steps = [("Buy", f"{sess:%a %d %b}, 3:20-3:29 pm")]
             if b.get("exit_level"):
-                lines.append(f"• Exit early if the 3:15 pm price is at or below {_rs(b['exit_level'])} (−15%)")
-            lines.append(f"• Sell {b['sell_date']}, 3:20–3:29 pm, LIMIT, CNC")
+                steps.append(("Exit", f"if ≤ {b['exit_level']:.2f} at 3:15 pm"))
+            trades += _steps(steps + [("Sell", f"{b['sell_date']}, 3:20-3:29 pm")])
+            trades.append("LIMIT at the last price. Skip if it is locked at the upper circuit.")
         elif a == "buy":
             why = b["bad"] or ([b["slot_note"]] if b.get("slot_note") else [])
-            skips.append(f"{sym} {b['ratio']:g}x ({', '.join(w.split(':')[0] for w in why)})")
+            skips.append(sym + (f" ({why[0].split(':')[0]})" if why else ""))
         elif a in ("sell", "exit"):
-            acted = True
-            when = "at the open" if "at the open" in b["why"] else "3:20–3:29 pm"
-            lines.append(f"🔴 **SELL {sym}**" + ("" if b.get("held") else " if you hold it")
-                         + f": {b['why'].split(':')[0]}. {when}, LIMIT, CNC")
+            when = "at the open" if "at the open" in b["why"] else "3:20-3:29 pm"
+            trades.append(f"🔴 **S5 · SELL {sym}**" + ("" if b.get("held") else " if you hold it")
+                          + f" · {when} · LIMIT, CNC")
         elif a == "check":
-            acted = True
-            lines.append(f"🟡 {sym}: {b['why']}")
-    if not acted:
-        lines.append("No trade today.")
+            trades.append(f"🟡 S5 {sym}: {b['why']}")
     if skips:
-        lines.append("⚪ Skip: " + "; ".join(skips))
+        notes.append("S5 skip: " + ", ".join(skips))
     nxt = [u for u in brief.get("upcoming", []) if u["strategy"] == 5 and not u.get("top250")][:3]
     if nxt:
-        lines.append("Next: " + "; ".join(f"{u['symbol']} {u['ratio']:g}x, buy from {u['buy_date']}" for u in nxt))
-    return "\n".join(lines + _warn_for(warn, 5) + [FOOTER])
+        notes.append("S5 next: " + "; ".join(f"{u['symbol']} from {u['buy_date']}" for u in nxt))
+    return trades, notes
 
 
 def phone_messages(brief, sess, warn=(), s3_live=False, s5_on=True, title="", only=(1, 3, 5)):
-    """One short Telegram message per strategy: what it is, today's candidates, and TAKE / SKIP with the orders.
-    `brief` is the JSON the engine writes with --brief."""
-    out = []
-    if 1 in only:
-        out.append(s1_message(brief, sess, warn, title))
-    if 3 in only:
-        out.append(s3_message(brief, sess, warn, s3_live, title))
-    if 5 in only and s5_on:
-        out.append(s5_message(brief, sess, warn, title))
-    return out
+    """One short Telegram message: the trades as small tables, then one line each for everything else.
+    `brief` is the JSON the engine writes with --brief. Returns a list with that one message."""
+    only = [n for n in only if n != 5 or s5_on]
+    blocks, quiet, notes = [], [], []
+    for n in only:
+        trades, more = {1: s1_section, 3: s3_section, 5: s5_section}[n](brief, sess, s3_live if n == 3 else True)
+        if trades:
+            blocks.append("\n".join(trades))
+        else:
+            quiet.append(f"S{n} {STRATEGY_NAMES[n]}")
+        notes += more
+    head = f"**{sess:%a %d %b}" + (f" · {title}" if title else "") + "**"
+    tail = ([f"**No trade:** {', '.join(quiet)}"] if quiet else []) + notes + _warnings(warn, only) + [FOOTER]
+    if not blocks:
+        return ["\n".join([head] + tail)]
+    return ["\n\n".join([head] + blocks + ["\n".join(tail)])]
 
 
 def glance_and_cards(text):

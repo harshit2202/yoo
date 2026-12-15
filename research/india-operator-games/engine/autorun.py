@@ -13,8 +13,8 @@ What each run does (Monday to Friday; NSE holidays from private/config.json are 
               (private/s5_log.csv), the orders for 3:20–3:29 pm and each position's 3:15 exit level.
               Silent on days with nothing to do. Skipped after 15:18.
 - evening   (every 15 minutes from 18:30 to 23:45): as soon as new NSE files are in Downloads (and have stopped
-              changing for 10 minutes) it runs the routine for the next session and sends one message each
-              for Strategies 1, 3 and 5.
+              changing for 10 minutes) it runs the routine for the next session and sends one short
+              message covering Strategies 1, 3 and 5.
               At the reminder time (default 19:30), if nothing has arrived yet, it sends the download steps.
 
 NSE files still need your own clicks to download: NSE blocks scripts, and the rules say not to get around that.
