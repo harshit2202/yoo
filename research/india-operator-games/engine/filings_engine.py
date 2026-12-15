@@ -292,6 +292,12 @@ REG_MEASURES = {"GSM": "gsm", "LT-ASM": "long term asm", "ST-ASM": "short term a
 
 def load_surveillance(paths):
     syms = {}
+
+    def add(sym, tag):                                      # the same list can be downloaded twice in a day
+        tags = syms.setdefault(str(sym).strip(), [])
+        if tag not in tags:
+            tags.append(tag)
+
     for path in paths or []:
         df = read_csv(path)
         c_sym = pick(df.columns, "symbol", "security symbol", "scrip")
@@ -306,11 +312,11 @@ def load_surveillance(paths):
                 v = df[col].map(num)
                 for s, x in zip(df[c_sym], v):
                     if not math.isnan(x) and x != 100:
-                        syms.setdefault(str(s).strip(), []).append(f"{tag} {x:g}" if tag.endswith("ASM") else tag)
+                        add(s, f"{tag} {x:g}" if tag.endswith("ASM") else tag)
             continue
         tag = os.path.splitext(os.path.basename(path))[0].upper()
         for s in df[c_sym].dropna():
-            syms.setdefault(str(s).strip(), []).append(tag)
+            add(s, tag)
     return syms
 
 

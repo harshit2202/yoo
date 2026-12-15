@@ -409,6 +409,13 @@ def test_no_sebi_case_keeps_the_buy_and_says_to_check():
     assert verdict.startswith("PAPER-TRADE IT") and "Before buying, check the latest NSE filings" in card
 
 
+def test_same_surveillance_file_twice_lists_each_measure_once(tmp_path):
+    p = tmp_path / "surveillance_ESM.csv"
+    p.write_text("Symbol\nXYZ\n")
+    once = fe.load_surveillance([str(p)])
+    assert once["XYZ"] and fe.load_surveillance([str(p), str(p)]) == once
+
+
 def test_real_surveillance_and_band_change_layouts(tmp_path):
     reg = tmp_path / "REG1_IND111226.csv"
     reg.write_text("ScripCode,Symbol,Nse Exclusive,Status,Series,GSM,Long_Term_Additional_Surveillance_Measure "
