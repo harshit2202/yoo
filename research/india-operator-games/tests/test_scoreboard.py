@@ -70,3 +70,48 @@ def test_main_writes_page(tmp_path, capsys):
     assert sb.main(["--private", str(private), "--date", "2026-12-19", "--no-telegram"]) == 0
     assert (private / "reports" / "scoreboard_2026-12-19.md").exists()
     assert "| This week | 1 |" in capsys.readouterr().out
+
+
+def test_empty_log_gives_a_page_instead_of_a_crash(tmp_path):
+    p = tmp_path / "trade_log.csv"
+    p.write_text(COLS + "\n")
+    t, cfg, day = sb.load_log(p), {"account_rupees": 100000, "s1_stage": 0}, pd.Timestamp("2026-12-19")
+    assert "| All time | 0 |" in sb.scoreboard(t, cfg, day)
+    assert sb.phone_scoreboard(t, cfg, day) == ("**S1 scoreboard · week to 19 Dec**\n"
+                                                "No trades logged yet. Stage 0.\n*Research, not investment advice.*")
+
+
+def test_phone_scoreboard_is_short(tmp_path):
+    p = write_log(tmp_path, ["2026-12-07,S1,AAA,split,1,,100,100,,99,99,100,0,,",        # +1%, ₹100
+                             "2026-12-14,S1,BBB,split,1,,100,100,,97,97,100,0,,",        # +3%, ₹300
+                             "2026-12-15,S1,CCC,split,1,,100,101,,101,100,100,0,,"])     # −1%, −₹100, slippage 1.99%
+    m = sb.phone_scoreboard(sb.load_log(p), {"account_rupees": 123456, "s1_stage": 0}, pd.Timestamp("2026-12-19"))
+    assert m.startswith("**S1 scoreboard · week to 19 Dec**\n```\n")
+    rows = [r.split("  ") for r in m.split("```")[1].strip("\n").split("\n")]
+    cells = [[c.strip() for c in r if c.strip()] for r in rows]
+    assert cells == [["Week", "All"], ["Trades", "2", "3"], ["Net avg", "+1.00%", "+1.00%"], ["Wins", "50%", "67%"],
+                     ["Slippage", "+1.00%", "+0.66%"], ["P&L Rs", "200", "300"]]
+    assert "Stay at Stage 0: 12 of 14 days logged; 3 of at least 5 trades" in m
+    assert "Worst fall -0.1%. This month +0.2%." in m
+    assert "✅ No kill switch triggered." in m
+    assert m.endswith("*Research, not investment advice.*") and m.count("\n") < 16
+    assert "123,456" not in m and "|" not in m                            # no account size, no raw table bars
+
+
+def test_phone_scoreboard_shows_kill_switches(tmp_path):
+    days = pd.bdate_range("2026-11-02", periods=22)
+    rows = [f"{d:%Y-%m-%d},S1,L{i},split,1,,100,100,,101,101,100,0,," for i, d in enumerate(days)]
+    m = sb.phone_scoreboard(sb.load_log(write_log(tmp_path, rows)), {"account_rupees": 100000, "s1_stage": 1},
+                            pd.Timestamp("2026-12-04"))
+    assert "🛑 Last 20 trades average -1.00%: **pause and paper-trade**." in m and "No kill switch" not in m
+
+
+def test_main_sends_the_short_version(tmp_path, monkeypatch, capsys):
+    import notify_telegram
+    sent = []
+    monkeypatch.setattr(notify_telegram, "configured", lambda env=None: True)
+    monkeypatch.setattr(notify_telegram, "send", lambda m, env=None: sent.append(m) or 1)
+    write_log(tmp_path, ["2026-12-14,S1,SPAL,split,2,100,99,100,98,96.96,96,1,0.5,,"])
+    assert sb.main(["--private", str(tmp_path), "--date", "2026-12-19"]) == 0
+    assert len(sent) == 1 and sent[0].startswith("**S1 scoreboard") and "|" not in sent[0]
+    assert "| This week | 1 |" in (tmp_path / "reports" / "scoreboard_2026-12-19.md").read_text()

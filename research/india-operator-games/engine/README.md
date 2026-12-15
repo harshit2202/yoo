@@ -143,7 +143,9 @@ From then on `run_evening.py` sends one short message for all the strategies:
 - Missing or old files are listed once, at the end. Strategy 5 is left out when `s5_on` is false.
 
 Telegram has no real tables, so the numbers go in a fixed-width block, kept narrow enough not to wrap on a phone.
-`scoreboard.py` sends the weekly page. `--no-telegram` skips it.
+`scoreboard.py` sends a short version too: this week and all time in one small table, then the worst fall, your stage
+and any kill switch. It leaves out your account size. The full page stays in `private/reports/`. `--no-telegram` skips
+the message.
 The full report stays in `private/reports/`.
 Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
 Messages go only to your own chat. Nothing is posted anywhere public.
@@ -160,7 +162,7 @@ Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
   (only Strategy 1 can change overnight).
 - **14:55, afternoon reminder:** on days with a Strategy 1 trade, buy back between 3:00 and 3:18 pm and cancel the
   stop. On days with a Strategy 5 buy or sell, or while you hold Strategy 5 positions, the orders for 3:20–3:29 pm
-  and each position's 3:15 exit level.
+  and each position's 3:15 exit level. Small tables, like the evening message.
 - **Evening (every 15 minutes, 18:30–23:45):** once new NSE files are in Downloads and have stopped changing for
   10 minutes, it runs the routine for the next session and sends the message. At 19:30, if nothing has arrived,
   it sends the download steps.

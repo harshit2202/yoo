@@ -28,6 +28,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 ENV = BASE / ".env"
 LIMIT = 3900          # Telegram allows 4096 characters a message; leave room for tags
+PHONE_WIDTH = 30      # characters in a fixed-width block before a phone may wrap the line
 
 
 def load_env(path=ENV):
@@ -74,6 +75,16 @@ def to_html(md):
             t = f"<b>{m.group(1)}</b>"
         out.append(t)
     return "\n".join(out)
+
+
+def table(rows, left=1):
+    """Lines of a fixed-width block (Telegram has no tables). The first `left` columns are left-aligned, the rest
+    right-aligned."""
+    rows = [[str(c) for c in r] for r in rows]
+    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+    gap = "  " if sum(widths) + 2 * (len(widths) - 1) <= PHONE_WIDTH else " "
+    body = [gap.join(c.ljust(w) if i < left else c.rjust(w) for i, (c, w) in enumerate(zip(r, widths))) for r in rows]
+    return ["```"] + body + ["```"]
 
 
 def chunks(text, limit=LIMIT):

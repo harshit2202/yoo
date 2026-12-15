@@ -179,35 +179,43 @@ def do_afternoon(private, cfg, now):
     held = log["open"] if log is not None else None
     if not trades and not s5 and (held is None or not len(held)):
         return "no Strategy 1 or 5 trade today: nothing sent"
-    lines = []
+    n = send(private, reminder_message(today, trades, s5, held))
+    return f"sent {n} message(s)"
+
+
+def reminder_message(today, trades, s5, held):
+    """The short pre-close message: buy-backs (Strategy 1), then orders and exit checks (Strategy 5)."""
+    table = notify_telegram.table
+    blocks, tonight = [f"**{today:%a %d %b} · before close**"], []
     if trades:
-        lines.append(f"**{today:%a %d %b} · buy back between 3:00 and 3:18 pm**")
-        for x in trades:
-            q = x.get("qty")
-            lines.append(f"• **{x['symbol']}**: BUY {q if q else 'all'} share{'s' if q != 1 else ''}, product MIS, "
-                         "then cancel the leftover stop-loss order.")
-        lines += ["If you didn't sell this morning, or the stop already hit, there is nothing to do.",
-                  "Never hold it overnight. Tonight, log: 9:07 price, sell, open, 9:16, buy-back, close."]
-    if s5 or (held is not None and len(held)):
-        head = "Strategy 5 at 3:15–3:29 pm"
-        lines.append(f"**{head}**" if trades else f"**{today:%a %d %b} · {head}**")
+        blocks.append("\n".join(
+            ["🔔 **S1 · BUY BACK by 3:18 pm** · MIS"]
+            + table([["Stock", "Qty"]] + [[x["symbol"], x.get("qty") or "all"] for x in trades])
+            + ["Then cancel the stop. Never hold overnight.", "Didn't sell, or the stop already hit? Do nothing."]))
+        tonight.append("log the six prices")
+    positions = list(held.itertuples()) if held is not None else []
+    if s5 or positions:
+        tonight.append("update s5_log.csv")
+    if s5:
+        logged = {r.symbol: getattr(r, "qty", None) for r in positions}
+        rows, buys = [["Do", "Stock", "Qty"]], False
         for x in s5:
             if x["action"] == "buy":
-                size = f"{x['qty']} shares" if x.get("qty") else "your Strategy 5 amount"
-                lines.append(f"• **{x['symbol']}**: BUY {size} between 3:20 and 3:29 pm, "
-                             "product CNC, LIMIT at the last price. Skip if it is locked at the upper circuit.")
+                buys = True
+                rows.append(["BUY", x["symbol"], x.get("qty") or "see report"])
             else:
-                lines.append(f"• **{x['symbol']}**: SELL between 3:20 and 3:29 pm, product CNC, "
-                             "LIMIT at the last price" + ("." if x.get("held") else " (if you hold it)."))
-        selling = {x["symbol"] for x in s5 if x["action"] != "buy"}
-        for r in (held.itertuples() if held is not None else []):
-            if r.symbol not in selling:
-                lines.append(f"• 3:15 check **{r.symbol}**: sell today if it is at or below "
-                             f"₹{r.buy_price * 0.85:,.2f} (15% under your ₹{r.buy_price:,.2f}).")
-        lines.append("Tonight, update private/s5_log.csv.")
-    lines.append("_Research, not investment advice._")
-    n = send(private, "\n".join(lines))
-    return f"sent {n} message(s)"
+                q = logged.get(x["symbol"])
+                qty = "if held" if not x.get("held") else "all" if q is None or pd.isna(q) else f"{q:g}"
+                rows.append(["SELL", x["symbol"], qty])
+        blocks.append("\n".join(["🔔 **S5 · 3:20-3:29 pm** · LIMIT, CNC"] + table(rows, left=2)
+                                + (["Skip a buy that is locked at the upper circuit."] if buys else [])))
+    selling = {x["symbol"] for x in s5 if x["action"] != "buy"}
+    checks = [[r.symbol, f"{r.buy_price * 0.85:.2f}"] for r in positions if r.symbol not in selling]
+    if checks:
+        blocks.append("\n".join(["🔔 **S5 · 3:15 pm check**"] + table([["Stock", "Sell if ≤"]] + checks)
+                                + ["That is 15% under your buy price."]))
+    blocks.append(f"Tonight: {', '.join(tonight)}.\n{rev.FOOTER}")
+    return "\n\n".join(blocks)
 
 
 def do_evening(private, cfg, now):

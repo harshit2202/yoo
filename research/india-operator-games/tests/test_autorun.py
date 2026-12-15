@@ -33,7 +33,11 @@ def run(private, cmd, now):
 def test_afternoon_reminds_only_on_trade_days(tmp_path, monkeypatch):
     private, _, sent = setup(tmp_path, monkeypatch, TRADE)
     run(private, "afternoon", "2026-12-14 14:00")
-    assert len(sent) == 1 and "SPAL**: BUY 1 share" in sent[0] and "KAPSTON" not in sent[0]
+    assert sent == ["**Mon 14 Dec · before close**\n\n"
+                    "🔔 **S1 · BUY BACK by 3:18 pm** · MIS\n```\nStock  Qty\nSPAL     1\n```\n"
+                    "Then cancel the stop. Never hold overnight.\n"
+                    "Didn't sell, or the stop already hit? Do nothing.\n\n"
+                    "Tonight: log the six prices.\n*Research, not investment advice.*"]
     run(private, "afternoon", "2026-12-14 15:30")          # Mac woke up late: say nothing
     run(private, "afternoon", "2026-12-25 14:00")          # holiday
     assert len(sent) == 1
@@ -96,10 +100,23 @@ def test_afternoon_strategy5_orders_and_exit_levels(tmp_path, monkeypatch):
     run(private, "afternoon", "2026-12-14 14:55")
     assert len(sent) == 1
     msg = sent[0]
-    assert msg.startswith("**Mon 14 Dec · Strategy 5 at 3:15–3:29 pm**")
-    assert "SMALLCO**: BUY 1980 shares between 3:20 and 3:29 pm, product CNC" in msg and "BIGCO" not in msg
-    assert "SELLME**: SELL between 3:20 and 3:29 pm, product CNC, LIMIT at the last price." in msg
-    assert "3:15 check **KEEP**: sell today if it is at or below ₹170.00" in msg and "check **SELLME**" not in msg
+    assert msg.startswith("**Mon 14 Dec · before close**\n")
+    assert "🔔 **S5 · 3:20-3:29 pm** · LIMIT, CNC" in msg
+    assert "Do    Stock     Qty\nBUY   SMALLCO  1980\nSELL  SELLME     10" in msg and "BIGCO" not in msg
+    assert "Skip a buy that is locked at the upper circuit." in msg
+    assert "🔔 **S5 · 3:15 pm check**" in msg and "Stock  Sell if ≤\nKEEP      170.00" in msg
+    assert "Tonight: update s5_log.csv." in msg and "S1" not in msg
+    assert msg.count("not investment advice") == 1 and "_Research" not in msg
+    rows = [ln for block in msg.split("```")[1::2] for ln in block.strip("\n").split("\n")]
+    assert max(map(len, rows)) <= 32
+
+
+def test_afternoon_strategy5_sell_not_in_the_log(tmp_path, monkeypatch):
+    brief = {"items": [{"strategy": 5, "action": "sell", "symbol": "SELLME", "verdict": "SELL", "held": False,
+                        "why": "T−1"}]}
+    private, _, sent = setup(tmp_path, monkeypatch, brief)
+    run(private, "afternoon", "2026-12-14 14:55")
+    assert "SELL  SELLME  if held" in sent[0] and "upper circuit" not in sent[0]
 
 
 def test_afternoon_holding_only_still_reminds(tmp_path, monkeypatch):

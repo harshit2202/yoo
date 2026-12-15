@@ -31,6 +31,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent
 sys.path.insert(0, str(HERE))
+import notify_telegram  # noqa: E402
 from filings_engine import num, to_date  # noqa: E402
 
 STAGE_SIZE = {0: "1 share a trade", 1: "25% of the account", 2: "100% of the account (within the caps)",
@@ -40,12 +41,10 @@ STAGE_SIZE = {0: "1 share a trade", 1: "25% of the account", 2: "100% of the acc
 def load_log(path):
     df = pd.read_csv(path, dtype=str).fillna("")
     df.columns = [c.strip() for c in df.columns]
-    if df.empty:
-        return df
-    df["day"] = [to_date(x) for x in df["date"]]
+    df["day"] = pd.to_datetime([to_date(x) for x in df["date"]])
     for c in ("sell_price", "official_open", "buyback_price", "official_close", "qty", "charges_rupees",
               "result_pct", "price_0916", "indicative_0907"):
-        df[c] = df[c].map(num) if c in df.columns else np.nan
+        df[c] = df[c].map(num).astype(float) if c in df.columns else np.nan    # float: an empty log has text columns
     df["strat"] = ["S3" if "3" in str(s) else "S1" for s in df["strategy"]]
     s1 = df[df.strat == "S1"].copy()
     sell, buy, qty = s1.sell_price, s1.buyback_price, s1.qty.fillna(1)
@@ -83,7 +82,8 @@ def pct(x, d=2, sign=True):
     return f"{x:+.{d}f}%" if sign else f"{x:.{d}f}%"
 
 
-def scoreboard(t, cfg, asof):
+def evaluate(t, cfg, asof):
+    """Every number both versions need: the week, all time, drawdown, the stage ladder and the kill switches."""
     account = float(cfg.get("account_rupees", 100000))
     stage = int(cfg.get("s1_stage", 0))
     week_start = asof - pd.Timedelta(days=asof.weekday())                 # Monday of this week
@@ -158,6 +158,36 @@ def scoreboard(t, cfg, asof):
     if month_pct <= -15 and stage > 0:
         ladder.append(f"⬇️ **Drop to Stage {stage - 1}** (month down {pct(month_pct, 1)}).")
 
+    return dict(account=account, stage=stage, week_start=week_start, week=week, W=W, A=A, dd_rs=dd_rs, dd_full=dd_full,
+                now_vs_peak_rs=now_vs_peak_rs, month_pct=month_pct, ladder=ladder, kills=kills)
+
+
+def phone_scoreboard(t, cfg, asof):
+    """The Telegram version: one small table, the stage, and any kill switch. The full page stays in private/reports/."""
+    e = evaluate(t, cfg, asof)
+    W, A = e["W"], e["A"]
+    R = [f"**S1 scoreboard · week to {asof:%d %b}**"]
+    if A["n"] == 0:
+        return "\n".join(R + [f"No trades logged yet. Stage {e['stage']}.", "*Research, not investment advice.*"])
+
+    def row(label, key, show):
+        return [label] + [show(s[key]) if s["n"] else "—" for s in (W, A)]
+
+    R += notify_telegram.table([["", "Week", "All"], ["Trades", W["n"], A["n"]], row("Net avg", "mean", pct),
+                                row("Wins", "win", lambda x: f"{x:.0f}%"), row("Slippage", "slip", pct),
+                                row("P&L Rs", "pnl", lambda x: f"{x:,.0f}")])
+    R.append(f"Worst fall {pct(e['dd_rs'], 1, sign=False)}. This month {pct(e['month_pct'], 1)}.")
+    R += e["ladder"] + (e["kills"] or ["✅ No kill switch triggered."])
+    return "\n".join(R + ["*Research, not investment advice.*"])
+
+
+def scoreboard(t, cfg, asof):
+    """The full page."""
+    e = evaluate(t, cfg, asof)
+    account, stage, week_start, week, W, A = (e[k] for k in ("account", "stage", "week_start", "week", "W", "A"))
+    dd_rs, dd_full, now_vs_peak_rs, month_pct = (e[k] for k in ("dd_rs", "dd_full", "now_vs_peak_rs", "month_pct"))
+    ladder, kills = e["ladder"], e["kills"]
+
     def line(label, s):
         if s["n"] == 0:
             return f"| {label} | 0 | — | — | — | — | — |"
@@ -198,15 +228,15 @@ def main(argv=None):
     asof = pd.Timestamp(a.date) if a.date else pd.Timestamp.today().normalize()
     if not log.exists():
         sys.exit(f"No trade log at {log}. Copy engine/trade_log_template.csv there and add a row per trade.")
-    text = scoreboard(load_log(log), cfg, asof)
+    trades = load_log(log)
+    text = scoreboard(trades, cfg, asof)
     out = private / "reports" / f"scoreboard_{asof:%Y-%m-%d}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
     print(text)
-    import notify_telegram
     if not a.no_telegram and notify_telegram.configured():
         try:
-            notify_telegram.send(text)
+            notify_telegram.send(phone_scoreboard(trades, cfg, asof))
             print("(sent to Telegram)", file=sys.stderr)
         except Exception as e:
             print(f"(Telegram failed: {e})", file=sys.stderr)

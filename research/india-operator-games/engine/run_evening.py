@@ -294,7 +294,6 @@ def short_warning(w):
 
 STRATEGY_NAMES = {1: "Ex-Date Fade", 3: "Preferential", 5: "Big-Split"}
 FOOTER = "*Research, not investment advice.*"
-PHONE_WIDTH = 30      # characters in a fixed-width block before a phone wraps the line
 
 
 def _warnings(warn, only):
@@ -314,15 +313,6 @@ def _warnings(warn, only):
 
 def _shares(q):
     return f"{q} share{'s' if q != 1 else ''}"
-
-
-def _block(rows):
-    """A fixed-width block for Telegram (it has no tables). The first column is left-aligned, numbers right-aligned."""
-    rows = [[str(c) for c in r] for r in rows]
-    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
-    gap = "  " if sum(widths) + 2 * (len(widths) - 1) <= PHONE_WIDTH else " "
-    body = [gap.join([r[0].ljust(widths[0])] + [c.rjust(w) for c, w in zip(r[1:], widths[1:])]) for r in rows]
-    return ["```"] + body + ["```"]
 
 
 def _steps(rows):
@@ -394,7 +384,7 @@ def s3_section(brief, sess, live=False):
     trades = []
     if rows:
         trades.append("🟢 **S3 · BUY**" if live else "📝 **S3 · PAPER, log only**")
-        trades += _block([["Stock", "Qty", "Buy ≤", "Exit <"]] + rows)
+        trades += notify_telegram.table([["Stock", "Qty", "Buy ≤", "Exit <"]] + rows)
         trades += ["LIMIT, CNC. Sell half at +30%, rest at +50%.",
                    "Exit: sell next open after a close below it."] + first
     trades += sells + checks
