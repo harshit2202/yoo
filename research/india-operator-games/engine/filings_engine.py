@@ -697,10 +697,13 @@ def red_flags(deal, bhav, surv, ann):
     elif pc >= 25:
         flags.append(f"issue is {pc:g}% of the company")
     series = bhav.get(sym, {}).get("series", "")
+    watch = []                                              # RULEBOOK.md red flag 8: one flag, however many apply
     if series in ("BE", "BZ", "ST"):
-        flags.append(f"trade-for-trade series {series}")
+        watch.append(f"trade-for-trade series {series}")
     if surv.get(sym):
-        flags.append("on " + ", ".join(surv[sym]))
+        watch.append("on " + ", ".join(surv[sym]))
+    if watch:
+        flags.append(" and ".join(watch))
     for f in [f.strip() for f in str(deal.red_flags).split(";") if f.strip()]:
         flags.append(f)
     if len(ann):

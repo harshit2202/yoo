@@ -335,6 +335,22 @@ def test_telegram_send(monkeypatch):
     assert not tg.configured({"TELEGRAM_BOT_TOKEN": "t"})
 
 
+def _flags(series, surveillance):
+    """Red flags for a small promoter deal, given the stock's series and the surveillance lists it is on."""
+    deal = fe.load_deals(None).reindex([0]).fillna("").iloc[0].copy()
+    deal["symbol"], deal["allottee_type"], deal["n_allottees"], deal["pct_of_company"] = "XYZ", "promoter", "3", "12"
+    surv = {"XYZ": surveillance} if surveillance else {}
+    return fe.red_flags(deal, {"XYZ": {"series": series}}, surv, pd.DataFrame())[0]
+
+
+def test_surveillance_and_trade_for_trade_are_one_red_flag():
+    """RULEBOOK.md red flag 8: "under ASM or ESM, or in trade-for-trade" is a single flag."""
+    assert _flags("BE", ["ESM"]) == ["trade-for-trade series BE and on ESM"]
+    assert _flags("BE", []) == ["trade-for-trade series BE"]
+    assert _flags("EQ", ["LT-ASM 4", "ESM"]) == ["on LT-ASM 4, ESM"]
+    assert _flags("EQ", []) == []
+
+
 def test_real_surveillance_and_band_change_layouts(tmp_path):
     reg = tmp_path / "REG1_IND111226.csv"
     reg.write_text("ScripCode,Symbol,Nse Exclusive,Status,Series,GSM,Long_Term_Additional_Surveillance_Measure "
