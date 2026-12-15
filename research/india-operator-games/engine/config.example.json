@@ -41,6 +41,7 @@
     "afternoon": "14:55",
     "evening_reminder": "19:30",
     "evening_from": "18:30",
-    "evening_until": "23:45"
+    "evening_until": "23:45",
+    "scoreboard": "10:00"
   }
 }

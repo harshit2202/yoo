@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the routine on its own, three times a trading day, and send the result to your Telegram bot.
+"""Run the routine on its own, three times a trading day and once on Saturday, and send the result to your Telegram bot.
 
     python engine/autorun.py install     # set up the Mac schedule (launchd, your user account only)
     python engine/autorun.py status      # show what is scheduled and the last log lines
@@ -16,11 +16,13 @@ What each run does (Monday to Friday; NSE holidays from private/config.json are 
               changing for 10 minutes) it runs the routine for the next session and sends one short
               message covering Strategies 1, 3 and 5.
               At the reminder time (default 19:30), if nothing has arrived yet, it sends the download steps.
+- scoreboard (Saturday, default 10:00, holiday or not): the week's Strategy 1 scoreboard from
+              private/trade_log.csv. If the Mac was asleep it runs on waking, still for the week to that Saturday.
 
 NSE files still need your own clicks to download: NSE blocks scripts, and the rules say not to get around that.
-The Mac must be on and awake; a run missed while it sleeps is skipped, not sent late.
+The Mac must be on and awake; a weekday run missed while it sleeps is skipped, not sent late.
 Times live in private/config.json under "schedule" (for example {"morning": "08:50", "afternoon": "14:55",
-"evening_reminder": "19:30"}); run `install` again after changing them. Logs: private/logs/autorun.log.
+"evening_reminder": "19:30", "scoreboard": "10:00"}); run `install` again after changing them. Logs: private/logs/autorun.log.
 """
 import argparse
 import json
@@ -41,11 +43,13 @@ sys.path.insert(0, str(HERE))
 import filings_engine as fe  # noqa: E402
 import notify_telegram  # noqa: E402
 import run_evening as rev  # noqa: E402
+import scoreboard as sb  # noqa: E402
 
 LABEL = "com.filings-engine.{}"
 AGENTS = Path.home() / "Library" / "LaunchAgents"
 DEFAULT_TIMES = {"morning": "08:50", "afternoon": "14:55", "evening_reminder": "19:30",
-                 "evening_from": "18:30", "evening_until": "23:45"}
+                 "evening_from": "18:30", "evening_until": "23:45", "scoreboard": "10:00"}
+MODES = ("morning", "afternoon", "evening", "scoreboard")
 LATEST = {"morning": "09:10", "afternoon": "15:18"}
 SETTLE_MINUTES = 10
 
@@ -273,12 +277,26 @@ def load_state_report(private):
 
 
 # ----------------------------------------------------------------------------------------------------------
+def do_scoreboard(private, cfg, now):
+    today = pd.Timestamp(now.date())
+    saturday = today - pd.Timedelta(days=(today.weekday() - 5) % 7)      # a late run still scores that week
+    try:
+        _, short, _ = sb.write_page(private, saturday)
+    except (Exception, SystemExit) as e:
+        send(private, "**The Saturday scoreboard failed.** See private/logs/autorun.log.")
+        return f"failed: {e}"
+    return f"sent {send(private, short)} message(s)"
+
+
 def plist_for(mode, private, cfg):
     t = times(cfg)
     days = range(1, 6)                                  # launchd: 1 = Monday … 5 = Friday
     if mode in ("morning", "afternoon"):
         h, m = hm(t[mode])
         cal = [{"Weekday": d, "Hour": h, "Minute": m} for d in days]
+    elif mode == "scoreboard":
+        h, m = hm(t["scoreboard"])
+        cal = [{"Weekday": 6, "Hour": h, "Minute": m}]
     else:
         fh, fm = hm(t["evening_from"])
         uh, um = hm(t["evening_until"])
@@ -304,33 +322,34 @@ def install(private, cfg):
     AGENTS.mkdir(parents=True, exist_ok=True)
     (private / "logs").mkdir(parents=True, exist_ok=True)
     uid = os.getuid()
-    for mode in ("morning", "afternoon", "evening"):
+    for mode in MODES:
         path = AGENTS / f"{LABEL.format(mode)}.plist"
         subprocess.run(["launchctl", "bootout", f"gui/{uid}", str(path)], capture_output=True)
         with open(path, "wb") as fh:
             plistlib.dump(plist_for(mode, private, cfg), fh)
         r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(path)], capture_output=True, text=True)
-        print(f"{mode:9s} {'installed' if r.returncode == 0 else 'FAILED: ' + r.stderr.strip()}  ({path})")
+        print(f"{mode:10s} {'installed' if r.returncode == 0 else 'FAILED: ' + r.stderr.strip()}  ({path})")
     t = times(cfg)
     print(f"Mon–Fri: morning {t['morning']}, afternoon {t['afternoon']}, evening {t['evening_from']}–"
           f"{t['evening_until']} (download reminder {t['evening_reminder']}). NSE holidays are skipped.")
+    print(f"Saturday: scoreboard {t['scoreboard']}.")
 
 
 def uninstall():
     uid = os.getuid()
-    for mode in ("morning", "afternoon", "evening"):
+    for mode in MODES:
         path = AGENTS / f"{LABEL.format(mode)}.plist"
         subprocess.run(["launchctl", "bootout", f"gui/{uid}", str(path)], capture_output=True)
         if path.exists():
             path.unlink()
-        print(f"{mode:9s} removed")
+        print(f"{mode:10s} removed")
 
 
 def status(private):
     uid = os.getuid()
-    for mode in ("morning", "afternoon", "evening"):
+    for mode in MODES:
         r = subprocess.run(["launchctl", "print", f"gui/{uid}/{LABEL.format(mode)}"], capture_output=True, text=True)
-        print(f"{mode:9s} {'scheduled' if r.returncode == 0 else 'not scheduled'}")
+        print(f"{mode:10s} {'scheduled' if r.returncode == 0 else 'not scheduled'}")
     lg = private / "logs" / "autorun.log"
     if lg.exists():
         print("\nLast log lines:")
@@ -339,7 +358,7 @@ def status(private):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["morning", "afternoon", "evening", "install", "uninstall", "status"])
+    ap.add_argument("command", choices=[*MODES, "install", "uninstall", "status"])
     ap.add_argument("--private", default=str(BASE / "private"))
     ap.add_argument("--now", help="pretend it is this time (YYYY-MM-DD HH:MM), for testing")
     a = ap.parse_args(argv)
@@ -352,7 +371,8 @@ def main(argv=None):
     if a.command == "status":
         return status(private)
     now = datetime.strptime(a.now, "%Y-%m-%d %H:%M") if a.now else datetime.now()
-    result = {"morning": do_morning, "afternoon": do_afternoon, "evening": do_evening}[a.command](private, cfg, now)
+    do = {"morning": do_morning, "afternoon": do_afternoon, "evening": do_evening, "scoreboard": do_scoreboard}
+    result = do[a.command](private, cfg, now)
     log(private, f"{a.command}: {result}", now)
     print(f"{a.command}: {result}")
     return 0

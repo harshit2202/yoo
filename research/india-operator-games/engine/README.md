@@ -115,7 +115,8 @@ isn't mixed up.
 ## Every Saturday: the scoreboard
 
 Log each live trade in `private/trade_log.csv` (columns as in [trade_log_template.csv](trade_log_template.csv):
-the six prices from Rule 10, quantity, charges, and `result_pct` after costs if you have it). Then:
+the six prices from Rule 10, quantity, charges, and `result_pct` after costs if you have it). The automatic run below scores it every Saturday at 10:00.
+To run it yourself:
 ```
 python engine/scoreboard.py
 ```
@@ -150,7 +151,7 @@ The full report stays in `private/reports/`.
 Send any saved report with `python engine/notify_telegram.py --file private/reports/report_<date>.md`.
 Messages go only to your own chat. Nothing is posted anywhere public.
 
-## Automatic runs on your Mac (three times a trading day)
+## Automatic runs on your Mac (three times a trading day, and Saturday)
 
 ```
 python engine/autorun.py install      # once; again after changing "schedule" in private/config.json
@@ -166,8 +167,11 @@ Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
 - **Evening (every 15 minutes, 18:30–23:45):** once new NSE files are in Downloads and have stopped changing for
   10 minutes, it runs the routine for the next session and sends the message. At 19:30, if nothing has arrived,
   it sends the download steps.
+- **Saturday 10:00, scoreboard:** scores the week from `private/trade_log.csv`, saves the full page and sends the short
+  version. It comes every Saturday, even with no trades. If the Mac is asleep at 10:00 it runs when the Mac wakes; if
+  the Mac is switched off, that week is missed (run `python engine/scoreboard.py --date <that Saturday>`).
 
-The NSE downloads still need your clicks. The Mac must be on and awake; a run missed while it sleeps is skipped
+The NSE downloads still need your clicks. The Mac must be on and awake; a weekday run missed while it sleeps is skipped
 (the morning check is never sent after 09:10). Logs: `private/logs/autorun.log`.
 
 ## Settings (`config.json`, copy from `config.example.json`)

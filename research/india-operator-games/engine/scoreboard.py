@@ -215,17 +215,10 @@ def scoreboard(t, cfg, asof):
     return "\n".join(R) + "\n"
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--private", default=str(BASE / "private"))
-    ap.add_argument("--log", help="trade log (default: <private>/trade_log.csv)")
-    ap.add_argument("--date", help="last day of the week to score (default: today)")
-    ap.add_argument("--no-telegram", action="store_true", help="don't send it to your Telegram bot")
-    a = ap.parse_args(argv)
-    private = Path(a.private).expanduser()
-    log = Path(a.log) if a.log else private / "trade_log.csv"
-    cfg = json.load(open(private / "config.json")) if (private / "config.json").exists() else {}
-    asof = pd.Timestamp(a.date) if a.date else pd.Timestamp.today().normalize()
+def write_page(private, asof, log=None):
+    """Score the week ending `asof` and save the full page. Returns (full page, phone version, path of the page)."""
+    log = Path(log) if log else private / "trade_log.csv"
+    cfg = json.loads((private / "config.json").read_text()) if (private / "config.json").exists() else {}
     if not log.exists():
         sys.exit(f"No trade log at {log}. Copy engine/trade_log_template.csv there and add a row per trade.")
     trades = load_log(log)
@@ -233,10 +226,22 @@ def main(argv=None):
     out = private / "reports" / f"scoreboard_{asof:%Y-%m-%d}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
+    return text, phone_scoreboard(trades, cfg, asof), out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--private", default=str(BASE / "private"))
+    ap.add_argument("--log", help="trade log (default: <private>/trade_log.csv)")
+    ap.add_argument("--date", help="last day of the week to score (default: today)")
+    ap.add_argument("--no-telegram", action="store_true", help="don't send it to your Telegram bot")
+    a = ap.parse_args(argv)
+    asof = pd.Timestamp(a.date) if a.date else pd.Timestamp.today().normalize()
+    text, short, out = write_page(Path(a.private).expanduser(), asof, a.log)
     print(text)
     if not a.no_telegram and notify_telegram.configured():
         try:
-            notify_telegram.send(phone_scoreboard(trades, cfg, asof))
+            notify_telegram.send(short)
             print("(sent to Telegram)", file=sys.stderr)
         except Exception as e:
             print(f"(Telegram failed: {e})", file=sys.stderr)
