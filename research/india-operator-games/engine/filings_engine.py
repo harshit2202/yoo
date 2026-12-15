@@ -478,7 +478,7 @@ def classify(text, marquee):
 
 DEAL_COLS = ["symbol", "company", "issue_price", "instrument", "allottee_type", "marquee_names", "n_allottees",
              "pct_of_company", "upfront_pct", "board_date", "allotment_date", "conversion_deadline", "lockin_end",
-             "red_flags", "status", "last_event", "last_event_date", "link", "notes"]
+             "red_flags", "sebi_case", "status", "last_event", "last_event_date", "link", "notes"]
 
 
 def load_deals(path):
@@ -773,6 +773,10 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
     if deal.status == "lapsed":
         verdict = "EXIT / AVOID: the investors walked away and lost their money. Don't hold this stock."
         note = "investors walked away, warrants lapsed"
+    elif deal.sebi_case:                                    # RULEBOOK.md automatic skip: one is enough
+        verdict = (f"EXIT / AVOID: automatic skip, SEBI case ({deal.sebi_case}). Don't buy it. "
+                   "If you already hold it, sell at the next open.")
+        note = f"automatic skip, SEBI case: {deal.sebi_case}; if held, sell at the next open"
     elif math.isnan(price):
         verdict = "NEEDS INFO: open the filing and fill issue_price (and the other blanks) in deals.csv"
         note = "their price is missing in deals.csv"
@@ -813,7 +817,9 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
             note = f"{rs(close)} vs their {rs(price)}"
             plan = {"zone_hi": float(zone_hi), "stop": float(stop), "t1": float(t1), "t2": float(t2),
                     "qty": qty, "rupees": float(budget), "lockin_end": deal.lockin_end or ""}
-            steps = ["**How to execute (setup 3A):**",
+            steps = ["**Before buying, check the latest NSE filings** for a SEBI summons or investigation. If there is "
+                     "one, skip it and fill `sebi_case` in deals.csv.", "",
+                     "**How to execute (setup 3A):**",
                      f"1. Buy with a **LIMIT** order, product **Delivery/CNC** (not intraday), at or below "
                      f"**{rs(zone_hi)}** — today's {rs(close)} is fine.",
                      f"2. Size: at most a quarter of your Strategy 3 money in one stock → about **{qty} shares** "

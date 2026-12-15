@@ -93,6 +93,11 @@ python engine/filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --
   - `allotment_date`
   - `lockin_end`
   - any extra `red_flags`, separated by semicolons
+  - `sebi_case`: what SEBI has done and when, for example "summons to the company (2-Nov-2026)". Anything here makes
+    the stock an automatic skip. Leave it blank for ordinary tax or GST orders, and clear it if SEBI closes the case
+    with no action.
+- **The engine can't find SEBI cases by itself.** Companies file them under vague titles, so open the company's recent
+  NSE filings before any buy.
 - The engine keeps re-checking every open deal against the latest price each evening.
 
 ## Strategy 5 positions: your log

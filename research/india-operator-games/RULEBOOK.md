@@ -160,6 +160,10 @@ Then the result after costs.
 7. An auditor has resigned.
 8. The stock is under ASM or ESM, or in trade-for-trade.
 
+**Automatic skip:** SEBI is investigating the company, or has summoned the company, its promoters or its top managers.
+Skip the stock even if there are no other red flags. If we already hold it, sell at the next open.
+*(Added 15-Dec-2026, after the SEBI summons to Jet Freight. See [EXAMPLES.md](EXAMPLES.md).)*
+
 ### Examples (details and sources in [EXAMPLES.md](EXAMPLES.md), which also has a live watchlist of 2026 deals)
 
 | Stock | Setup | What happened | Lesson |

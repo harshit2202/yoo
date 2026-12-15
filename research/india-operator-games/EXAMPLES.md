@@ -211,7 +211,7 @@ acting.
 - **Jet Freight:**
   - Skip: two red flags. It has 55 allottees, and the warrants are 44.6% of the company after the issue (3.74 crore on
     4.64 crore existing shares).
-  - SEBI is also investigating it: summons to the company ([2-Nov-2026](https://nsearchives.nseindia.in/corporate/JETFREIGHT_06112026125821_Revised_Reg_30_Intimation_SEBI_Summon_Signed.pdf))
+  - SEBI is also investigating it, which is an automatic skip on its own: summons to the company ([2-Nov-2026](https://nsearchives.nseindia.in/corporate/JETFREIGHT_06112026125821_Revised_Reg_30_Intimation_SEBI_Summon_Signed.pdf))
     and to its MD and CFO ([26-Nov-2026](https://nsearchives.nseindia.in/corporate/JETFREIGHT_26112026181456_Reg_30_Intimation_SEBI_Summon_Signed.pdf)).
     The company says no violation has been alleged so far.
 - **Innomet:**

@@ -107,6 +107,8 @@ Run the engine the evening before each short day for the go / no-go card.
 
 - Red flags: none found
 
+**Before buying, check the latest NSE filings** for a SEBI summons or investigation. If there is one, skip it and fill `sebi_case` in deals.csv.
+
 **How to execute (setup 3A):**
 1. Buy with a **LIMIT** order, product **Delivery/CNC** (not intraday), at or below **₹254.71** — today's ₹225.30 is fine.
 2. Size: at most a quarter of your Strategy 3 money in one stock → about **16 shares** (₹3,750). In paper mode, write it in your log instead of buying.
@@ -122,6 +124,8 @@ Run the engine the evening before each short day for the go / no-go card.
 **Verdict: PAPER-TRADE IT: in the buy zone (₹748.10 on 11 Dec vs their ₹779.00)**
 
 - Red flags: none found
+
+**Before buying, check the latest NSE filings** for a SEBI summons or investigation. If there is one, skip it and fill `sebi_case` in deals.csv.
 
 **How to execute (setup 3A):**
 1. Buy with a **LIMIT** order, product **Delivery/CNC** (not intraday), at or below **₹856.90** — today's ₹748.10 is fine.

@@ -371,6 +371,44 @@ def test_s3_card_says_paid_only_after_the_issue(instrument, allotment_date, last
     assert never_says not in card
 
 
+def _clean_deal(**extra):
+    """A Strategy 3 deal with no red flags, in the buy zone at a close of ₹100."""
+    deal = pd.Series({c: "" for c in fe.DEAL_COLS})
+    for k, v in dict(symbol="X", issue_price="100", instrument="warrants", allottee_type="promoter", n_allottees="1",
+                     pct_of_company="5", upfront_pct="25", allotment_date="2026-11-05", status="open", **extra).items():
+        deal[k] = v
+    brief = []
+    card, verdict = fe.s3_card(deal, dict(fe.DEFAULTS), {"X": {"close": 100.0, "series": "EQ"}}, {}, pd.DataFrame(),
+                               pd.Timestamp("2026-12-15"), brief=brief)
+    return card, verdict, brief[0]
+
+
+def test_sebi_case_is_an_automatic_skip():
+    """RULEBOOK.md Strategy 3: a SEBI case skips the stock even with no other red flag; if held, sell next open."""
+    assert "sebi_case" in fe.DEAL_COLS
+    card, verdict, item = _clean_deal(sebi_case="summons to the company on 2-Nov-2026")
+    assert verdict.startswith("EXIT / AVOID: automatic skip") and "summons to the company on 2-Nov-2026" in verdict
+    assert "sell at the next open" in verdict and "How to execute" not in card
+    phone = {"items": [item]}
+    (live,) = rev.phone_messages(phone, pd.Timestamp("2026-12-16"), s3_live=True, only=(3,))
+    (paper,) = rev.phone_messages(phone, pd.Timestamp("2026-12-16"), only=(3,))
+    assert "🔴 **SELL X if you hold it**" in live and "summons to the company" in live
+    assert "⚪ Skip: X (" in paper and "PAPER BUY" not in paper
+
+
+def test_sebi_case_applies_before_the_price_is_known():
+    assert _clean_deal(sebi_case="investigation")[1].startswith("EXIT / AVOID")
+    deal = pd.Series({c: "" for c in fe.DEAL_COLS})
+    deal["symbol"], deal["sebi_case"] = "X", "investigation"
+    verdict = fe.s3_card(deal, dict(fe.DEFAULTS), {}, {}, pd.DataFrame(), pd.Timestamp("2026-12-15"))[1]
+    assert verdict.startswith("EXIT / AVOID: automatic skip")
+
+
+def test_no_sebi_case_keeps_the_buy_and_says_to_check():
+    card, verdict, _ = _clean_deal()
+    assert verdict.startswith("PAPER-TRADE IT") and "Before buying, check the latest NSE filings" in card
+
+
 def test_real_surveillance_and_band_change_layouts(tmp_path):
     reg = tmp_path / "REG1_IND111226.csv"
     reg.write_text("ScripCode,Symbol,Nse Exclusive,Status,Series,GSM,Long_Term_Additional_Surveillance_Measure "
