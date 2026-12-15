@@ -53,8 +53,8 @@ Setup: `pip install -r requirements.txt`.
 - **Strategy 3 watchlist** (`engine/deals.csv`):
   - Aequs and KIMS are in the buy zone (paper).
   - Piramal Finance is below its exit level.
-  - Jet Freight needs the issue size from its notice.
-  - Innomet and CP Capital need prices.
+  - Jet Freight: skip (55 allottees, 44.6% of the company, and a SEBI investigation).
+  - Innomet: skip (two red flags). CP Capital: paper trade.
 
 ## Local session log
 

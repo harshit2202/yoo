@@ -209,8 +209,11 @@ acting.
   - The thing to watch: do they still pay ₹2,110 to convert (a strong 3B signal, like Ind-Swift), or let the
     warrants lapse (exit signal)?
 - **Jet Freight:**
-  - ₹16.58 is just above the ₹16.20 stop.
-  - It has 55 allottees and a trade-for-trade history, which may be two flags. If so: skip.
+  - Skip: two red flags. It has 55 allottees, and the warrants are 44.6% of the company after the issue (3.74 crore on
+    4.64 crore existing shares).
+  - SEBI is also investigating it: summons to the company ([2-Nov-2026](https://nsearchives.nseindia.in/corporate/JETFREIGHT_06112026125821_Revised_Reg_30_Intimation_SEBI_Summon_Signed.pdf))
+    and to its MD and CFO ([26-Nov-2026](https://nsearchives.nseindia.in/corporate/JETFREIGHT_26112026181456_Reg_30_Intimation_SEBI_Summon_Signed.pdf)).
+    The company says no violation has been alleged so far.
 - **Innomet:**
   - It is already far above ₹210, so there is no 3A entry.
   - It is an SME stock with big trading lots.
@@ -229,8 +232,8 @@ confirm the allotment date in each filing.
 | Company | Conversion deadline |
 |---|---|
 | Jet Freight | about Dec-2027 |
-| KIMS | about Jan-2028 |
-| Piramal Finance | about Mar-2028 |
+| KIMS | 19-Feb-2028 (allotted 19-Aug-2026) |
+| Piramal Finance | 5-Apr-2028 (allotted 5-Oct-2026) |
 | Aequs | about May-2028 |
 | Innomet | about Apr-2028 |
 
