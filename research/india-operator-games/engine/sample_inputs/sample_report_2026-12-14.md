@@ -115,9 +115,9 @@ Run the engine the evening before each short day for the go / no-go card.
 5. Weekly: if they convert at or above the market price, hold (strong). If the warrants lapse, sell. Recount the red flags.
 
 ### KIMS — Krishna Institute of Medical Sciences Limited
-**Strategy 3: the promoters are taking warrants (approved, not yet allotted) at ₹779.00. Last filing: NEW DEAL on 2026-06-13.**
+**Strategy 3: the promoters are taking warrants (no allotment recorded yet) at ₹779.00. Last filing: NEW DEAL on 2026-06-13.**
 
-**In simple words:** the promoters agreed to pay ₹779.00 per share. They paid 25% now and must pay the rest by the 18-month deadline, or lose what they paid. So they want the price above ₹779.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
+**In simple words:** the promoters agreed to pay ₹779.00 per share. They pay 25% when the warrants are issued (no allotment recorded yet) and the rest within 18 months after that, or lose what they paid. Once they have paid, they want the price above ₹779.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
 
 **Verdict: PAPER-TRADE IT: in the buy zone (₹748.10 on 11 Dec vs their ₹779.00)**
 
@@ -131,9 +131,9 @@ Run the engine the evening before each short day for the go / no-go card.
 5. Weekly: if they convert at or above the market price, hold (strong). If the warrants lapse, sell. Recount the red flags.
 
 ### PIRAMALFIN — Piramal Finance Limited
-**Strategy 3: the promoters are taking warrants (approved, not yet allotted) at ₹2,110.00. Last filing: NEW DEAL on 2026-08-24.**
+**Strategy 3: the promoters are taking warrants (no allotment recorded yet) at ₹2,110.00. Last filing: NEW DEAL on 2026-08-24.**
 
-**In simple words:** the promoters agreed to pay ₹2,110.00 per share. They paid 25% now and must pay the rest by the 18-month deadline, or lose what they paid. So they want the price above ₹2,110.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
+**In simple words:** the promoters agreed to pay ₹2,110.00 per share. They pay 25% when the warrants are issued (no allotment recorded yet) and the rest within 18 months after that, or lose what they paid. Once they have paid, they want the price above ₹2,110.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
 
 **Verdict: NO TRADE: the stock (₹1,801.70 on 11 Dec) is 15% below their price, past the exit level ₹1,899.00. Watch: if they still pay ₹2,110.00 to convert, that's a strong signal; if they let it lapse, avoid.**
 
@@ -161,9 +161,9 @@ Filing: https://www.tijorialerts.com/company-updates/innomet-allots-1192-lakh-wa
 - Not known yet (read the EGM notice, fill deals.csv): size of the issue vs the company
 
 ### CPCAP — CP Capital Limited
-**Strategy 3: the promoters are taking warrants (approved, not yet allotted) at ₹152.00. Last filing: NEW DEAL on 2026-10-09.**
+**Strategy 3: the promoters are taking warrants (no allotment recorded yet) at ₹152.00. Last filing: NEW DEAL on 2026-10-09.**
 
-**In simple words:** the promoters agreed to pay ₹152.00 per share. They paid 25% now and must pay the rest by the 18-month deadline, or lose what they paid. So they want the price above ₹152.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
+**In simple words:** the promoters agreed to pay ₹152.00 per share. They pay 25% when the warrants are issued (no allotment recorded yet) and the rest within 18 months after that, or lose what they paid. Once they have paid, they want the price above ₹152.00. We use their price as a map: buy near it, exit if it breaks, step aside before they can sell.
 
 **Verdict: NEEDS PRICE: add a bhavcopy that includes this stock**
 

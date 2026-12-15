@@ -351,6 +351,26 @@ def test_surveillance_and_trade_for_trade_are_one_red_flag():
     assert _flags("EQ", []) == []
 
 
+@pytest.mark.parametrize("instrument, allotment_date, last_event, says, never_says", [
+    # no allotment recorded: nobody has paid yet
+    ("warrants", "", "NEW DEAL", ["are taking warrants (no allotment recorded yet)", "They pay 25% when"], "They paid"),
+    ("shares", "", "ALLOTMENT", ["are buying new shares (no allotment recorded yet)"], "bought new shares"),
+    # issued: they have paid
+    ("warrants", "2026-10-23", "ALLOTMENT", ["took warrants", "They paid 25% now"], "no allotment recorded"),
+    ("warrants", "", "CONVERSION", ["took warrants", "They paid 25% now"], "no allotment recorded"),
+    ("shares", "2026-10-30", "ALLOTMENT", ["bought new shares"], "no allotment recorded"),
+])
+def test_s3_card_says_paid_only_after_the_issue(instrument, allotment_date, last_event, says, never_says):
+    deal = pd.Series({c: "" for c in fe.DEAL_COLS})
+    deal.update(pd.Series({"symbol": "X", "issue_price": "152", "instrument": instrument, "allottee_type": "promoter",
+                           "upfront_pct": "25", "allotment_date": allotment_date, "last_event": last_event,
+                           "status": "open"}))
+    card, _ = fe.s3_card(deal, dict(fe.DEFAULTS), {}, {}, pd.DataFrame(), pd.Timestamp("2026-12-15"))
+    for text in says:
+        assert text in card
+    assert never_says not in card
+
+
 def test_real_surveillance_and_band_change_layouts(tmp_path):
     reg = tmp_path / "REG1_IND111226.csv"
     reg.write_text("ScripCode,Symbol,Nse Exclusive,Status,Series,GSM,Long_Term_Additional_Surveillance_Measure "

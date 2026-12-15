@@ -732,8 +732,13 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
                                  "non-promoter": "non-promoter investors", "mixed": "promoters and other investors"}.get(
         deal.allottee_type, "investors (read the notice to see who)")
     inst = deal.instrument or "shares"
-    took = ("took warrants" if deal.allotment_date else "are taking warrants (approved, not yet allotted)") \
-        if inst == "warrants" else "bought new shares"
+    # they pay at allotment; a conversion or a lapse proves the warrants were issued even if the date is blank
+    issued = bool(deal.allotment_date) or deal.last_event in ("CONVERSION", "LAPSE")
+    what = "warrants" if inst == "warrants" else "new shares"
+    if issued:
+        took = f"{'took' if inst == 'warrants' else 'bought'} {what}"
+    else:
+        took = f"are {'taking' if inst == 'warrants' else 'buying'} {what} (no allotment recorded yet)"
     head.append(f"**Strategy 3: {who} {took}"
                 f"{' at ' + rs(price) if not math.isnan(price) else ''}. Last filing: {deal.last_event or 'deal added'}"
                 f"{' on ' + deal.last_event_date if deal.last_event_date else ''}.**")
@@ -748,9 +753,15 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
                   "The people who knew the company best gave up on it. ")
     elif inst == "warrants":
         up = num(deal.upfront_pct)
-        simple += (f"They paid {'%g%%' % up if not math.isnan(up) else 'part (usually 25%)'} now and must pay the rest "
-                   f"by {deal.conversion_deadline or 'the 18-month deadline'}, or lose what they paid. "
-                   f"So they want the price above {rs(price)}. ")
+        part = "%g%%" % up if not math.isnan(up) else "part (usually 25%)"
+        if issued:
+            simple += (f"They paid {part} now and must pay the rest "
+                       f"by {deal.conversion_deadline or 'the 18-month deadline'}, or lose what they paid. "
+                       f"So they want the price above {rs(price)}. ")
+        else:
+            simple += (f"They pay {part} when the warrants are issued (no allotment recorded yet) and the rest "
+                       f"within 18 months after that, or lose what they paid. "
+                       f"Once they have paid, they want the price above {rs(price)}. ")
         if not math.isnan(up) and up >= 50:
             simple += "Paying 50% or more upfront is extra commitment. "
     if deal.status != "lapsed":
