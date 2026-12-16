@@ -83,3 +83,4 @@ Setup: `pip install -r requirements.txt`.
   trades as a small table (one message since 15-Dec, because three were too long). engine/autorun.py runs Mon–Fri on the user's Mac via launchd (user asked for 3 runs a day): 08:50
   morning check, 14:55 buy-back reminder (moved from 14:00 on 14-Dec), evening watcher 18:30–23:45 with a 19:30 download reminder.
   Since 15-Dec it also sends the Strategy 1 scoreboard every Saturday at 10:00 (user approved).
+  Since 16-Dec the 08:50 message covers Strategies 1, 3 and 5; it used to send only Strategy 1 and the user missed the rest.

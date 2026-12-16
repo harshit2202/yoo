@@ -6,8 +6,8 @@
     python engine/autorun.py uninstall   # remove it
 
 What each run does (Monday to Friday; NSE holidays from private/config.json are skipped):
-- morning   (default 08:50): refreshes Zerodha's intraday (MIS) list, re-checks today's trades and sends the
-              Strategy 1 message. Skipped if the Mac wakes up too late (after 09:10).
+- morning   (default 08:50): refreshes Zerodha's intraday (MIS) list, re-checks today's trades and sends
+              today's message for Strategies 1, 3 and 5. Skipped if the Mac wakes up too late (after 09:10).
 - afternoon (default 14:55): if there is a Strategy 1 trade today, a reminder to buy it back between 3:00 and
               3:18 pm and cancel the stop. If Strategy 5 has a buy or sell today, or you hold Strategy 5 positions
               (private/s5_log.csv), the orders for 3:20–3:29 pm and each position's 3:15 exit level.
@@ -162,8 +162,8 @@ def do_morning(private, cfg, now):
         send(private, f"**{today:%a %d %b} · morning check**\nThe routine failed (exit {code}). "
                       "Look at private/logs/autorun.log before trading.")
         return f"routine failed ({code})"
-    # overnight only Strategy 1 can change (the intraday list): one message
-    n = send(private, *rev.phone_messages(b, today, b.get("warnings", []), title="morning check", only=(1,)))
+    n = send(private, *rev.phone_messages(b, today, b.get("warnings", []), s3_live=cfg.get("s3_mode") == "live",
+                                          s5_on=cfg.get("s5_on", True), title="morning check"))
     return f"sent {n} message(s)"
 
 

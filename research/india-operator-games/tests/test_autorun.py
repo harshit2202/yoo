@@ -54,15 +54,30 @@ def test_morning_skips_when_late_or_holiday(tmp_path, monkeypatch):
     assert "too late" in (private / "logs" / "autorun.log").read_text()
 
 
-def test_morning_sends_only_strategy1(tmp_path, monkeypatch):
+def test_morning_sends_all_three_strategies(tmp_path, monkeypatch):
     s1 = {"strategy": 1, "symbol": "SPAL", "day": "T+1", "kind": "split", "ratio": 5.0, "ex_date": "11 Dec",
           "verdict": "TAKE IT", "bad": [], "unknown": [], "qty": 1, "close": None}
+    s3 = {"strategy": 3, "symbol": "S3CO", "verdict": "PAPER-TRADE IT", "note": "", "unknown": [], "qty": 5,
+          "issue_price": 100.0, "zone_hi": 110.0, "stop": 90.0}
     s5 = {"strategy": 5, "action": "sell", "symbol": "S5CO", "verdict": "SELL", "held": False, "why": "T−1"}
-    private, _, sent = setup(tmp_path, monkeypatch, {"session": "2026-12-14", "items": [s1, s5]})
+    private, _, sent = setup(tmp_path, monkeypatch, {"session": "2026-12-14", "items": [s1, s3, s5]})
     monkeypatch.setattr(ar, "run_routine", lambda *a, **k: 0)
     run(private, "morning", "2026-12-14 08:50")
     assert len(sent) == 1 and sent[0].startswith("**Mon 14 Dec · morning check**")
-    assert "S5CO" not in sent[0]
+    assert "SPAL" in sent[0] and "S3CO" in sent[0] and "S5CO" in sent[0]
+    assert "S3 · PAPER, log only" in sent[0]                # paper mode unless the config says live
+    cfg = json.loads((private / "config.json").read_text())
+    (private / "config.json").write_text(json.dumps({**cfg, "s3_mode": "live", "s5_on": False}))
+    run(private, "morning", "2026-12-14 08:50")
+    assert "S3 · BUY" in sent[1] and "S5" not in sent[1]
+
+
+def test_morning_says_so_when_a_strategy_has_no_trade(tmp_path, monkeypatch):
+    private, _, sent = setup(tmp_path, monkeypatch, {"session": "2026-12-14", "items": []})
+    monkeypatch.setattr(ar, "run_routine", lambda *a, **k: 0)
+    run(private, "morning", "2026-12-14 08:50")
+    line = next(ln for ln in sent[0].splitlines() if ln.startswith("**No trade:**"))
+    assert "S1" in line and "S3" in line and "S5" in line
 
 
 def test_evening_reminds_once_then_waits_for_files(tmp_path, monkeypatch):

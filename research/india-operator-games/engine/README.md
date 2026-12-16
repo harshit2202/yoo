@@ -159,8 +159,8 @@ python engine/autorun.py status       # what is scheduled, last log lines
 python engine/autorun.py uninstall
 ```
 Monday to Friday, NSE holidays skipped, results sent to your Telegram bot:
-- **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades and sends the Strategy 1 part
-  (only Strategy 1 can change overnight).
+- **08:50, morning check:** refreshes Zerodha's MIS list, re-checks today's trades and sends today's
+  message for Strategies 1, 3 and 5. A strategy with nothing to do is named on the "No trade" line.
 - **14:55, afternoon reminder:** on days with a Strategy 1 trade, buy back between 3:00 and 3:18 pm and cancel the
   stop. On days with a Strategy 5 buy or sell, or while you hold Strategy 5 positions, the orders for 3:20–3:29 pm
   and each position's 3:15 exit level. Small tables, like the evening message.
