@@ -90,6 +90,7 @@ def test_evening_reminds_once_then_waits_for_files(tmp_path, monkeypatch):
     f = dl / "CF-CA-equities.csv"                           # a corporate-actions download appears
     f.write_text((Path(__file__).parent / "fixtures" / "CF-CA-equities-28-11-2026-to-13-12-2026.csv").read_text())
     now = datetime.fromtimestamp(f.stat().st_mtime)
+    monkeypatch.setattr(ar, "is_session", lambda cfg, d: True)    # the file is dated today, which may be a weekend
     assert ar.pending_downloads(private, ar.load_cfg(private), now)
     assert "waiting" in ar.do_evening(private, ar.load_cfg(private), now)
 
@@ -145,12 +146,12 @@ LOG_HEAD = ("date,strategy,symbol,setup,T_plus,indicative_0907,sell_price,offici
             "official_close,qty,charges_rupees,result_pct,notes\n")
 
 
-def test_scoreboard_is_scheduled_once_a_week_on_saturday():
+def test_scoreboard_is_scheduled_once_a_week_on_monday():
     p = ar.plist_for("scoreboard", Path("/p"), {})
-    assert p["StartCalendarInterval"] == [{"Weekday": 6, "Hour": 10, "Minute": 0}]
+    assert p["StartCalendarInterval"] == [{"Weekday": 1, "Hour": 8, "Minute": 30}]
     assert p["ProgramArguments"][2] == "scoreboard"
     later = ar.plist_for("scoreboard", Path("/p"), {"schedule": {"scoreboard": "11:30"}})
-    assert later["StartCalendarInterval"] == [{"Weekday": 6, "Hour": 11, "Minute": 30}]
+    assert later["StartCalendarInterval"] == [{"Weekday": 1, "Hour": 11, "Minute": 30}]
 
 
 def test_install_status_and_uninstall_cover_every_run(tmp_path, monkeypatch, capsys):
@@ -162,26 +163,35 @@ def test_install_status_and_uninstall_cover_every_run(tmp_path, monkeypatch, cap
     ar.main(["install", "--private", str(private)])
     names = sorted(p.name.split(".")[-2] for p in (tmp_path / "agents").iterdir())
     assert names == ["afternoon", "evening", "morning", "scoreboard"]
-    assert "Saturday: scoreboard 10:00" in capsys.readouterr().out
+    assert "Monday: scoreboard 08:30" in capsys.readouterr().out
     ar.main(["status", "--private", str(private)])
     assert "scoreboard scheduled" in capsys.readouterr().out
     ar.main(["uninstall", "--private", str(private)])
     assert list((tmp_path / "agents").iterdir()) == []
 
 
-def test_saturday_scoreboard_sends_the_short_version(tmp_path, monkeypatch):
+def test_monday_scoreboard_scores_last_week(tmp_path, monkeypatch):
     private, _, sent = setup(tmp_path, monkeypatch)
     (private / "trade_log.csv").write_text(LOG_HEAD + "2026-12-14,S1,SPAL,split,2,100,99,100,98,96.96,96,1,0.5,,\n")
-    run(private, "scoreboard", "2026-12-19 10:00")
-    assert len(sent) == 1 and sent[0].startswith("**S1 scoreboard · week to 19 Dec**")
-    assert (private / "reports" / "scoreboard_2026-12-19.md").exists()
-    # the Mac slept through Saturday: still score the week that ended on Saturday
-    run(private, "scoreboard", "2026-12-21 09:00")
-    assert sent[1].startswith("**S1 scoreboard · week to 19 Dec**")
+    run(private, "scoreboard", "2026-12-21 08:30")
+    assert len(sent) == 1 and sent[0].startswith("**S1 scoreboard · week to 18 Dec**")
+    assert (private / "reports" / "scoreboard_2026-12-18.md").exists()
+    # the Mac slept through Monday: still score the week that ended on Friday
+    run(private, "scoreboard", "2026-12-22 09:00")
+    assert sent[1].startswith("**S1 scoreboard · week to 18 Dec**")
 
 
-def test_saturday_scoreboard_says_so_when_it_fails(tmp_path, monkeypatch):
+def test_scoreboard_never_sends_on_a_weekend(tmp_path, monkeypatch):
+    private, _, sent = setup(tmp_path, monkeypatch)
+    (private / "trade_log.csv").write_text(LOG_HEAD)
+    run(private, "scoreboard", "2026-12-19 10:00")                          # Saturday
+    run(private, "scoreboard", "2026-12-20 10:00")                          # Sunday
+    assert sent == []
+    assert "weekend" in (private / "logs" / "autorun.log").read_text()
+
+
+def test_scoreboard_says_so_when_it_fails(tmp_path, monkeypatch):
     private, _, sent = setup(tmp_path, monkeypatch)                          # no trade_log.csv at all
-    run(private, "scoreboard", "2026-12-19 10:00")
-    assert len(sent) == 1 and "scoreboard failed" in sent[0]
+    run(private, "scoreboard", "2026-12-21 08:30")
+    assert len(sent) == 1 and "weekly scoreboard failed" in sent[0]
     assert "No trade log" in (private / "logs" / "autorun.log").read_text()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the routine on its own, three times a trading day and once on Saturday, and send the result to your Telegram bot.
+"""Run the routine on its own, three times a trading day and once on Monday morning, and send the result to your Telegram bot.
 
     python engine/autorun.py install     # set up the Mac schedule (launchd, your user account only)
     python engine/autorun.py status      # show what is scheduled and the last log lines
@@ -16,13 +16,14 @@ What each run does (Monday to Friday; NSE holidays from private/config.json are 
               changing for 10 minutes) it runs the routine for the next session and sends one short
               message covering Strategies 1, 3 and 5.
               At the reminder time (default 19:30), if nothing has arrived yet, it sends the download steps.
-- scoreboard (Saturday, default 10:00, holiday or not): the week's Strategy 1 scoreboard from
-              private/trade_log.csv. If the Mac was asleep it runs on waking, still for the week to that Saturday.
+- scoreboard (Monday, default 08:30, holiday or not): last week's Strategy 1 scoreboard from
+              private/trade_log.csv. If the Mac was asleep it runs on waking, still for the week to that Friday.
+              Never sent on a Saturday or Sunday.
 
 NSE files still need your own clicks to download: NSE blocks scripts, and the rules say not to get around that.
 The Mac must be on and awake; a weekday run missed while it sleeps is skipped, not sent late.
 Times live in private/config.json under "schedule" (for example {"morning": "08:50", "afternoon": "14:55",
-"evening_reminder": "19:30", "scoreboard": "10:00"}); run `install` again after changing them. Logs: private/logs/autorun.log.
+"evening_reminder": "19:30", "scoreboard": "08:30"}); run `install` again after changing them. Logs: private/logs/autorun.log.
 """
 import argparse
 import json
@@ -48,7 +49,7 @@ import scoreboard as sb  # noqa: E402
 LABEL = "com.filings-engine.{}"
 AGENTS = Path.home() / "Library" / "LaunchAgents"
 DEFAULT_TIMES = {"morning": "08:50", "afternoon": "14:55", "evening_reminder": "19:30",
-                 "evening_from": "18:30", "evening_until": "23:45", "scoreboard": "10:00"}
+                 "evening_from": "18:30", "evening_until": "23:45", "scoreboard": "08:30"}
 MODES = ("morning", "afternoon", "evening", "scoreboard")
 LATEST = {"morning": "09:10", "afternoon": "15:18"}
 SETTLE_MINUTES = 10
@@ -279,11 +280,13 @@ def load_state_report(private):
 # ----------------------------------------------------------------------------------------------------------
 def do_scoreboard(private, cfg, now):
     today = pd.Timestamp(now.date())
-    saturday = today - pd.Timedelta(days=(today.weekday() - 5) % 7)      # a late run still scores that week
+    if today.weekday() >= 5:
+        return "weekend: not sent"
+    friday = today - pd.Timedelta(days=(today.weekday() - 4) % 7)        # a late run still scores that week
     try:
-        _, short, _ = sb.write_page(private, saturday)
+        _, short, _ = sb.write_page(private, friday)
     except (Exception, SystemExit) as e:
-        send(private, "**The Saturday scoreboard failed.** See private/logs/autorun.log.")
+        send(private, "**The weekly scoreboard failed.** See private/logs/autorun.log.")
         return f"failed: {e}"
     return f"sent {send(private, short)} message(s)"
 
@@ -296,7 +299,7 @@ def plist_for(mode, private, cfg):
         cal = [{"Weekday": d, "Hour": h, "Minute": m} for d in days]
     elif mode == "scoreboard":
         h, m = hm(t["scoreboard"])
-        cal = [{"Weekday": 6, "Hour": h, "Minute": m}]
+        cal = [{"Weekday": 1, "Hour": h, "Minute": m}]
     else:
         fh, fm = hm(t["evening_from"])
         uh, um = hm(t["evening_until"])
@@ -332,7 +335,7 @@ def install(private, cfg):
     t = times(cfg)
     print(f"Mon–Fri: morning {t['morning']}, afternoon {t['afternoon']}, evening {t['evening_from']}–"
           f"{t['evening_until']} (download reminder {t['evening_reminder']}). NSE holidays are skipped.")
-    print(f"Saturday: scoreboard {t['scoreboard']}.")
+    print(f"Monday: scoreboard {t['scoreboard']}.")
 
 
 def uninstall():
