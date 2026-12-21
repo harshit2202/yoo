@@ -54,6 +54,9 @@ python s5_edge_tests.py ../results/s5_edge_panel.csv ../results/s5_edge_output.t
 python s5_edge_rules.py ../results/s5_edge_panel.csv ../results/s5_edge_rules_output.txt        # simple rules with frozen cut-offs
 python s5_edge_stress.py ../results/s5_edge_panel.csv <day.parquet> ../results/s5_edge_stress_output.txt   # ratio bands, entry day, -15% exit, bootstrap
 python s5_rulebook_backtest.py ../results/s5_edge_panel.csv <day.parquet> ../results/s5_rulebook_backtest_output.txt   # Strategy 5 as in RULEBOOK.md: x6+, 33% per trade, max 3 open
+python s6_sme_prices.py CF-PREFIP.csv hfdata/subham symbols.csv work                           # SME prices for the S6 study (S6_FILING_DAY_STUDY.md)
+python s6_filing_day.py CF-PREFIP.csv day.parquet symbols.csv amfi/ ../results work/sme_day.parquet work/sme_symbols.csv   # one row per preferential issue, price path day -20..+80
+python s6_tables.py ../results/s6_events.csv day.parquet ../results/s6_output.txt main            # every S6 table; pass sme for SME
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

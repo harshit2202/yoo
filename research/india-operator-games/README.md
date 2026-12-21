@@ -45,6 +45,11 @@ weakened after Oct-2024 (see §2.6).*
    - **Strategy 5 edge search** ([S5_EDGE_STUDY.md](S5_EDGE_STUDY.md)): of 32 volume, indicator, price-action and
      market-mood features, only the split/bonus ratio held up out of sample. Events with 5× or more shares:
      +4.2% a trade since Oct-2024 (70% wins) vs +0.4% for smaller ratios; 2026 +3.1% vs −3.6%.
+   - **Strategy 6 study** ([S6_FILING_DAY_STUDY.md](S6_FILING_DAY_STUDY.md), 21-Dec-2026): buying every
+     preferential issue on the filing day and holding 1–10 days has no reliable edge. On 606 main-board deals
+     (May-2023 to Nov-2026), the 10-day average was +1.3% but the median −0.5%, and taking every signal (+83%)
+     trailed the Microcap 250 index (+121%). 1–2 day holds lose. No size bucket or other split held up, and
+     SME deals don't either.
    - **Strategy 5 added to [RULEBOOK.md](RULEBOOK.md)** (14-Dec-2026): ratio ×6 or more, buy at T−10 and sell at
      T−1, 33% per trade, at most 3 open, −15% exit. Backtest: +34% in 2025, +52% in 2026 to mid-Nov, worst fall −12%.
      The evening engine lists Strategy 5 buys and sells, and the 2:55 pm reminder covers its orders and exit levels.
