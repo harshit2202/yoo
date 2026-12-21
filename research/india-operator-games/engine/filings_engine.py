@@ -55,7 +55,10 @@ DEFAULTS = {
     "s5_min_ratio": 6,             # Strategy 5: share count must rise 6x or more
     "s5_min_value_cr": 0.1,        # Strategy 5: median traded value, Rs crore a day (Rs 10 lakh)
     "s5_max_pct_of_value": 0.05,   # Strategy 5: order at most 5% of the daily traded value
-    "s5_cost": 0.0025,             # Strategy 5: round-trip costs used for the kill switch
+    "s5_cost": 0.0025,
+    "legit_min_revenue_cr": 25,    # Strategy 3 legitimacy check: yearly revenue below this is not a real business
+    "legit_max_mcap_x_revenue": 100,  # ... nor a market cap above this many times the yearly revenue
+    "legit_max_pledge_pct": 50,    # ... nor promoters pledging more than this % of their shares             # Strategy 5: round-trip costs used for the kill switch
 }
 TICK_NOTE = "prices are approximate; your broker shows the exact circuit"
 
@@ -736,7 +739,49 @@ def red_flags(deal, bhav, surv, ann):
     return flags, unknown
 
 
-def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
+LEGIT_COLS = ["symbol", "company", "checked", "revenue_cr", "mcap_cr", "pledge_pct", "renamed", "auditor", "notes",
+              "source"]
+
+
+def load_legit(path):
+    """engine/legit.csv: one researched row per company for the Strategy 3 legitimacy check."""
+    if not path or not os.path.exists(path):
+        return {}
+    try:
+        d = pd.read_csv(path, dtype=str).fillna("")
+    except (pd.errors.ParserError, ValueError) as err:     # a typo in the hand-filled file mustn't stop the report
+        print(f"warning: {path}: can't read it ({err}); the legitimacy check is skipped", file=sys.stderr)
+        return {}
+    for c in LEGIT_COLS:
+        if c not in d.columns:
+            d[c] = ""
+    return {r["symbol"].strip(): r for r in d.to_dict("records") if r["symbol"].strip()}
+
+
+def legit_check(sym, legit, surv, cfg):
+    """-> (reasons the company fails, its researched row or None). Being under GSM needs no research: NSE uses it for
+    stocks whose price isn't backed by the business."""
+    fails = []
+    if any("GSM" in t for t in (surv.get(sym) or [])):
+        fails.append("under GSM (NSE: the price isn't backed by the business)")
+    row = legit.get(sym)
+    if not row or not row["checked"].strip():
+        return fails, None
+    rev, mcap, pledge = num(row["revenue_cr"]), num(row["mcap_cr"]), num(row["pledge_pct"])
+    if not math.isnan(rev) and rev < cfg["legit_min_revenue_cr"]:
+        fails.append(f"revenue only ₹{rev:g} cr a year")
+    elif not math.isnan(rev) and not math.isnan(mcap) and mcap / rev > cfg["legit_max_mcap_x_revenue"]:
+        fails.append(f"market cap {mcap / rev:.0f}× its revenue")
+    if not math.isnan(pledge) and pledge > cfg["legit_max_pledge_pct"]:
+        fails.append(f"promoters pledged {pledge:g}% of their shares")
+    if row["renamed"].strip():
+        fails.append(f"renamed with a new business ({row['renamed'].strip()})")
+    if row["auditor"].strip():
+        fails.append(row["auditor"].strip())
+    return fails, row
+
+
+def s3_card(deal, cfg, bhav, surv, ann, today, brief=None, legit=None):
     sym = deal.symbol
     price = num(deal.issue_price)
     bi = bhav.get(sym, {})
@@ -746,6 +791,9 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
     paper = cfg["s3_mode"] != "live"
     credible = bool(deal.marquee_names) or deal.allottee_type in ("promoter", "institution", "marquee")
     flags, unknown = red_flags(deal, bhav, surv, ann)
+    # legitimacy check (legit=None switches it off): failing it is an automatic skip, like a SEBI case
+    lfails, lrow = legit_check(sym, legit, surv, cfg) if legit is not None else ([], None)
+    lunknown = ["company legitimacy"] if legit is not None and lrow is None and not lfails else []
     head = [f"### {sym}{' — ' + deal.company if deal.company else ''}"]
     who = deal.marquee_names or {"promoter": "the promoters", "institution": "an institution",
                                  "non-promoter": "non-promoter investors", "mixed": "promoters and other investors"}.get(
@@ -796,6 +844,10 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
         verdict = (f"EXIT / AVOID: automatic skip, SEBI case ({deal.sebi_case}). Don't buy it. "
                    "If you already hold it, sell at the next open.")
         note = f"automatic skip, SEBI case: {deal.sebi_case}; if held, sell at the next open"
+    elif lfails:
+        verdict = (f"NOT LEGIT: fails the legitimacy check ({'; '.join(lfails)}). Don't buy it. "
+                   "If you already hold it, sell at the next open.")
+        note = "; ".join(lfails)
     elif math.isnan(price):
         verdict = "NEEDS INFO: open the filing and fill issue_price (and the other blanks) in deals.csv"
         note = "their price is missing in deals.csv"
@@ -828,8 +880,8 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
         elif r <= 1.10:
             tag = "PAPER-TRADE IT" if paper else "TAKE IT (small)"
             verdict = f"{tag}: in the buy zone ({rs(close)}{on} vs their {rs(price)})"
-            if unknown:
-                verdict += f". First fill the unknowns: {', '.join(unknown)}"
+            if unknown + lunknown:
+                verdict += f". First fill the unknowns: {', '.join(unknown + lunknown)}"
             budget = cfg["s3_sleeve_rupees"] * 0.25
             qty = int(budget // close)
             t1, t2 = close * 1.30, close * 1.50
@@ -864,7 +916,7 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
     out.append("")
     if brief is not None:
         brief.append({"strategy": 3, "symbol": sym, "verdict": verdict.split(":")[0], "flags": flags,
-                      "unknown": unknown, "close": None if math.isnan(close) else float(close),
+                      "unknown": unknown + lunknown, "close": None if math.isnan(close) else float(close),
                       "issue_price": None if math.isnan(price) else float(price), "note": note,
                       "who": deal.marquee_names or "", **plan})
     if deal.status == "lapsed":
@@ -875,6 +927,10 @@ def s3_card(deal, cfg, bhav, surv, ann, today, brief=None):
         out.append("- Not known yet (read the EGM notice, fill deals.csv): " + ", ".join(unknown))
     if not flags and not unknown:
         out.append("- Red flags: none found")
+    if lrow is not None and not lfails:
+        out.append(f"- Legitimacy: passed (checked {lrow['checked']})" + (f": {lrow['notes']}" if lrow["notes"] else ""))
+    elif lunknown:
+        out.append("- Legitimacy: not checked yet (research the company and fill engine/legit.csv)")
     if steps:
         out += [""] + steps
     return "\n".join(out) + "\n", verdict
@@ -1106,6 +1162,7 @@ def main():
     ap.add_argument("--amfi", help="AMFI's market-cap list (.xlsx or .csv) for Strategy 5's top-250 check")
     ap.add_argument("--s5-log", help="your Strategy 5 log (private/s5_log.csv) for positions and exit levels")
     ap.add_argument("--deals", default="deals.csv")
+    ap.add_argument("--legit", help="engine/legit.csv: researched rows for the Strategy 3 legitimacy check")
     ap.add_argument("--config")
     ap.add_argument("--today", help="date the files were downloaded (default: today)")
     ap.add_argument("--for", dest="for_date", help="session to prepare for (default: next trading day)")
@@ -1133,6 +1190,7 @@ def main():
     series_from = {s: ser for s, (ser, _) in changes.items() if ser}
     surv = load_surveillance(a.surveillance)
     deals = load_deals(a.deals)
+    legit = load_legit(a.legit) if a.legit else None
     amfi = load_amfi(a.amfi)
     s5log = load_s5_log(a.s5_log, cfg["s5_cost"])
 
@@ -1212,7 +1270,7 @@ def main():
         if d.status not in ("open", "lapsed", ""):
             continue
         card, v = s3_card(d, cfg, bhav, surv, ann if len(ann) else pd.DataFrame(columns=["symbol", "text"]), today,
-                          brief=brief)
+                          brief=brief, legit=legit)
         s3_cards.append(card)
         summary.append(f"- **S3 · {d.symbol}**: {v.split(':')[0]}")
 

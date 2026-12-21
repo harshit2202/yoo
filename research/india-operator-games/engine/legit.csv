@@ -1,0 +1,26 @@
+symbol,company,checked,revenue_cr,mcap_cr,pledge_pct,renamed,auditor,notes,source
+AEQUS,Aequs Limited,2026-12-21,1498,15989,25.4,,,no auditor resignation on NSE in the last 12 months,screener.in TTM; NSE announcements
+KIMS,Krishna Institute of Medical Sciences Limited,2026-12-21,4596,31696,,,,hospitals since 1973,screener.in TTM
+PIRAMALFIN,Piramal Finance Limited,2026-12-21,13357,43136,,,,,screener.in TTM
+JETFREIGHT,Jet Freight Logistics Limited,2026-12-21,538,82.4,,,,real logistics revenue; no auditor resignation on NSE in the last 12 months (the SEBI case still skips it),screener.in TTM; NSE announcements
+INNOMET,Innomet Advanced Materials Limited,2026-12-21,53.86,503,,,,no auditor resignation on NSE in the last 12 months,screener.in FY26; NSE announcements
+CPCAP,CP Capital Limited,2026-12-21,100,246,,,,renamed from Career Point Limited on 20-Mar-2025 but still in education (screener),screener.in TTM; NSE name-change list
+ATL,Allcargo Terminals Limited,2026-12-21,892,707,,,,,screener.in TTM
+MAXESTATES,Max Estates Limited,2026-12-21,204,9572,,,,property developer: revenue is lumpy (47x),screener.in TTM
+HILINFRA,Highway Infrastructure Limited,2026-12-21,922,585,,,,,screener.in TTM
+SWARAJ,Swaraj Suiting Limited,2026-12-21,775,1274,,,,no auditor resignation on NSE in the last 12 months,screener.in TTM; NSE announcements
+STYLEBAAZA,Baazar Style Retail Limited,2026-12-21,1897,5857,,,,,screener.in TTM
+YATHARTH,Yatharth Hospital & Trauma Care Services Limited,2026-12-21,1486,10746,,,,,screener.in TTM
+KAYA,Kaya Limited,2026-12-21,222,509,,,,,screener.in FY26
+UJJIVANSFB,Ujjivan Small Finance Bank Limited,2026-12-21,7809,10273,,,,,screener.in TTM
+ASTRAMICRO,Astra Microwave Products Limited,2026-12-21,1188,17551,,,,,screener.in TTM
+SHAH,Shah Metacorp Limited,2026-12-21,212,238,,,,renamed from Gyscoal Alloys on 3-Jul-2023; same stainless-steel business,screener.in TTM; NSE name-change list
+UPL,UPL Limited,2026-12-21,52645,42529,,,,,screener.in TTM
+VINCOFE,Vintage Coffee And Beverages Limited,2026-12-21,612,2140,25.5,,,,screener.in TTM
+DPABHUSHAN,D. P. Abhushan Limited,2026-12-21,4169,4620,,,,,screener.in TTM (standalone)
+AGASTYAEN,Agastya Energy and Infrastructure Limited,2026-12-21,176,220,,"was Sanginita Chemicals, a copper-chemicals maker, until 25-Sep-2026, now energy and infrastructure",,,screener.in FY26; NSE name-change list
+ORCHPHARMA,Orchid Pharma Limited,2026-12-21,1221,6502,,,,,screener.in TTM
+SHALPAINTS,Shalimar Paints Limited,2026-12-21,541,2114,,,,,screener.in TTM
+MUKKA,Mukka Proteins Limited,2026-12-21,2033,770,,,,,screener.in TTM
+SBC,SBC Exports Limited,2026-12-21,531,3962,41.6,,,,screener.in TTM
+TFL,Transwarranty Finance Limited,2026-12-21,12.29,63.4,47.2,,,,screener.in TTM

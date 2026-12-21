@@ -100,6 +100,22 @@ python engine/filings_engine.py --actions CF-CA.csv --announcements CF-AN.csv --
   NSE filings before any buy.
 - The engine keeps re-checking every open deal against the latest price each evening.
 
+**5. Strategy 3: the legitimacy check ([legit.csv](legit.csv)).** Is the company a real business? One row per company,
+researched once (screener.in for revenue, market cap and promoter pledges; NSE's "Changes in Company Names" list on
+*Securities available for trading*; NSE announcements for auditor resignations). The company fails, and the stock is
+skipped like a SEBI case, if any of these is true:
+- yearly revenue under ₹25 crore (`revenue_cr`);
+- market cap over 100 times its yearly revenue (`mcap_cr`);
+- promoters have pledged over 50% of their shares (`pledge_pct`);
+- it changed its name **and** its line of business in the last 3 years (`renamed`: describe it; leave it blank for a
+  rename within the same business);
+- the auditor resigned or refused a clean report in the last 2 years (`auditor`: describe it);
+- NSE has put it under GSM (read from the surveillance file, no research needed).
+
+Fill `checked` with the date you researched it. A company with no row shows "Legitimacy: not checked yet" and counts
+as an unknown. The Telegram message lists every company that fails as "🚫 S3 not legit". The thresholds are
+`legit_min_revenue_cr`, `legit_max_mcap_x_revenue` and `legit_max_pledge_pct` in the config.
+
 ## Strategy 5 positions: your log
 
 Copy [s5_log_template.csv](s5_log_template.csv) to `private/s5_log.csv`.

@@ -363,10 +363,12 @@ def s1_section(brief, sess, live=True):
 
 def s3_section(brief, sess, live=False):
     """Strategy 3 on the phone: one table of buys (or paper buys), then one line each for the rest."""
-    rows, first, checks, waits, sells, avoid, skipped = [], [], [], [], [], [], 0
+    rows, first, checks, waits, sells, avoid, skipped, notlegit = [], [], [], [], [], [], 0, []
     for b in (x for x in brief.get("items", []) if x["strategy"] == 3):
         v, sym, note = b["verdict"], b["symbol"], b.get("note", "")
-        if v.startswith(("TAKE IT", "PAPER")):
+        if v.startswith("NOT LEGIT"):
+            notlegit.append(f"{sym} ({note.split(';')[0].split(' (')[0]})")
+        elif v.startswith(("TAKE IT", "PAPER")):
             # round the buy limit down, never up (the small number guards against 856.9000000000001)
             rows.append([sym, b["qty"], f"{math.floor(b['zone_hi'] * 100 + 1e-6) / 100:.2f}", f"{b['stop']:.2f}"])
             if b["unknown"]:
@@ -392,6 +394,8 @@ def s3_section(brief, sess, live=False):
                    "Exit: sell next open after a close below it."] + first
     trades += sells + checks
     notes = []
+    if notlegit:
+        notes.append(f"🚫 S3 not legit{', sell if held' if live else ''}: " + ", ".join(notlegit))
     if waits:
         notes.append("S3 wait: " + ", ".join(waits))
     if avoid:
@@ -614,6 +618,7 @@ def main(argv=None):
         cmd += ["--amfi", str(amfi)]
     if s5_log.exists():
         cmd += ["--s5-log", str(s5_log)]
+    cmd += ["--legit", str(HERE / "legit.csv")]                 # Strategy 3 legitimacy check (researched rows)
     changes = band_changes_for(private, (band_day or today) - pd.Timedelta(days=7), sess)
     if changes:
         cmd += ["--band-changes"] + [str(p) for p in changes]

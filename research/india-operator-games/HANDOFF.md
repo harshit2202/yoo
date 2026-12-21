@@ -85,3 +85,14 @@ Setup: `pip install -r requirements.txt`.
   Since 15-Dec it also sends the Strategy 1 scoreboard once a week (user approved). On 19-Dec the user asked for nothing
   on Saturdays or Sundays, so it moved from Saturday 10:00 to Monday 08:30, scoring the week to the Friday before.
   Since 16-Dec the 08:50 message covers Strategies 1, 3 and 5; it used to send only Strategy 1 and the user missed the rest.
+
+**21-Dec-2026**
+- The user missed the CHOICEIN T+1 short: the 08:50 message used Tue 15 Dec's close (₹778.10, before the 1:1 bonus)
+  because the NSE files for 16–18 Dec were never downloaded, so every level was twice too high, and the corrected
+  levels came after 9:12. Fixed: a close from before the ex-date is now divided by the ratio and flagged on the phone.
+  The 16–18 Dec files were fetched through Chrome (All Reports → Archives, one date at a time).
+- The user asked for a legitimacy check on every Strategy 3 company, with failures named on Telegram: `engine/legit.csv`
+  (see engine/README.md, step 5). First pass on 21-Dec: AGASTYAEN (chemicals maker renamed to energy and
+  infrastructure, Sep-2026) and TFL (₹12 cr revenue) fail. NSE's announcement search only allows a 12-month range per
+  company, and only the auditor history of AEQUS, JETFREIGHT, INNOMET and SWARAJ was checked so far.
+- The RULEBOOK.md wording for the legitimacy check still needs the user's OK (Rule 4 of the handoff).

@@ -709,3 +709,65 @@ def test_close_on_or_after_the_ex_date_is_used_as_it_is():
     assert b["close"] == 390.75 and b["old_close"] is None and "÷" not in card
     (m,) = rev.phone_messages({"items": [b]}, pd.Timestamp("2026-12-21"), only=(1,))
     assert "Old close" not in m
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Strategy 3 legitimacy check (the user asked for it on 21-Dec-2026)
+LEGIT_HEAD = "symbol,company,checked,revenue_cr,mcap_cr,pledge_pct,renamed,auditor,notes,source\n"
+
+
+def _legit(tmp_path, *rows):
+    p = tmp_path / "legit.csv"
+    p.write_text(LEGIT_HEAD + "".join(r + "\n" for r in rows))
+    return fe.load_legit(p)
+
+
+def _legit_deal(legit, surv=None):
+    deal = pd.Series({c: "" for c in fe.DEAL_COLS})
+    for k, v in dict(symbol="X", issue_price="100", instrument="warrants", allottee_type="promoter", n_allottees="1",
+                     pct_of_company="5", upfront_pct="25", allotment_date="2026-11-05", status="open").items():
+        deal[k] = v
+    brief = []
+    card, verdict = fe.s3_card(deal, dict(fe.DEFAULTS), {"X": {"close": 100.0, "series": "EQ"}}, surv or {},
+                               pd.DataFrame(), pd.Timestamp("2026-12-21"), brief=brief, legit=legit)
+    return card, verdict, brief[0]
+
+
+@pytest.mark.parametrize("row, reason", [
+    ("X,Shell Ltd,2026-12-21,8,600,0,,,,", "revenue only ₹8 cr a year"),
+    ("X,Hot Story Ltd,2026-12-21,40,9000,0,,,,", "market cap 225× its revenue"),
+    ("X,Pledged Ltd,2026-12-21,500,900,72,,,,", "promoters pledged 72% of their shares"),
+    ("X,New Name Ltd,2026-12-21,500,900,0,was Old Trading Ltd until 2025; now semiconductors,,,",
+     "renamed with a new business (was Old Trading Ltd until 2025; now semiconductors)"),
+    ("X,Audit Ltd,2026-12-21,500,900,0,,auditor resigned 3-Mar-2026,,", "auditor resigned 3-Mar-2026"),
+])
+def test_failing_the_legitimacy_check_is_an_automatic_skip(tmp_path, row, reason):
+    card, verdict, item = _legit_deal(_legit(tmp_path, row))
+    assert verdict.startswith("NOT LEGIT") and reason in verdict and "How to execute" not in card
+    assert item["verdict"] == "NOT LEGIT" and reason in item["note"]
+
+
+def test_gsm_fails_the_legitimacy_check_without_research(tmp_path):
+    """NSE puts a stock under GSM when its price isn't backed by the business."""
+    verdict = _legit_deal(_legit(tmp_path, "X,Real Ltd,2026-12-21,500,900,0,,,,"), surv={"X": ["GSM"]})[1]
+    assert verdict.startswith("NOT LEGIT") and "under GSM" in verdict
+    assert _legit_deal({}, surv={"X": ["GSM"]})[1].startswith("NOT LEGIT")
+
+
+def test_a_real_business_passes_the_legitimacy_check(tmp_path):
+    card, verdict, item = _legit_deal(_legit(tmp_path, "X,Real Ltd,2026-12-21,500,900,10,,,,"))
+    assert verdict.startswith("PAPER-TRADE IT") and "Legitimacy: passed (checked 2026-12-21)" in card
+    assert item["unknown"] == []
+
+
+def test_an_unchecked_company_is_an_unknown_not_a_skip():
+    card, verdict, item = _legit_deal({})
+    assert verdict.startswith("PAPER-TRADE IT") and "company legitimacy" in item["unknown"]
+    assert _legit_deal(None)[2]["unknown"] == []                    # no legit file given: the check is off
+
+
+def test_phone_message_names_the_companies_that_fail_the_legitimacy_check(tmp_path):
+    legit = _legit(tmp_path, "X,Shell Ltd,2026-12-21,8,600,0,,,,")
+    item = _legit_deal(legit)[2]
+    (m,) = rev.phone_messages({"items": [item]}, pd.Timestamp("2026-12-22"), only=(3,))
+    assert "🚫 S3 not legit: X (revenue only ₹8 cr a year)" in m and "S3 skip" not in m
