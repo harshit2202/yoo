@@ -64,3 +64,26 @@ def test_shares_and_warrants_from_one_board_meeting_count_once(tmp_path):
     assert a["instrument"] == "both" and a["cat"] == "both"
     assert abs(a["amount_cr"] - 92.45) < 1e-9 and a["n_allottees"] == 11
     assert a["marquee"] and a["institution"] and a["upfront_min"] == 0.25
+
+
+def test_notice_entry_is_same_day_open_before_9am_else_next_day():
+    import s6_notice_day as nd
+    dates = pd.to_datetime(["2025-01-06", "2025-01-07", "2025-01-08"]).values
+    assert nd.entry_index(dates, pd.Timestamp("2025-01-07 08:30")) == 1
+    assert nd.entry_index(dates, pd.Timestamp("2025-01-07 10:15")) == 2
+    assert nd.entry_index(dates, pd.Timestamp("2025-01-05 19:00")) == 0   # Sunday notice: Monday open
+
+
+def test_notice_agenda_is_classified(tmp_path):
+    import s6_notice_day as nd
+    p = tmp_path / "bm.txt"
+    p.write_text("seg|symbol|isin|meeting_date|notice_time|purpose|desc\n"
+                 "equities|AAA|INE000A01011|10-Jan-2025|06-Jan-2025 18:00:00|Fund Raising|"
+                 "To consider issue of warrants on preferential basis\n"
+                 "equities|BBB|INE000B01011|10-Jan-2025|06-Jan-2025 18:00:00|Fund Raising|To consider fund raising\n"
+                 "sme|CCC|28040|10-Jan-2025|06-Jan-2025 18:00:00|Board Meeting Intimation|"
+                 "To consider allotment of shares upon conversion of warrants\n")
+    b = nd.load_notices(p)
+    assert b["agenda"].tolist() == ["names a preferential issue or warrants", "fund raising, method not named",
+                                    "allotment only"]
+    assert b["real_isin"].tolist() == [True, True, False]

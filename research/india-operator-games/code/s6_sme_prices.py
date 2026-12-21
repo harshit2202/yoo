@@ -1,11 +1,11 @@
 """Strategy 6 study: daily prices for SME stocks, which the Upstox mirror does not carry.
 
 Usage:
-    python s6_sme_prices.py <CF-PREFIP.csv> <bhavcopy_zip_dir> <symbols.csv> <out_dir>
+    python s6_sme_prices.py <CF-PREFIP.csv> <bhavcopy_zip_dir> <symbols.csv> <out_dir> [all-sme]
 
 Reads NSE daily bhavcopies (legacy and UDiFF formats; Hugging Face mirror Subham9126/bhavcopy,
 which runs to Mar-2026) and keeps the ISINs from the preferential issue list that have no price in
-the Upstox mirror. Writes, in the Upstox mirror's format, so s6_filing_day.py can read them:
+the Upstox mirror (with all-sme, also every SME stock, series SM and ST). Writes, in the Upstox mirror's format, so s6_filing_day.py can read them:
     <out_dir>/sme_day.parquet   symbol, timestamp (00:00 IST as UTC), open, high, low, close, volume
     <out_dir>/sme_symbols.csv   symbol, instrument_key (NSE_EQ|ISIN), type (series)
 Prices are raw: an event whose window holds a one-day fall of more than 40% (a bonus or split,
@@ -30,6 +30,7 @@ UDIFF = {"TradDt": "date", "ISIN": "isin", "TckrSymb": "symbol", "SctySrs": "ser
 
 def main():
     pref, zdir, syms, out = sys.argv[1:5]
+    all_sme = len(sys.argv) > 5 and sys.argv[5] == "all-sme"
     out = Path(out)
     d = pd.read_csv(pref)
     d.columns = [c.strip().strip("*").strip() for c in d.columns]
@@ -49,7 +50,10 @@ def main():
         if "isin" not in x.columns:
             continue
         x["isin"] = x["isin"].str.strip()
-        x = x[x["isin"].isin(want)]
+        keep = x["isin"].isin(want)
+        if all_sme:
+            keep |= x["series"].str.strip().isin(["SM", "ST"])
+        x = x[keep]
         if x.empty:
             continue
         x = x[["date", "isin", "symbol", "series", "open", "high", "low", "close", "volume"]].copy()

@@ -58,6 +58,7 @@ python s6_sme_prices.py CF-PREFIP.csv hfdata/subham symbols.csv work            
 python s6_deal_details.py s6_xbrl_rows.txt ../results/s6_deal_details.csv                         # deal details from the XBRL lines that s6_xbrl_reader.js reads in Chrome
 python s6_filing_day.py CF-PREFIP.csv day.parquet symbols.csv amfi/ ../results work/sme_day.parquet work/sme_symbols.csv --details ../results/s6_deal_details.csv   # one row per preferential issue, day 0 = real board date, price path day -20..+80
 python s6_tables.py ../results/s6_events.csv day.parquet ../results/s6_output.txt main            # every S6 table; pass sme for SME
+python s6_notice_day.py ../results/s6_events.csv ../results/s6_deal_details.csv ../results/s6_board_meeting_notices.txt day.parquet symbols.csv work/sme_all/sme_day.parquet work/sme_all/sme_symbols.csv ../results/s6_notice_output.txt   # buy on the board-meeting notice
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

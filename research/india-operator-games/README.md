@@ -49,8 +49,9 @@ weakened after Oct-2024 (see §2.6).*
      after its board approves a preferential issue and hold 1–10 days. Uses the real board date from all 877
      NSE deal files (NSE's PREF list date is the approval date, a median 49 days later). Main board: no edge
      (596 deals, 10-day median −0.7%; over ₹1,000 cr loses at every hold). SME: promising (116 deals, 10 days
-     +4.8% average and +3.0% median even with 1.5% costs, positive in 2023, 2024 and 2025), but not a rule
-     until deals that failed after the board meeting are checked.
+     +4.8% average and +3.0% median even with 1.5% costs, positive in 2023, 2024 and 2025); SME approvals that
+     never reached NSE's list did not fall afterwards (small check), but there is no live SME signal yet.
+     Buying on the board-meeting notice fails once all notices are counted, not only those that became deals.
    - **Strategy 5 added to [RULEBOOK.md](RULEBOOK.md)** (14-Dec-2026): ratio ×6 or more, buy at T−10 and sell at
      T−1, 33% per trade, at most 3 open, −15% exit. Backtest: +34% in 2025, +52% in 2026 to mid-Nov, worst fall −12%.
      The evening engine lists Strategy 5 buys and sells, and the 2:55 pm reminder covers its orders and exit levels.

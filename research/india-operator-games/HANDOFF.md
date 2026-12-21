@@ -105,6 +105,14 @@ Setup: `pip install -r requirements.txt`.
     877 per-deal XBRL files were read in Chrome with code/s6_xbrl_reader.js (one file every ~0.35 s), saved via
     a browser download to ~/Downloads/s6_xbrl_rows.txt, and turned into results/s6_deal_details.csv.
   - With real board dates: main board has no edge; SME looks strong (10-day median +3.0% with 1.5% costs).
-  - Next check before any SME rule: deals that failed after the board meeting (they never reach the PREF list),
-    using NSE's board-meeting announcements. The same feed is needed for live S6 signals and for testing an
-    entry on the board-meeting notice day.
+  - Board-meeting notices (all of NSE's, Jan-2023 to Dec-2026, main board and SME) were read in Chrome through the
+    page's own API (/api/corporate-board-meetings?index=equities|sme&from_date&to_date, one year per request) and
+    saved via a browser download. SME announcements (/api/corporate-announcements?index=sme, one month per
+    request) were read the same way; a second download from the same site was blocked by Chrome's
+    multiple-download prompt, so the filtered rows were read from the page instead. SME notices carry an NSE id,
+    not the ISIN, in the ISIN field.
+  - Notice-day entry fails once every notice is counted (main board +1.0%/−0.1% to the meeting; SME fails in
+    2025–26). Only 31 SME approvals could be found in announcement summaries; the 10 that never reached the PREF
+    list and have prices did not fall afterwards.
+  - A live SME S6 needs each SME "Outcome of Board Meeting" PDF read daily; the announcement summaries rarely
+    name the deal.

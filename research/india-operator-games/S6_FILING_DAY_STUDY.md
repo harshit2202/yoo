@@ -23,11 +23,16 @@ buying about seven weeks late looks like.
   is still +4.8% and +3.0%. It was positive in 2023, 2024 and 2025, in both the learning and the checking
   period, and stronger in thinly traded stocks, in deals priced below the market and in deals with more than
   15 buyers.
-- **Why "not yet":** the deal list only holds deals that went on to win NSE's approval. A deal whose share
-  price fell after the board meeting is more likely to be dropped, and dropped deals are missing here. That
-  could explain part of the SME gain. The check needs NSE's list of board-meeting outcomes, which includes the
-  deals that failed. The same list is also needed to trade S6 live, because the PREF list arrives about seven
-  weeks after the board meeting.
+- **Why "not yet":** the deal list only holds deals that went on to win NSE's approval, so deals dropped after
+  the board meeting are missing. A first check found 31 SME board approvals in NSE's announcements. 16 never
+  reached the deal list (a few are too recent or too old for it), but those did not fall afterwards (10 days:
+  +8.3% average, +2.5% median, 10 trades, vs +9.8% and +4.4% for the 13 that did). So dropped deals probably
+  don't explain the SME gain, but the check is small. Trading it live also needs the board's outcome on the day it is filed. The PREF list
+  arrives about seven weeks later, and NSE's announcement summaries for SME rarely name the deal.
+- **Buying on the board-meeting notice instead: no.** Companies announce the meeting about 3 trading days
+  ahead. For meetings that later became deals, buying on the notice looks great (+4.3% by the meeting day,
+  median +3.1%). But nobody knows that at the notice. Across all 3,150 fund-raising notices on the main
+  board, the same trade made +1.0% with a median of −0.1%. On SME it worked in 2023–24 and failed in 2025–26.
 - **Early vs late: you were right.** The gain sits in the first 5–10 trading days after the board meeting. On
   the SME board, buying at the board-day close and holding 10 days beat the market by +7.6%; buying 5 days
   later, +3.7%; 40 days later, −0.3%. Buying at NSE's approval date, about 7–8 weeks after the meeting, made
@@ -193,16 +198,50 @@ thinly traded (median ₹0.5 cr a day) with wide spreads, so the 1.5% round-trip
 These samples are small, and we tried many splits, so some of these will hold up by chance. Treat them as
 leads, not filters, until the survivorship check below is done.
 
+## Board-meeting notices and failed deals
+
+Companies must announce a board meeting and its purpose at least two working days before it. NSE's list of
+these notices (Corporate Filings → Board Meetings, main board and SME, Jan-2023 to Dec-2026) was read in
+Chrome on 21-Dec-2026, keeping the 7,896 notices whose purpose or agenda mentions fund raising, a preferential
+issue or warrants. Full tables: [results/s6_notice_output.txt](results/s6_notice_output.txt).
+
+**Buy at the open after the notice, sell at the close of the board-meeting day.** The notice comes a median 3
+trading days before the meeting.
+
+| Which notices | Main board | SME |
+|---|---|---|
+| Only meetings that later became a deal (hindsight) | +4.3% / +3.1% (451) | +4.0% / +2.5% (100) |
+| Every fund-raising notice: 2023–24 | +1.2% / +0.1% (1,511) | +2.9% / +2.4% (187) |
+| Every fund-raising notice: 2025–26 | +0.8% / −0.2% (1,644) | +1.4% / +0.2% (242) |
+| Every notice naming a preferential issue or warrants | +1.1% / +0.1% (277) | +3.3% / +2.7% (43) |
+| Notices that never became a deal | +0.4% / −0.4% (2,505)* | +0.6% / −0.1% (256)* |
+
+Average / median after costs (trades). *Agenda "fund raising, method not named".
+
+The pre-meeting run-up in the price path above belongs to the meetings that became deals. Across all notices
+it mostly disappears. Only 13% of the main board's fund-raising notices and 34% of SME's became a deal in the
+PREF list. Holding on to 10 days after the meeting doesn't rescue it: on SME, every notice made +10.3% (median
++6.2%) in 2023–24 but +1.8% (median −0.1%) in 2025–26, and less after real SME costs.
+
+**Failed deals on SME.** NSE's SME announcements (all 48 months, read in Chrome) were searched for board-meeting
+outcomes that mention a preferential issue or warrants. Only 31 distinct approvals could be found, because most
+announcement summaries don't name the deal. 16 of the 31 never reached the PREF list; 10 of those had prices to
+test (SME prices end in March 2026, and some of the 16 may still be waiting for approval). Bought at the next
+open and held 10 days:
+
+| | Approvals | Average | Median |
+|---|---|---|---|
+| Reached the PREF list | 13 | +9.8% | +4.4% |
+| Never reached it | 10 | +8.3% | +2.5% |
+| Never reached it, leaving out two before the list's dates | 8 | +11.5% | +13.0% |
+
+The dropped deals did not crash, so they probably don't explain the SME result. But ten trades is a small check.
+The list is in [results/s6_sme_approvals_check.csv](results/s6_sme_approvals_check.csv).
+
 ## Not tested yet
 
-- **Deals that failed.** This is the most important gap. The PREF list only holds deals that went on to apply
-  for and win NSE's in-principle approval. If a stock falls after the board meeting, its investors may walk
-  away and the deal never reaches the list. That would make every after-meeting result here look better than
-  it was, the SME result most of all. NSE's board-meeting announcements include the failed deals.
-- **Live signals.** The PREF list comes out about 49 days after the board meeting, too late to trade. A live
-  S6 needs the board-meeting outcome on the day it is filed, again from NSE's announcements.
-- **The board-meeting notice.** Companies announce the meeting and its purpose a few days before it. The
-  pre-meeting run-up (median +5.3% over days −5 to −1) suggests the notice day may be the better entry.
+- **A full list of SME board approvals.** The check above found only 31. Reading each SME "Outcome of Board
+  Meeting" PDF would give the full list, and is also what a live S6 would need each day.
 - **The exact filing time**, so that the board-day close entry is tested only where the outcome came out
   before 3:30 pm.
 - **Issue price timing.** The issue price used here is the one in NSE's application. It is usually stated in
@@ -228,7 +267,15 @@ leads, not filters, until the survivorship check below is done.
 - **One deal, one row:** shares and warrants approved at one board meeting are often two applications, and they
   count as one deal. One board date that fell after the approval date (a typo) was dropped. That leaves 841
   deals.
-- **Bias:** see "Deals that failed" above.
+- **Bias:** see "Failed deals on SME" above.
+- **Board-meeting notices:** NSE's board-meeting list, read in Chrome on 21-Dec-2026 (main board and SME,
+  meeting dates 1-Jan-2023 to 21-Dec-2026), kept to fund-raising, preferential or warrant notices:
+  [results/s6_board_meeting_notices.txt](results/s6_board_meeting_notices.txt). SME notices carry an NSE id
+  instead of the ISIN, so they match on the trading symbol. A notice matches a deal when the same company's
+  meeting is within 7 days of the board date. SME prices for every SME stock (not only those with deals) come
+  from the same bhavcopy mirror.
+- **SME announcements:** NSE's corporate announcements for SME, Jan-2023 to Dec-2026, read in Chrome on
+  21-Dec-2026 and kept to those mentioning a preferential issue or warrants (716).
 - **Prices:**
   - Main board: daily OHLCV adjusted for splits and bonuses, from a public Hugging Face mirror of Upstox
     candles (`Radha7/indian-stock-market-minute-data-backup`), up to 13-Nov-2026.
@@ -246,7 +293,8 @@ leads, not filters, until the survivorship check below is done.
 - **Code:**
   - [code/s6_xbrl_reader.js](code/s6_xbrl_reader.js) reads the XBRL files in your browser.
   - [code/s6_deal_details.py](code/s6_deal_details.py) turns its output into the details table.
-  - [code/s6_sme_prices.py](code/s6_sme_prices.py) builds the SME prices.
+  - [code/s6_sme_prices.py](code/s6_sme_prices.py) builds the SME prices (`all-sme` for every SME stock).
+  - [code/s6_notice_day.py](code/s6_notice_day.py) runs the notice-day tests.
   - [code/s6_filing_day.py](code/s6_filing_day.py) builds [results/s6_events.csv](results/s6_events.csv). It
     takes `--details` for the board dates and `--day0 approval` for the old approval-date version.
   - [code/s6_tables.py](code/s6_tables.py) writes every table to [results/s6_output.txt](results/s6_output.txt)
