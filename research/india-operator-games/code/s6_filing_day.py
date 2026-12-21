@@ -1,8 +1,9 @@
-"""Strategy 6 study: buy a stock when its preferential issue is first approved, hold 1-10 days.
+"""Strategy 6 study: buy a stock when its board approves a preferential issue, hold 1-10 days.
 
 Usage:
     python s6_filing_day.py <CF-PREFIP.csv> <day.parquet> <symbols.csv> <amfi_dir> <out_dir>
-                            [<sme_day.parquet> <sme_symbols.csv>]
+                            [<sme_day.parquet> <sme_symbols.csv>] [--details <details.csv>]
+                            [--day0 board|approval]
 
 Inputs:
     CF-PREFIP.csv  NSE "Preferential Issue (PREF) > In-Principle" list, downloaded from nseindia.com.
@@ -12,10 +13,13 @@ Inputs:
     symbols.csv    the same mirror's symbol list (maps ISIN to trading symbol).
     amfi_dir       AMFI half-yearly average market-cap lists, named YYYY-MM.xlsx (period end).
     sme_*          optional: SME prices from s6_sme_prices.py, in the same format.
+    details.csv    deal details from s6_deal_details.py (board date, buyers, price, instrument).
 
 Writes <out_dir>/s6_events.csv (one row per deal, with every return) and prints the tables.
 
-Day 0 is the board resolution date: the day the board approves the issue and files the outcome.
+Day 0 is the board resolution date from the deal's XBRL file (--day0 board, the default): the day
+the board approves the issue and files the outcome. The PREF list's own date column, labelled
+"BOARD RESOLUTION DATE", is really NSE's in-principle approval date; --day0 approval uses it.
 Two entries are tested:
     close0  buy at the close of day 0 (only possible when the filing comes out during market hours)
     open1   buy at the open of the next trading day (always possible, unless locked at upper circuit)
@@ -35,14 +39,49 @@ BUCKETS = [0, 100, 500, 1000, 10000, np.inf]
 BUCKET_NAMES = ["<100 cr", "100-500 cr", "500-1,000 cr", "1,000-10,000 cr", ">10,000 cr"]
 
 
-def load_deals(path):
+DETAILS = ["cat", "instrument", "issue_price", "amount_cr", "n_allottees", "institution", "corp_share",
+           "marquee", "swap", "upfront_min"]
+
+
+def load_deals(path, details=None, day0="board"):
     d = pd.read_csv(path)
     d.columns = [c.strip().strip("*").strip() for c in d.columns]
-    for c in ["SYMBOL", "COMPANY", "ISIN", "STAGE"]:
+    for c in ["SYMBOL", "COMPANY", "ISIN", "STAGE", "XBRL"]:
         d[c] = d[c].astype(str).str.strip()
-    d["day0"] = pd.to_datetime(d["BOARD RESOLUTION DATE"].str.strip(), format="%d-%b-%Y")
-    d = d.sort_values("day0").drop_duplicates(["ISIN", "day0"])
-    return d[["SYMBOL", "COMPANY", "ISIN", "day0", "XBRL"]].reset_index(drop=True)
+    d["approval"] = pd.to_datetime(d["BOARD RESOLUTION DATE"].str.strip(), format="%d-%b-%Y")
+    cols = ["SYMBOL", "COMPANY", "ISIN", "day0", "approval", "XBRL"]
+    if details:
+        x = pd.read_csv(details, parse_dates=["board"])
+        d = d.merge(x[["xbrl", "board"] + DETAILS], left_on="XBRL", right_on="xbrl", how="left")
+        cols += ["board"] + DETAILS
+        d.loc[d["board"] > d["approval"], "board"] = pd.NaT    # a board date after approval is a typo
+    if day0 == "board" and not details:
+        day0 = "approval"
+    d["day0"] = d["board"] if day0 == "board" else d["approval"]
+    n = len(d)
+    d = d.dropna(subset=["day0"]).sort_values(["day0", "approval"])
+    if details:
+        # one board meeting can file shares and warrants as two applications: count it once
+        def combine(g):
+            r = g.iloc[0].copy()
+            kinds = set(g["instrument"].dropna())
+            r["instrument"] = kinds.pop() if len(kinds) == 1 else ("both" if kinds else None)
+            cats = set(g["cat"].dropna())
+            r["cat"] = cats.pop() if len(cats) == 1 else ("both" if cats else None)
+            r["issue_price"] = g["issue_price"].min()
+            r["amount_cr"] = g["amount_cr"].sum(min_count=1)
+            r["n_allottees"] = g["n_allottees"].sum(min_count=1)
+            r["corp_share"] = g["corp_share"].mean()
+            r["upfront_min"] = g["upfront_min"].min()
+            for c in ["institution", "marquee", "swap"]:
+                r[c] = bool(g[c].fillna(False).astype(bool).any())
+            return r
+        multi = d.duplicated(["ISIN", "day0"], keep=False)
+        merged = [combine(g) for _, g in d[multi].groupby(["ISIN", "day0"])]
+        d = pd.concat([d[~multi], pd.DataFrame(merged)], ignore_index=True).sort_values("day0")
+    d = d.drop_duplicates(["ISIN", "day0"])
+    print(f"applications {n}, deals {len(d)} (day 0 = {day0} date)")
+    return d[cols].reset_index(drop=True)
 
 
 def load_prices(path, symbols):
@@ -75,10 +114,17 @@ def load_amfi(folder):
 
 
 def main():
-    pref, day, syms, amfi_dir, out_dir = sys.argv[1:6]
-    sme_day, sme_syms = (sys.argv[6], sys.argv[7]) if len(sys.argv) > 7 else (None, None)
+    args = sys.argv[1:]
+    opts = {}
+    for flag in ["--details", "--day0"]:
+        if flag in args:
+            i = args.index(flag)
+            opts[flag] = args[i + 1]
+            del args[i:i + 2]
+    pref, day, syms, amfi_dir, out_dir = args[:5]
+    sme_day, sme_syms = (args[5], args[6]) if len(args) > 6 else (None, None)
     out_dir = Path(out_dir)
-    deals = load_deals(pref)
+    deals = load_deals(pref, opts.get("--details"), opts.get("--day0", "board"))
 
     s = pd.read_csv(syms)
     if sme_syms:
@@ -118,8 +164,11 @@ def main():
             continue                                # missing data or a trading halt inside the window
         prev = g.iloc[i0 - 1]
         r = {"symbol": d.symbol, "company": d.COMPANY, "isin": d.ISIN, "day0": d.day0,
-             "series": d.type, "traded_day0": traded_day0, "xbrl": d.XBRL,
+             "approval": d.approval, "series": d.type, "traded_day0": traded_day0, "xbrl": d.XBRL,
              "close_prev": prev["close"]}
+        for c in DETAILS:
+            if hasattr(d, c):
+                r[c] = getattr(d, c)
         hist = g.iloc[max(0, i0 - 20):i0]
         r["adv_cr"] = float((hist["close"] * hist["volume"]).mean() / 1e7)
         r["runup_5d"] = prev["close"] / g["close"].iloc[i0 - 6] - 1
@@ -170,6 +219,12 @@ def main():
 
     ev = pd.DataFrame(rows)
     ev["bucket"] = pd.cut(ev["mcap_cr"], BUCKETS, labels=BUCKET_NAMES, right=False)
+    if "issue_price" in ev:
+        # issue price vs the last close before day 0; a later split or bonus (prices are adjusted)
+        # makes it implausible, so drop anything beyond +-60%
+        ev["premium"] = ev["issue_price"] / ev["close_prev"] - 1
+        ev.loc[ev["premium"].abs() > 0.6, "premium"] = np.nan
+        ev["size_pct"] = ev["amount_cr"] / ev["mcap_cr"] * 100
     ev["cost"] = COST + np.where(ev["adv_cr"] < 1, ILLIQ_COST, 0)
     for n in HOLDS:
         for e in ["close0", "open1"]:

@@ -1,47 +1,47 @@
-S6 study: 114 preferential issues, board dates 31-May-2023 to 27-Mar-2026, SME stocks with prices
+S6 study: 117 preferential issues, board dates 10-May-2023 to 21-Mar-2026, SME stocks with prices
 
 == Buy at the close of the board-meeting day (day 0); sell at the close N trading days after day 0; net of costs
      trades  avg %  median %  win %  avg without best 5 %
-1d    113.0   -0.4      -0.8   39.8                  -0.9
-2d    113.0    0.3      -0.5   44.2                  -0.4
-5d    112.0    0.3      -0.3   47.3                  -1.0
-7d    111.0    0.3      -1.0   44.1                  -0.9
-10d   111.0   -0.1      -0.8   45.9                  -1.2
+1d    117.0    1.3       1.4   67.5                   0.7
+2d    117.0    2.8       1.4   53.8                   1.7
+5d    116.0    4.9       2.8   59.5                   3.9
+7d    116.0    6.7       3.4   63.8                   5.2
+10d   116.0    7.6       5.7   64.7                   5.6
 -- market-adjusted (minus NIFTY MICROCAP250 over the same days)
      trades  avg %  median %  win %  avg without best 5 %
-1d    113.0    0.2      -0.5   44.2                  -0.3
-2d    113.0    1.0      -0.1   48.7                   0.3
-5d    112.0    0.7      -0.8   46.4                  -0.5
-7d    111.0    0.7      -0.8   45.0                  -0.5
-10d   111.0    0.3      -0.7   46.8                  -0.9
+1d    117.0    1.9       1.7   68.4                   1.3
+2d    117.0    3.2       2.5   60.7                   2.1
+5d    116.0    5.3       4.0   60.3                   4.2
+7d    116.0    6.8       4.1   65.5                   5.4
+10d   116.0    7.6       6.5   60.3                   5.7
 
 == Buy at the open of the next day (day 1); sell at the close N trading days after day 0; net of costs
      trades  avg %  median %  win %  avg without best 5 %
-1d    113.0   -0.1      -0.5   37.2                  -0.5
-2d    113.0    0.6       1.1   53.1                  -0.0
-5d    112.0    0.6       0.2   50.0                  -0.7
-7d    111.0    0.5      -0.2   47.7                  -0.6
-10d   111.0    0.2      -0.0   48.6                  -1.0
+1d    117.0   -0.3      -0.5   35.0                  -0.7
+2d    117.0    1.1       0.9   53.8                   0.3
+5d    116.0    3.2       1.6   56.0                   2.3
+7d    116.0    5.0       2.2   57.8                   3.7
+10d   116.0    5.9       4.0   61.2                   4.1
 -- market-adjusted (minus NIFTY MICROCAP250 over the same days)
      trades  avg %  median %  win %  avg without best 5 %
-1d    113.0    0.5       0.2   51.3                   0.1
-2d    113.0    1.3       0.9   56.6                   0.7
-5d    112.0    1.0      -0.0   50.0                  -0.1
-7d    111.0    0.9       0.4   52.3                  -0.2
-10d   111.0    0.5       0.3   51.4                  -0.6
+1d    117.0    0.3      -0.2   47.0                  -0.2
+2d    117.0    1.5       1.2   59.8                   0.7
+5d    116.0    3.6       2.9   57.8                   2.7
+7d    116.0    5.1       3.1   61.2                   3.9
+10d   116.0    5.9       2.7   62.1                   4.2
 
 == Buy at the close of day 1; sell at the close N trading days after day 0; net of costs
      trades  avg %  median %  win %  avg without best 5 %
-2d    113.0    0.2       0.1   50.4                  -0.2
-5d    112.0    0.3       0.1   50.9                  -0.7
-7d    111.0    0.3      -0.1   49.5                  -0.7
-10d   111.0   -0.1       1.0   52.3                  -1.1
+2d    117.0    0.9       0.8   54.7                   0.4
+5d    116.0    3.0       1.3   56.9                   2.2
+7d    116.0    4.7       2.1   58.6                   3.4
+10d   116.0    5.7       3.5   61.2                   3.8
 -- market-adjusted (minus NIFTY MICROCAP250 over the same days)
      trades  avg %  median %  win %  avg without best 5 %
-2d    113.0    0.8       0.6   58.4                   0.4
-5d    112.0    0.6       0.3   52.7                  -0.3
-7d    111.0    0.5      -0.6   48.6                  -0.4
-10d   111.0    0.1      -0.4   45.9                  -0.9
+2d    117.0    1.2       1.2   58.1                   0.7
+5d    116.0    3.3       0.7   57.8                   2.5
+7d    116.0    4.8       3.0   58.6                   3.5
+10d   116.0    5.6       2.6   60.3                   3.8
 
 == By company size, buy at the open of day 1, net of costs
 -- under 500 cr
@@ -81,145 +81,192 @@ S6 study: 114 preferential issues, board dates 31-May-2023 to 27-Mar-2026, SME s
 10d     0.0    NaN       NaN    NaN                   NaN
 -- size unknown
      trades  avg %  median %  win %  avg without best 5 %
-1d    113.0   -0.1      -0.5   37.2                  -0.5
-2d    113.0    0.6       1.1   53.1                  -0.0
-5d    112.0    0.6       0.2   50.0                  -0.7
-7d    111.0    0.5      -0.2   47.7                  -0.6
-10d   111.0    0.2      -0.0   48.6                  -1.0
+1d    117.0   -0.3      -0.5   35.0                  -0.7
+2d    117.0    1.1       0.9   53.8                   0.3
+5d    116.0    3.2       1.6   56.0                   2.3
+7d    116.0    5.0       2.2   57.8                   3.7
+10d   116.0    5.9       4.0   61.2                   4.1
 
 == By year, buy at the open of day 1, net of costs
 -- 2023
      trades  avg %  median %  win %  avg without best 5 %
-1d     12.0   -1.0      -0.7   25.0                   NaN
-2d     12.0   -1.5      -1.3   25.0                   NaN
-5d     12.0   -2.1      -4.2   41.7                   NaN
-7d     12.0   -3.7      -2.8   25.0                   NaN
-10d    12.0   -1.7      -2.7   16.7                   NaN
+1d     11.0    0.4      -0.5   45.5                   NaN
+2d     11.0    3.5       4.5   72.7                   NaN
+5d     11.0    9.3       6.8   90.9                   NaN
+7d     11.0   12.3       9.0   72.7                   NaN
+10d    11.0   14.9       6.5   81.8                   NaN
 -- 2024
      trades  avg %  median %  win %  avg without best 5 %
-1d     18.0    1.4       0.9   66.7                   NaN
-2d     18.0    3.0       1.6   77.8                   NaN
-5d     18.0    2.9       0.0   50.0                   NaN
-7d     18.0    2.0      -1.8   38.9                   NaN
-10d    18.0    1.0      -1.0   44.4                   NaN
+1d     27.0   -1.1      -0.8   22.2                  -2.8
+2d     27.0    1.7       1.5   55.6                  -1.1
+5d     27.0    6.1       2.2   59.3                   2.3
+7d     27.0    8.5      11.2   63.0                   3.8
+10d    27.0    7.5      10.6   63.0                   1.4
 -- 2025
      trades  avg %  median %  win %  avg without best 5 %
-1d     65.0   -0.2      -0.5   30.8                  -0.8
-2d     65.0    0.5       1.1   50.8                  -0.3
-5d     65.0    1.0       0.8   52.3                  -0.5
-7d     65.0    1.3       1.9   55.4                  -0.3
-10d    65.0    1.0       1.1   55.4                  -0.7
+1d     75.0    0.0      -0.5   37.3                  -0.5
+2d     75.0    0.7       0.3   50.7                  -0.3
+5d     75.0    1.4       0.2   50.7                  -0.1
+7d     75.0    2.7       1.2   54.7                   1.1
+10d    75.0    4.2       3.1   57.3                   2.0
 -- 2026
      trades  avg %  median %  win %  avg without best 5 %
-1d     18.0   -0.3      -0.5   38.9                   NaN
-2d     18.0   -0.1       0.8   55.6                   NaN
-5d     17.0   -1.7      -0.0   47.1                   NaN
-7d     16.0   -1.4      -0.8   43.8                   NaN
-10d    16.0   -2.5      -0.1   50.0                   NaN
+1d      4.0   -1.1      -0.1   50.0                   NaN
+2d      4.0   -1.7      -1.5   50.0                   NaN
+5d      3.0    1.3      -3.3   33.3                   NaN
+7d      3.0    2.1      -4.2   33.3                   NaN
+10d     3.0    2.7       1.5   66.7                   NaN
 
 == Early vs late: buy at the close of day K, hold 10 trading days, net of costs
         trades  avg %  median %  win %  avg without best 5 %
-day 0    111.0   -0.1      -0.8   45.9                  -1.2
-day 5    111.0   -0.6      -1.5   42.3                  -1.8
-day 10   108.0    0.5      -1.2   43.5                  -1.2
-day 20   104.0   -1.4      -3.0   34.6                  -2.8
-day 40    96.0    0.4      -0.4   45.8                  -0.8
-day 60    90.0   -0.2      -2.1   43.3                  -2.0
+day 0    116.0    7.6       5.7   64.7                   5.6
+day 5    115.0    3.4      -0.2   47.8                   1.5
+day 10   114.0    1.5      -0.3   48.2                  -0.3
+day 20   114.0    0.4      -0.2   49.1                  -0.8
+day 40   112.0   -0.7      -1.9   34.8                  -2.3
+day 60   109.0    1.3      -1.3   45.9                  -0.1
 -- market-adjusted
         trades  avg %  median %  win %  avg without best 5 %
-day 0    111.0    0.3      -0.7   46.8                  -0.9
-day 5    111.0    0.1      -0.3   47.7                  -1.0
-day 10   108.0    1.1      -0.3   47.2                  -0.4
-day 20   104.0   -0.5      -0.9   40.4                  -1.8
-day 40    96.0    0.5      -0.7   44.8                  -0.7
-day 60    90.0    0.4      -1.0   44.4                  -1.3
+day 0    116.0    7.6       6.5   60.3                   5.7
+day 5    115.0    3.7       0.7   52.2                   1.9
+day 10   114.0    2.0       0.2   51.8                   0.2
+day 20   114.0    1.4       1.3   54.4                   0.4
+day 40   112.0   -0.3      -2.2   38.4                  -1.8
+day 60   109.0    1.9       0.8   55.0                   0.6
 
 == Average price path, % vs the day 0 close
                          day -20  day -10  day -5  day -1  day 0  day 1  day 2  day 5  day 10  day 20  day 40  day 60  day 80
-average                      0.4      0.9    -0.2    -0.0    0.0    0.0    0.7    0.7     0.4     1.4     1.3     4.5     7.0
-median                       0.9      1.9     0.3     0.0    0.0   -0.5   -0.1    0.0    -0.3    -1.2    -4.5    -6.7    -8.4
-market-adjusted average     -0.0      0.6    -0.1    -0.0    0.0    0.2    1.0    0.7     0.3     1.3     0.5     2.5     4.0
+average                    -11.9     -9.0    -6.3    -1.3    0.0    1.7    3.2    5.3     8.0    10.8    13.6    14.3    18.0
+median                     -11.5     -7.1    -6.4    -0.9    0.0    1.9    1.7    3.3     6.1     6.2     9.8     6.3     6.2
+market-adjusted average    -11.5     -8.8    -6.3    -1.3    0.0    1.9    3.2    5.3     7.6    10.4    13.5    14.0    17.6
 
 == Which deals work? Buy at the open of day 1, hold 10 days, net of costs. Learn = 2023-24, check = 2025-26.
 -- 20-day move before
                     avg %                    median %                      trades              
 period      check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                          
-+5% to +20%          -0.8          -2.2          -0.4          -1.3            13             4
--5% to +5%           -0.1          -3.0          -1.0          -1.3            24             7
-fell >5%             -0.5           5.4           1.3           1.6            32            10
-up >20%               4.4          -3.0           3.3          -2.7            12             9
++5% to +20%           2.7          -2.4           1.5          -4.1            19             9
+-5% to +5%            5.4           7.9           3.1           9.9            17             6
+fell >5%              5.2          -0.4           1.8          -0.4            21             2
+up >20%               3.2          16.2           4.8          12.2            21            21
 -- day 1 opening gap
                      avg %                    median %                      trades              
 period       check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                           
-+0.5% to +2%           6.2          -2.3           7.3          -2.7            10             6
-above +2%             -1.8           1.1          -6.2          -3.5            15             5
-flat                  -1.4          -0.4           0.9          -0.4            21             2
-opens lower            0.5           0.4           0.7          -1.3            35            17
++0.5% to +2%           5.2           7.3           2.8          10.6            22             5
+above +2%              2.8          12.3           1.9          11.6            20            27
+flat                   2.8           0.4           4.1           0.4            19             1
+opens lower            5.7          -0.7           2.0          -4.1            17             5
 -- liquidity (avg daily value)
                  avg %                    median %                      trades              
 period   check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                       
-0.5-2 cr           1.9          -3.0           2.2          -4.3            26            12
-2-10 cr           -1.5          -3.9           1.8          -2.9            11             6
-<0.5 cr            0.0           6.2          -0.4          -0.0            43            11
->10 cr            -9.8         -11.7          -9.8         -11.7             1             1
+0.5-2 cr           3.4          10.9           3.0          10.9            24            16
+2-10 cr           -1.3          -2.4          -5.7          -3.1            13             6
+<0.5 cr            6.2          12.9           4.1           9.9            41            16
 -- series
                avg %                    median %                      trades              
 period check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                     
-SM              -0.3          -1.9           0.7          -2.7            69            24
-ST               3.6           7.1           2.3           3.3            12             6
+SM               3.0           9.6           1.9           8.5            66            34
+ST              10.2           9.6          13.8           9.6            12             4
 -- small-cap mood
                                avg %                    median %                      trades              
 period                 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                                     
-below                           -2.5          -4.5          -2.5          -3.5            57             3
-index above 50-day avg           6.9           0.4           6.6          -1.3            24            27
+below                            3.2          19.4           1.9          19.4            46             2
+index above 50-day avg           5.5           9.1           4.2           5.3            32            36
 -- share price
                    avg %                    median %                      trades              
 period     check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
 group                                                                                         
-<Rs 20               1.1           NaN           1.1           NaN             1             0
->Rs 500              0.4          -4.2           1.2          -5.8            14             6
-Rs 100-500           1.3          -2.2           1.5          -3.5            47            17
-Rs 20-100           -2.4           8.5           0.8           3.6            19             7
+<Rs 20              34.9           NaN          34.9           NaN             1             0
+>Rs 500             -1.9           3.0          -6.4           0.9            10             6
+Rs 100-500           3.8           7.8           4.1           8.5            47            24
+Rs 20-100            6.4          20.1           4.1          14.9            20             8
+-- buyers (NSE category)
+                     avg %                    median %                      trades              
+period       check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                           
+both                   5.0          14.5           4.1          11.8            47            20
+non-promoter           2.1           4.2          -1.7           3.8            21            18
+promoter               4.2           NaN           4.6           NaN            10             0
+-- instrument
+                 avg %                    median %                      trades              
+period   check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                       
+both               4.3           9.1           1.5          11.6            23             7
+other             21.2           NaN          21.2           NaN             1             0
+shares             5.8           2.2           5.1           0.4            16            17
+warrants           2.8          18.9           2.5          18.1            38            14
+-- issue price vs close before board day
+                       avg %                    median %                      trades              
+period         check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                             
+0-10% above              3.0           7.5          -1.6           1.4            14             7
+0-10% below              4.3           5.5           5.2           4.1            21            11
+over 10% above           3.0           0.4          -1.8           0.4            17             1
+over 10% below           5.7          13.2           5.9          11.6            22            19
+-- a fund or trust among buyers
+               avg %                    median %                      trades              
+period check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                     
+no               4.0          10.4           4.0           5.3            56            24
+yes              4.3           8.2          -0.9          11.3            22            14
+-- a well-known investor among buyers
+               avg %                    median %                      trades              
+period check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                     
+no               4.2          10.9           2.0          10.9            73            32
+yes              2.9           2.9           4.4          -1.0             5             6
+-- share swap (not cash)
+               avg %                    median %                      trades              
+period check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                     
+no               3.9          10.4           2.0          10.9            73            36
+yes              7.6          -4.7          11.9          -4.7             5             2
+-- number of buyers
+                avg %                    median %                      trades              
+period  check 2025-26 learn 2023-24 check 2025-26 learn 2023-24 check 2025-26 learn 2023-24
+group                                                                                      
+1-3               2.2          -3.9           1.5           0.4            21             3
+4-15              2.9           3.7           2.5           2.6            30            12
+over 15           6.9          14.4           7.1          12.2            27            23
 
 == Stop-loss and target on closing prices, buy at the open of day 1, net of costs
                   trades  avg %  median %  win %  avg without best 5 %
 hold stop target                                                      
-5    -    -          112    0.6       0.2   50.0                  -0.7
-10   -    -          111    0.2      -0.0   48.6                  -1.0
-5    0.05 -          112    0.6      -0.2   48.2                  -0.6
-10   0.05 -          112    0.2      -2.7   41.1                  -0.9
-5    0.08 -          112    0.6       0.2   50.0                  -0.6
-10   0.08 -          112    0.4      -0.6   46.4                  -0.7
-5    0.1  -          112    0.5       0.2   50.0                  -0.8
-10   0.1  -          111    0.2      -0.5   46.8                  -1.0
-5    -    0.1        113    0.2       0.3   50.4                  -0.5
-10   -    0.1        112   -0.1      -0.0   49.1                  -0.9
-5    -    0.15       113    0.5       0.3   50.4                  -0.4
-10   -    0.15       112    0.2      -0.0   49.1                  -0.7
+5    -    -          116    3.2       1.6   56.0                   2.3
+10   -    -          116    5.9       4.0   61.2                   4.1
+5    0.05 -          116    3.2       1.0   54.3                   2.3
+10   0.05 -          116    5.7       2.0   55.2                   4.0
+5    0.08 -          116    3.0       1.6   55.2                   2.1
+10   0.08 -          116    5.3       2.5   57.8                   3.5
+5    0.1  -          116    3.1       1.6   56.0                   2.2
+10   0.1  -          116    5.6       3.8   59.5                   3.8
+5    -    0.1        116    2.2       1.6   56.0                   1.5
+10   -    0.1        116    3.2       7.1   62.9                   2.6
+5    -    0.15       116    2.8       1.6   56.0                   2.0
+10   -    0.15       116    4.2       4.6   62.1                   3.5
 
 == Take every signal: buy at the open of day 1, equal slots, skip when all slots are full
 NIFTY MICROCAP250 over the same dates: total 121%, by year {2023: 60, 2024: 33, 2025: -11, 2026: 14}
-hold 5d, 3 slots: total 17%, worst drawdown -23%, 112 trades, by year {2023: -9, 2024: 17, 2025: 23, 2026: -8}
-hold 5d, 5 slots: total 11%, worst drawdown -14%, 112 trades, by year {2023: -5, 2024: 10, 2025: 14, 2026: -5}
-hold 5d, 10 slots: total 6%, worst drawdown -7%, 112 trades, by year {2023: -3, 2024: 5, 2025: 7, 2026: -2}
-hold 10d, 3 slots: total 8%, worst drawdown -26%, 94 trades, by year {2023: -9, 2024: 10, 2025: 21, 2026: -11}
-hold 10d, 5 slots: total 2%, worst drawdown -21%, 109 trades, by year {2023: -5, 2024: 5, 2025: 17, 2026: -12}
-hold 10d, 10 slots: total 1%, worst drawdown -11%, 111 trades, by year {2023: -3, 2024: 2, 2025: 8, 2026: -6}
+hold 5d, 3 slots: total 259%, worst drawdown -13%, 107 trades, by year {2023: 30, 2024: 76, 2025: 55, 2026: 1}
+hold 5d, 5 slots: total 106%, worst drawdown -8%, 116 trades, by year {2023: 17, 2024: 41, 2025: 23, 2026: 1}
+hold 5d, 10 slots: total 44%, worst drawdown -4%, 116 trades, by year {2023: 8, 2024: 19, 2025: 11, 2026: 0}
+hold 10d, 3 slots: total 397%, worst drawdown -11%, 90 trades, by year {2023: 51, 2024: 68, 2025: 90, 2026: 4}
+hold 10d, 5 slots: total 248%, worst drawdown -10%, 112 trades, by year {2023: 29, 2024: 48, 2025: 78, 2026: 2}
+hold 10d, 10 slots: total 95%, worst drawdown -5%, 116 trades, by year {2023: 14, 2024: 23, 2025: 39, 2026: 1}
 
-== Spread of 10-day results (open day 1): 15% made over +10%, 14% lost over 10%; all 111 trades together made 21 percentage points; the best 10 made 220
-   symbol       day0  ret_pct
-  PRITIKA 2023-08-03     35.0
- KODYTECH 2026-02-05     24.0
-  PRATHAM 2025-03-28     24.0
-SHREEOSFM 2024-08-14     22.0
-PHANTOMFX 2025-04-17     21.0
-    GPECO 2025-05-30     20.0
- DHARIWAL 2025-07-09     20.0
-  POLYSIL 2025-05-19     18.0
-    ZTECH 2025-02-28     18.0
-  KANDARP 2025-11-03     17.0
+== Spread of 10-day results (open day 1): 36% made over +10%, 11% lost over 10%; the best 10 trades are 56% of all profit
+  symbol       day0  ret_pct
+ PATTECH 2025-06-28     54.0
+ DESTINY 2024-09-02     54.0
+   LRRPL 2024-08-28     40.0
+ DYNAMIC 2023-08-24     40.0
+  SURANI 2023-05-10     38.0
+GOLDSTAR 2025-03-26     35.0
+RBMINFRA 2023-12-27     34.0
+     CPS 2025-10-11     32.0
+   SLONE 2024-11-11     28.0
+  SHIGAN 2023-07-26     27.0

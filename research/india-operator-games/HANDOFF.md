@@ -97,8 +97,14 @@ Setup: `pip install -r requirements.txt`.
   company, and only the auditor history of AEQUS, JETFREIGHT, INNOMET and SWARAJ was checked so far.
 - The RULEBOOK.md wording for the legitimacy check still needs the user's OK (Rule 4 of the handoff).
 - The user asked for "Strategy 6": buy on the preferential-issue filing day, hold 1/2/5/7/10 days, split by size.
-  Result in S6_FILING_DAY_STUDY.md: no reliable edge (main board and SME), so it is not in RULEBOOK.md.
+  Result in S6_FILING_DAY_STUDY.md. Not in RULEBOOK.md.
   - Deals came from NSE's PREF in-principle list, downloaded in Chrome (Corporate Filings → Preferential Issue,
     custom range 01-01-2023 to 21-12-2026; the date pickers accept clicks only, not typing).
-  - Not yet tested: buyer type, issue price and warrants vs shares, which come from the 877 per-deal XBRL files.
-    A script reading them in the user's Chrome was blocked by Claude's auto mode; it needs the user's go-ahead.
+  - The PREF list's "BOARD RESOLUTION DATE" column is really NSE's in-principle approval date (median 49 days
+    after the board meeting). The first S6 run (commit 088c48e) used it by mistake. With the user's go-ahead, all
+    877 per-deal XBRL files were read in Chrome with code/s6_xbrl_reader.js (one file every ~0.35 s), saved via
+    a browser download to ~/Downloads/s6_xbrl_rows.txt, and turned into results/s6_deal_details.csv.
+  - With real board dates: main board has no edge; SME looks strong (10-day median +3.0% with 1.5% costs).
+  - Next check before any SME rule: deals that failed after the board meeting (they never reach the PREF list),
+    using NSE's board-meeting announcements. The same feed is needed for live S6 signals and for testing an
+    entry on the board-meeting notice day.

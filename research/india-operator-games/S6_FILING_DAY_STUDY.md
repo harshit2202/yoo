@@ -5,166 +5,251 @@
 **The idea (21-Dec-2026):** buy a stock on the day its board approves a preferential issue, hold it for 1 to 10
 days and sell. The claim to test: an entry on the filing day makes money, and an entry months later doesn't.
 
+**Correction (21-Dec-2026, later the same day).** The first version of this study (commit 088c48e) used the
+date column in NSE's PREF list, which is labelled "BOARD RESOLUTION DATE". It is not the board date. It is
+NSE's in-principle approval date, a median 49 days after the board meeting. The real board date is in each
+deal's XBRL file, and all 877 files were read for this version. Everything below uses the real board date.
+The old results are kept in [results/s6_approval_output.txt](results/s6_approval_output.txt): they show what
+buying about seven weeks late looks like.
+
 ## Verdict
 
-**Don't trade it as a rule.** Buying every preferential issue on the filing day has no reliable edge:
-
-- **1–2 day holds lose.** The stock opens about +0.5% higher on average the next morning, then gives that
-  back. Buying at that open and selling 1 day later lost −0.6% on average; only 34% of trades made money.
-- **7–10 day holds make money on average but not in a typical trade.** The average 10-day trade made +1.3%
-  after costs. But the median trade lost −0.5%, fewer than half the trades won, and the best 10 trades of 599
-  made 56% of all the profit.
-- **Most of the gain is the small-cap market rising.** After taking out the NIFTY Microcap 250 index, the
-  average 10-day gain falls to +0.8% (median −0.8%). Taking every signal with 10 equal slots would have made
-  +83% from May-2023 to Nov-2026. The Microcap 250 index alone made +121%, with less risk.
-- **Size doesn't fix it.** No size bucket beats the others in both 2023–24 and 2025–26.
-- **SME stocks don't fix it either.** 111 SME deals averaged +0.2% over 10 days, with a 0% median.
-- **No other split held up.** We also split by the move before the filing, the next morning's gap,
-  liquidity, the T2T segment, the small-cap market's mood and the share price, and tested stop-losses and
-  profit targets. Only one split held up in both periods: stocks that had **fallen more than 5% in the 20
-  days before the filing**. Bought at the next open and held 10 days, they made +2.9% on average and +0.2% in
-  the median trade (175 trades), with a positive average in every year. That is weak and skewed, so at most a
-  paper trade.
-
-**Early vs late:** you were half right. What extra drift there is comes in the first 10 days. Bought at the
-filing-day close and held 10 days, the average market-adjusted gain was +1.3%. Bought 10 or more days later,
-it was about 0%. But "early" only beats "late" on the average; the median trade loses money either way.
+- **Main board: don't trade it.** Bought at the next open after the board meeting, the median trade loses at
+  every hold from 1 to 10 days. The 10-day average is +0.9%, but the best 10 trades of 596 made 75% of the
+  profit. Stocks over ₹1,000 cr lose at every hold. Of the 15 splits we tried, only one weak one held up in
+  both 2023–24 and 2025–26 with a positive median: the stock opens lower the next day.
+- **SME: promising, but not a rule yet.** 116 SME deals, bought at the next open and held 10 days, made +5.9%
+  on average and +4.0% in the median trade, and 61% won. With much higher costs (1.5% for the round trip) that
+  is still +4.8% and +3.0%. It was positive in 2023, 2024 and 2025, in both the learning and the checking
+  period, and stronger in thinly traded stocks, in deals priced below the market and in deals with more than
+  15 buyers.
+- **Why "not yet":** the deal list only holds deals that went on to win NSE's approval. A deal whose share
+  price fell after the board meeting is more likely to be dropped, and dropped deals are missing here. That
+  could explain part of the SME gain. The check needs NSE's list of board-meeting outcomes, which includes the
+  deals that failed. The same list is also needed to trade S6 live, because the PREF list arrives about seven
+  weeks after the board meeting.
+- **Early vs late: you were right.** The gain sits in the first 5–10 trading days after the board meeting. On
+  the SME board, buying at the board-day close and holding 10 days beat the market by +7.6%; buying 5 days
+  later, +3.7%; 40 days later, −0.3%. Buying at NSE's approval date, about 7–8 weeks after the meeting, made
+  +0.2% (SME) and +1.3% with a −0.5% median (main board).
 
 ## The numbers: main board
 
-606 preferential issues on NSE's main board with a board date from 17-May-2023 to 13-Nov-2026. Returns are
-after costs (0.25% for the round trip, plus 0.25% when the stock trades under ₹1 cr a day). "Day 0" is the
-board meeting date; "hold N days" means sell at the close N trading days after day 0.
+596 preferential issues on NSE's main board with a board date from 23-Mar-2023 to 14-Oct-2026. Returns are after
+costs (0.25% for the round trip, plus 0.25% when the stock trades under ₹1 cr a day). "Day 0" is the board
+meeting date; "hold N days" means sell at the close N trading days after day 0.
 
-**Buy at the open of the day after the filing (always possible):**
+**Buy at the open of the day after the board meeting (always possible):**
 
-| Hold | Trades | Average | Median | Won | Average without best 5 | Market-adjusted average |
-|---|---|---|---|---|---|---|
-| 1 day | 605 | −0.6% | −0.6% | 34% | −0.8% | −0.3% |
-| 2 days | 604 | −0.5% | −0.6% | 42% | −0.7% | −0.3% |
-| 5 days | 604 | +0.1% | −0.6% | 45% | −0.1% | 0.0% |
-| 7 days | 602 | +0.9% | −0.4% | 48% | +0.6% | +0.4% |
-| 10 days | 599 | +1.3% | −0.5% | 46% | +0.9% | +0.8% |
+| Hold | Average | Median | Won | Average without best 5 | Market-adjusted average |
+|---|---|---|---|---|---|
+| 1 day | −0.7% | −0.8% | 32% | −0.8% | −0.4% |
+| 2 days | −0.3% | −1.3% | 42% | −0.5% | 0.0% |
+| 5 days | −0.1% | −1.0% | 44% | −0.3% | −0.1% |
+| 7 days | +0.4% | −1.0% | 46% | 0.0% | 0.0% |
+| 10 days | +0.9% | −0.7% | 46% | +0.5% | +0.3% |
 
-**Buy at the close of the filing day** (only possible when the filing comes out during market hours, and most
-come out after 3:30 pm):
+**Buy at the close of the board-meeting day** (only possible when the outcome comes out during market hours;
+most come out after 3:30 pm):
 
 | Hold | Average | Median | Won | Market-adjusted average |
 |---|---|---|---|---|
-| 1 day | −0.1% | −0.3% | 45% | +0.2% |
-| 2 days | 0.0% | −0.4% | 45% | +0.2% |
-| 5 days | +0.7% | −0.3% | 47% | +0.5% |
-| 7 days | +1.4% | +0.2% | 51% | +1.0% |
-| 10 days | +1.9% | −0.1% | 50% | +1.3% |
+| 1 day | +0.8% | +0.2% | 52% | +1.1% |
+| 2 days | +1.2% | 0.0% | 50% | +1.4% |
+| 5 days | +1.4% | +0.1% | 50% | +1.4% |
+| 7 days | +1.8% | 0.0% | 50% | +1.5% |
+| 10 days | +2.4% | +0.4% | 53% | +1.8% |
 
-**By company size, buying at the next open (market cap at the filing):**
+The gap between the two tables is the next morning's opening jump: the stock opens +1.5% above the board-day
+close on average (median +1.1%). Whoever buys at that open pays for the news.
+
+**By company size, buying at the next open:**
 
 | Size | Trades | 1 day | 2 days | 5 days | 7 days | 10 days | 10-day median |
 |---|---|---|---|---|---|---|---|
-| under ₹500 cr | 181 | −1.0% | −1.0% | +0.2% | +0.9% | +2.3% | −0.4% |
-| ₹500–1,000 cr | 90 | −0.2% | 0.0% | −0.5% | 0.0% | +0.2% | −0.7% |
-| ₹1,000–10,000 cr | 246 | −0.7% | −0.4% | +0.4% | +1.2% | +1.0% | −0.7% |
-| over ₹10,000 cr | 66 | −0.3% | −0.8% | −0.8% | +0.1% | +0.4% | 0.0% |
-| **over ₹1,000 cr (all)** | 312 | −0.6% | −0.5% | +0.1% | +1.0% | +0.9% | −0.6% |
+| under ₹500 cr | 186 | −0.4% | +0.1% | +0.8% | +1.5% | +2.3% | +0.2% |
+| ₹500–1,000 cr | 83 | −0.7% | +0.1% | +0.2% | +0.5% | +1.3% | −1.6% |
+| ₹1,000–10,000 cr | 236 | −1.0% | −1.0% | −0.9% | −0.8% | −0.5% | −1.6% |
+| over ₹10,000 cr | 65 | −0.2% | 0.0% | +0.2% | +0.4% | +0.5% | −0.2% |
+| **over ₹1,000 cr (all)** | 301 | −0.9% | −0.8% | −0.7% | −0.5% | −0.3% | −1.0% |
 
-The under-₹500 cr bucket did best on average, but only in 2023–24 (+5.2% at 10 days). In 2025–26 it made +0.4%
-with a median of −1.6%.
+Under ₹500 cr did best, but only in 2023–24 (+4.5% at 10 days, median +1.9%). In 2025–26 it made +0.1% with a
+median of −0.9%.
 
 **By year, buying at the next open and holding 10 days:**
 
 | Year | Trades | Average | Median | Won | Microcap 250 index that year |
 |---|---|---|---|---|---|
-| 2023 (from May) | 89 | +2.7% | −0.2% | 48% | +60% |
-| 2024 | 179 | +2.3% | +0.8% | 54% | +33% |
-| 2025 | 171 | −0.2% | −2.0% | 39% | −11% |
-| 2026 (to Nov) | 160 | +1.2% | −0.7% | 43% | +14% |
+| 2023 (from March) | 114 | +3.1% | +0.8% | 53% | +60% |
+| 2024 | 189 | +0.9% | −1.0% | 44% | +33% |
+| 2025 | 162 | −0.5% | −1.8% | 41% | −11% |
+| 2026 (to October) | 131 | +0.8% | +0.1% | 50% | +14% |
 
 **Early vs late: buy at the close of day K and hold 10 trading days:**
 
 | Buy on | Average | Median | Market-adjusted average |
 |---|---|---|---|
-| day 0 (filing day) | +1.9% | −0.1% | +1.3% |
-| day 5 | +1.2% | −0.3% | +0.7% |
-| day 10 | +0.3% | −1.0% | 0.0% |
-| day 20 | −0.1% | −1.2% | −0.6% |
-| day 40 | +0.8% | −0.2% | +0.3% |
-| day 60 | +0.5% | −0.3% | +0.1% |
+| day 0 (board day) | +2.4% | +0.4% | +1.8% |
+| day 5 | +1.1% | 0.0% | +0.2% |
+| day 10 | +0.4% | −0.8% | +0.1% |
+| day 20 | +0.9% | −1.0% | +0.3% |
+| day 40 | +0.2% | −0.3% | +0.1% |
+| day 60 | +0.1% | −0.5% | −0.7% |
 
-**Average path around the filing (% vs the filing-day close):**
+**Average path around the board meeting (% vs the board-day close):**
 
-| | day −20 | day −5 | day 0 | day 1 | day 2 | day 5 | day 10 | day 20 | day 60 |
-|---|---|---|---|---|---|---|---|---|---|
-| Average | −1.2 | −0.3 | 0 | +0.2 | +0.3 | +1.0 | +2.2 | +2.9 | +6.5 |
-| Median | −0.3 | +0.2 | 0 | 0.0 | −0.1 | +0.1 | +0.2 | +0.2 | +0.8 |
-| Market-adjusted average | −0.3 | −0.2 | 0 | +0.2 | +0.2 | +0.5 | +1.3 | +1.4 | +1.3 |
+| | day −20 | day −10 | day −5 | day −1 | day 0 | day 1 | day 2 | day 5 | day 10 | day 20 | day 60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Average | −11.1 | −9.7 | −7.1 | −1.4 | 0 | +1.1 | +1.5 | +1.7 | +2.7 | +3.5 | +8.5 |
+| Median | −11.4 | −9.3 | −6.5 | −1.0 | 0 | +0.5 | +0.3 | +0.4 | +0.7 | +0.6 | +1.2 |
+| Market-adjusted average | −8.7 | −8.3 | −6.7 | −1.3 | 0 | +1.1 | +1.4 | +1.4 | +1.8 | +1.8 | +3.3 |
 
-There is no run-up before the filing and no jump on the filing day itself. The average climbs slowly afterwards
-while the median stays flat: a few stocks take off and most do nothing.
+**Most of the move comes before the board meeting.** The median stock rose 5.3% from the close of day −5 to the
+close of day −1, and 73% rose. Two reasons are possible: the company must announce the board meeting and its
+purpose at least two working days ahead, so the market may be reacting to that notice; or companies call these
+meetings when their share price is already rising. Telling them apart needs the notice dates (see "Not tested
+yet").
 
 **Taking every signal** (buy at the next open, equal slots, skip a signal when all slots are full):
 
-| Hold | Slots | Total, May-2023 to Nov-2026 | Worst drawdown | 2025 |
+| Hold | Slots | Total, Mar-2023 to Oct-2026 | Worst drawdown | 2025 |
 |---|---|---|---|---|
-| 10 days | 3 | +45% | −36% | −7% |
-| 10 days | 5 | +53% | −37% | −20% |
-| 10 days | 10 | +83% | −19% | −8% |
-| 5 days | 5 | −9% | −36% | −7% |
+| 10 days | 3 | +63% | −49% | −31% |
+| 10 days | 5 | +135% | −26% | −13% |
+| 10 days | 10 | +58% | −23% | −14% |
+| 5 days | 5 | −19% | −44% | −7% |
 | NIFTY Microcap 250, held | | +121% | | −11% |
 
-**Stop-losses and targets** (on closing prices) all made it worse. A −5% stop cut the 10-day average from +1.3%
-to +0.7%; a +10% target cut it to +0.8%.
+The total swings from +58% to +135% with the number of slots alone, which means it depends on luck in which
+trades got taken. None beat simply holding the index by enough to be worth the risk.
 
-**Which deals work?** (buy at the next open, hold 10 days; average / median)
+**Stop-losses and targets** (on closing prices) made it worse. A −5% stop cut the 10-day average from +0.9% to
++0.6% and the median from −0.7% to −4.0%.
+
+**Which deals work?** Bought at the next open, held 10 days; average / median (trades). "Holds up" means
+positive in both periods, median included.
 
 | Split | 2023–24 | 2025–26 | Holds up? |
 |---|---|---|---|
-| Fell >5% in the 20 days before | +3.6% / +0.8% | +2.5% / 0.0% | weakly |
-| Trades ₹0.5–2 cr a day | +3.7% / +1.5% | +3.1% / −0.5% | median fails in 2025–26 |
-| Opens lower the next day | +3.7% / +0.2% | +1.7% / −1.1% | no |
-| Under ₹500 cr | +5.2% / +3.6% | +0.4% / −1.6% | no |
-| T2T segment (BE) | −0.3% / −0.9% | +5.5% / +0.8% | no (small) |
-| Small-cap index above its 50-day average | +2.1% / +0.1% | +1.4% / −0.7% | no |
+| Opens lower the next morning | +1.7% / +0.6% (38) | +2.2% / +0.9% (68) | weakly; market-adjusted median −1.5% |
+| Deal over 30% of market cap | +7.7% / +11.0% (36) | +2.3% / −0.9% (43) | no, median fails |
+| More than 15 buyers | +2.8% / −0.3% (99) | +1.3% / −0.1% (57) | no |
+| A well-known investor among buyers | +1.6% / −0.8% (35) | +2.2% / −1.3% (35) | no |
+| Warrants | +1.6% / −0.5% (118) | +1.0% / −0.8% (112) | no |
+| Promoter buyers only | +1.4% / −0.1% (46) | +0.3% / +0.1% (87) | no |
+| Issue price more than 10% below the market | −0.2% / −2.1% (70) | +2.8% / −0.4% (57) | no |
+| Issue price more than 10% above the market | +4.8% / +3.2% (34) | −1.9% / −2.7% (56) | no |
+| Under ₹500 cr | +4.5% / +1.9% (94) | +0.1% / −0.9% (92) | no |
+| Fell more than 5% in the 20 days before | +8.0% / +5.0% (36) | −3.0% / −4.0% (56) | no, flips |
+| Share swap (paid in shares, not cash) | −1.1% / −0.3% (33) | −1.9% / −2.6% (52) | worse in both: avoid |
 
-## SME stocks
+The one split that held up in the first version (a fall of more than 5% before the filing) flips sign when the
+real board date is used. That shows how easily a split can look good by chance.
 
-111 SME deals (board dates 31-May-2023 to 27-Mar-2026; the SME price source ends there). Bought at the next
-open: +0.6% at 2 days (median +1.1%), +0.6% at 5 days, +0.2% at 10 days (median 0.0%). By year at 10 days:
-−1.7% (2023), +1.0% (2024), +1.0% (2025), −2.5% (2026). Taking every signal made +1% to +17% over three years.
-Real SME costs (wide spreads, lot sizes of ₹1–2 lakh) are higher than the 0.5% assumed here, so this is no
-better than the main board. Full tables: [results/s6_sme_output.txt](results/s6_sme_output.txt).
+## The numbers: SME
+
+117 SME deals (NSE Emerge, series SM and ST) with a board date from 10-May-2023 to 21-Mar-2026; the SME price
+source ends on 27-Mar-2026. AMFI's lists don't cover SME stocks, so there is no size split. SME stocks are
+thinly traded (median ₹0.5 cr a day) with wide spreads, so the 1.5% round-trip cost below is the one to trust.
+
+**Buy at the next open after the board meeting:**
+
+| Hold | Average | Median | Won | Average, 1.5% costs | Median, 1.5% costs | Market-adjusted average |
+|---|---|---|---|---|---|---|
+| 1 day | −0.3% | −0.5% | 35% | −1.3% | −1.5% | +0.3% |
+| 2 days | +1.1% | +0.9% | 54% | 0.0% | −0.1% | +1.5% |
+| 5 days | +3.2% | +1.6% | 56% | +2.1% | +0.4% | +3.6% |
+| 7 days | +5.0% | +2.2% | 58% | +3.9% | +1.2% | +5.1% |
+| 10 days | +5.9% | +4.0% | 61% | +4.8% | +3.0% | +5.9% |
+
+- **Board-day close, 10 days:** +7.6% average, +5.7% median, 65% won.
+- **By period, with 1.5% costs, 10 days:** 2023–24, 38 trades, +8.5% average, +7.4% median; 2025–26, 78 trades,
+  +3.0% average, +1.4% median (market-adjusted +4.9% and +2.6%). By year at normal costs: 2023 +14.9% (11
+  trades), 2024 +7.5% (27), 2025 +4.2% (75), 2026 +2.7% (3).
+- **Not a few lucky trades:** the average without the best 5 is +4.1%. 14% of trades lost more than 10%; the
+  worst lost 20% (with 1.5% costs). Leaving out the 32 trades where the stock was locked at its upper price band
+  or opened at its high on day 1 still gives +5.5% average and +4.0% median.
+- **Taking every signal, 1.5% costs, 10-day hold:** 3 slots +265% (worst drawdown −13%); 5 slots +175% (−12%).
+  The Microcap 250 index made +70% over the same dates.
+- **Early vs late (market-adjusted, hold 10 days):** buy at the board-day close +7.6%, day 5 +3.7%, day 10
+  +2.0%, day 20 +1.4%, day 40 −0.3%. Bought at NSE's approval date (a median 56 days after the meeting for SME),
+  the 10-day result was +0.2% average, 0.0% median.
+
+**SME splits, with 1.5% costs, 10 days; average / median (trades):**
+
+| Split | 2023–24 | 2025–26 |
+|---|---|---|
+| All deals | +8.5% / +7.4% (38) | +3.0% / +1.4% (78) |
+| Trades under ₹2 cr a day | +10.8% / +9.7% (32) | +4.1% / +3.0% (65) |
+| Trades over ₹2 cr a day | −3.7% / −4.4% (6) | −2.5% / −7.0% (13) |
+| Issue price below the close before the board day | +9.3% / +10.0% (30) | +3.9% / +4.2% (43) |
+| Issue price at or above it | +5.5% / +0.2% (8) | +2.0% / −2.8% (31) |
+| More than 15 buyers | +13.3% / +11.0% (23) | +5.8% / +5.9% (27) |
+| 15 buyers or fewer | +1.2% / +0.1% (15) | +1.6% / +0.8% (51) |
+| Under ₹2 cr a day and issue price below the market | +12.6% / +11.3% (24) | +5.8% / +6.2% (33) |
+| Warrants in the deal | +14.5% / +10.4% (21) | +2.3% / +0.8% (61) |
+| Shares only | +1.1% / −0.9% (17) | +4.7% / +4.1% (16) |
+
+These samples are small, and we tried many splits, so some of these will hold up by chance. Treat them as
+leads, not filters, until the survivorship check below is done.
 
 ## Not tested yet
 
-- **Who is buying, at what price, warrants or shares.** That is where Strategy 3's edge comes from (credible
-  investors, an issue price near the market). NSE has a detail file for each deal, but reading all 877 in your
-  Chrome was blocked by Claude's auto mode, so this study uses prices only.
-- **The exact filing time.** Without it, a filing-day entry can only be tested at the day-0 close, which
-  assumes the filing came out during market hours.
+- **Deals that failed.** This is the most important gap. The PREF list only holds deals that went on to apply
+  for and win NSE's in-principle approval. If a stock falls after the board meeting, its investors may walk
+  away and the deal never reaches the list. That would make every after-meeting result here look better than
+  it was, the SME result most of all. NSE's board-meeting announcements include the failed deals.
+- **Live signals.** The PREF list comes out about 49 days after the board meeting, too late to trade. A live
+  S6 needs the board-meeting outcome on the day it is filed, again from NSE's announcements.
+- **The board-meeting notice.** Companies announce the meeting and its purpose a few days before it. The
+  pre-meeting run-up (median +5.3% over days −5 to −1) suggests the notice day may be the better entry.
+- **The exact filing time**, so that the board-day close entry is tested only where the outcome came out
+  before 3:30 pm.
+- **Issue price timing.** The issue price used here is the one in NSE's application. It is usually stated in
+  the board outcome, but a company can revise it later.
 
 ## Data and method
 
 - **Deals:** NSE's "Preferential Issue (PREF) – In-Principle" list
   ([nseindia.com](https://www.nseindia.com/companies-listing/corporate-filings-PREF)), downloaded
-  21-Dec-2026: 877 applications, 862 deals after removing duplicates, with board dates from 17-May-2023 to
-  14-Dec-2026. Day 0 is the board resolution date.
-- **Bias:** the list only holds deals that went on to apply for NSE's approval. Deals dropped before applying
-  are missing, which may make the results look slightly better than they were.
+  21-Dec-2026: 877 applications.
+- **Deal details:** each application's XBRL file on nsearchives.nseindia.in, read one at a time in Chrome on
+  21-Dec-2026 with [code/s6_xbrl_reader.js](code/s6_xbrl_reader.js). 869 of 877 files had data. From each:
+  - the board resolution date;
+  - NSE's buyer category (promoter, non-promoter or both);
+  - shares or warrants;
+  - the lowest issue price;
+  - the deal size (number × price);
+  - the number of buyers;
+  - whether a fund or trust, or a well-known investor, is among them;
+  - whether it is paid in cash.
+
+  Saved as [results/s6_deal_details.csv](results/s6_deal_details.csv).
+- **One deal, one row:** shares and warrants approved at one board meeting are often two applications, and they
+  count as one deal. One board date that fell after the approval date (a typo) was dropped. That leaves 841
+  deals.
+- **Bias:** see "Deals that failed" above.
 - **Prices:**
   - Main board: daily OHLCV adjusted for splits and bonuses, from a public Hugging Face mirror of Upstox
     candles (`Radha7/indian-stock-market-minute-data-backup`), up to 13-Nov-2026.
   - SME and stocks the mirror lacks: raw NSE daily bhavcopies from the `Subham9126/bhavcopy` mirror, up to
     27-Mar-2026. 28-May to 7-Jun-2024 is missing there.
-  - Dropped events: no price around the filing; a one-day fall of more than 40% inside the window (a bonus,
+  - Dropped events: no price around the board date; a one-day fall of more than 40% inside the window (a bonus,
     split or demerger); or a gap of more than 10 days with no trades (a halt or missing data).
-  - Survivorship check: 9 main-board deals in stocks the Upstox mirror lacks (mostly delisted or suspended)
-    lost −2.4% on average over 10 days. They are included, but other dead stocks may still be missing.
 - **Company size:** AMFI's half-yearly average market-cap lists (Dec-2022 to Jun-2026; Jun-2024 has no Excel
-  file). We used the last list published before the filing, scaled by the price change since that list's
-  period. 22 main-board deals had no size. AMFI's lists don't cover SME stocks.
+  file). We used the last list published before the board date, scaled by the price change since that list's
+  period. 26 main-board deals had no size. AMFI's lists don't cover SME stocks.
+- **Issue price vs the market:** the issue price divided by the last close before the board date (adjusted
+  prices). Gaps of more than ±60% are dropped as a later split or bonus.
 - **Market adjustment:** minus the NIFTY Microcap 250 index's move over the same days.
 - **Learn and check periods:** board dates in 2023–24 vs 2025–26. A split counts only if it works in both.
 - **Code:**
+  - [code/s6_xbrl_reader.js](code/s6_xbrl_reader.js) reads the XBRL files in your browser.
+  - [code/s6_deal_details.py](code/s6_deal_details.py) turns its output into the details table.
   - [code/s6_sme_prices.py](code/s6_sme_prices.py) builds the SME prices.
-  - [code/s6_filing_day.py](code/s6_filing_day.py) builds [results/s6_events.csv](results/s6_events.csv).
+  - [code/s6_filing_day.py](code/s6_filing_day.py) builds [results/s6_events.csv](results/s6_events.csv). It
+    takes `--details` for the board dates and `--day0 approval` for the old approval-date version.
   - [code/s6_tables.py](code/s6_tables.py) writes every table to [results/s6_output.txt](results/s6_output.txt)
     (main board) and [results/s6_sme_output.txt](results/s6_sme_output.txt) (SME).
+  - The SME figures with 1.5% costs and the combined SME split come from the same events file with the cost
+    set to 1.5%.

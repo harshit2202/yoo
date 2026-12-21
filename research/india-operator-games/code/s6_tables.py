@@ -138,6 +138,21 @@ def main():
         "share price": pd.cut(ev["close_prev"], [0, 20, 100, 500, 1e9],
                               labels=["<Rs 20", "Rs 20-100", "Rs 100-500", ">Rs 500"]),
     }
+    if "cat" in ev:
+        yes_no = {True: "yes", False: "no"}
+        feats.update({
+            "buyers (NSE category)": ev["cat"],
+            "instrument": ev["instrument"],
+            "issue price vs close before board day": pd.cut(
+                ev["premium"], [-9, -0.1, 0, 0.1, 9],
+                labels=["over 10% below", "0-10% below", "0-10% above", "over 10% above"]),
+            "deal size, % of market cap": pd.cut(ev["size_pct"], [0, 5, 15, 30, 1e9],
+                                                 labels=["<5%", "5-15%", "15-30%", ">30%"]),
+            "a fund or trust among buyers": ev["institution"].map(yes_no),
+            "a well-known investor among buyers": ev["marquee"].map(yes_no),
+            "share swap (not cash)": ev["swap"].map(yes_no),
+            "number of buyers": pd.cut(ev["n_allottees"], [0, 3, 15, 1e9], labels=["1-3", "4-15", "over 15"]),
+        })
     say("\n== Which deals work? Buy at the open of day 1, hold 10 days, net of costs."
         " Learn = 2023-24, check = 2025-26.")
     for name, f in feats.items():
