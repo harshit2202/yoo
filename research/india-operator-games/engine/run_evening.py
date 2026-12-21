@@ -348,6 +348,9 @@ def s1_section(brief, sess, live=True):
                           ("Sell", f"LIMIT {b['sell']:.2f}" if c else "LIMIT, 1% below it"),
                           ("Stop", f"{b['stop']:.2f}, limit {b['stop_limit']:.2f}" if c else "4% above your sell"),
                           ("By 3:18", "buy back, cancel stop")])
+        if b.get("old_close"):
+            trades.append(f"⚠️ Old close ({b['old_close']}) ÷ {b['ratio']:g} for the {b['kind'].split('+')[0]}: "
+                          "check the 9:05 price")
         if c:
             trades.append(f"If it isn't {_rs(c)} at 9:05: sell 1% below, stop 4% above.")
     if skips:

@@ -579,6 +579,14 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
         band_txt, b = "no band (F&O)", None       # F&O stocks have no fixed band (Fyers F&O list)
     val = bi.get("value_cr", np.nan)
     close = bi.get("close", np.nan)
+    when = bi.get("date")
+    # A close from before the ex-date is the old, undivided price (21-Dec-2026: CHOICEIN's 1:1 bonus made every level
+    # twice too high), so divide it by the ratio until the newer bhavcopy arrives.
+    old_close = (when is not None and not pd.isna(when) and pd.Timestamp(when) < ev.ex_date
+                 and close and not math.isnan(close))
+    raw_close = close
+    if old_close:
+        close = close / ev.R
     checks, fails, unknown = [], [], []
     tags = {"ok": [], "bad": [], "unknown": []}         # short words for the phone summary
 
@@ -638,8 +646,12 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
     # numbers
     nums = []
     if close and not math.isnan(close):
-        when = bi.get("date")
-        nums.append(f"Previous close: **{rs(close)}**" + (f" (from {day(when)}; use the latest close)" if when is not None and not pd.isna(when) else ""))
+        if old_close:
+            nums.append(f"Previous close: **{rs(close)}** ({rs(raw_close)} on {pd.Timestamp(when):%a %d %b}, before the {kind}, "
+                        f"÷ {ev.R:g}; download the latest bhavcopy and check the 9:05 price)")
+        else:
+            nums.append(f"Previous close: **{rs(close)}**" + (f" (from {day(when)}; use the latest close)"
+                                                             if when is not None and not pd.isna(when) else ""))
         if b:
             uc = close * (1 + b)
             nums.append(f"Upper circuit: about **{rs(uc)}**. Skip if the 9:07 indicative price is above **{rs(uc / 1.05)}**")
@@ -660,7 +672,8 @@ def s1_card(ev, sess, which, cfg, bhav, bands, surv, slot_note, mis=None, fno=No
             "skip_above": float(close * (1 + b) / 1.05) if has_close and b else None,
             "fno": bool(band_txt and "f&o" in band_txt.lower()),
             "sell": float(close * 0.99) if has_close else None, "stop": float(close * 1.04) if has_close else None,
-            "stop_limit": float(close * 1.045) if has_close else None})
+            "stop_limit": float(close * 1.045) if has_close else None,
+            "old_close": f"{pd.Timestamp(when):%a %d %b}" if old_close else None})
     lines = [f"### {sym}{' — ' + ev.company if ev.company else ''}",
              f"**Strategy 1, {which} of a {ev.kind.replace('+', ' + ')} (1 share became {ev.R:g}). "
              f"Ex-date {day(t0)}; this trade is for {day(sess)}.**", "",

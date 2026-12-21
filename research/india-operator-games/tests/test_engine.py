@@ -678,3 +678,34 @@ def test_run_evening_files_amfi_and_reads_s5_log(tmp_path, capsys):
     report = (private / "reports" / "report_2026-12-14.md").read_text()
     assert "**Hold SPAL** (bought at ₹100.00): sell on Tue 29 Dec 2026 (T−1)" in report
     assert "No AMFI market-cap list" not in shown
+
+
+def _choicein(close, when):
+    """CHOICEIN's 1:1 bonus (ex-date Fri 18-Dec-2026), traded on T+1, with the newest close from `when`."""
+    ev = pd.Series(dict(symbol="CHOICEIN", company="Choice International Limited", kind="bonus", R=2.0,
+                        ex_date=pd.Timestamp("2026-12-18"), series="EQ"))
+    bhav = {"CHOICEIN": dict(close=close, date=pd.Timestamp(when), series="EQ", value_cr=78.9, sessions=20)}
+    brief = []
+    card, _ = fe.s1_card(ev, pd.Timestamp("2026-12-21"), "T+1 (first short day)", dict(fe.DEFAULTS, s1_stage=0),
+                         bhav, {"CHOICEIN": "20"}, {}, "", brief=brief)
+    return card, brief[0]
+
+
+def test_close_from_before_the_ex_date_is_divided_by_the_ratio():
+    """21-Dec-2026: the newest bhavcopy was from before CHOICEIN's 1:1 bonus, so every level was twice too high."""
+    card, b = _choicein(778.10, "2026-12-15")
+    assert b["close"] == pytest.approx(389.05)
+    assert b["sell"] == pytest.approx(385.16, abs=0.01) and b["stop"] == pytest.approx(404.61, abs=0.01)
+    assert b["skip_above"] == pytest.approx(389.05 * 1.2 / 1.05)
+    assert b["old_close"] == "Tue 15 Dec"
+    assert "Previous close: **₹389.05** (₹778.10 on Tue 15 Dec, before the bonus, ÷ 2" in card
+    (m,) = rev.phone_messages({"items": [b]}, pd.Timestamp("2026-12-21"), only=(1,))
+    assert "Sell     LIMIT 385.16" in m
+    assert "⚠️ Old close (Tue 15 Dec) ÷ 2 for the bonus: check the 9:05 price" in m
+
+
+def test_close_on_or_after_the_ex_date_is_used_as_it_is():
+    card, b = _choicein(390.75, "2026-12-18")
+    assert b["close"] == 390.75 and b["old_close"] is None and "÷" not in card
+    (m,) = rev.phone_messages({"items": [b]}, pd.Timestamp("2026-12-21"), only=(1,))
+    assert "Old close" not in m
