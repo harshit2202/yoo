@@ -107,7 +107,7 @@ by minute and the cover at 3:15 pm. Average per trade, last 3 years, before cost
 | 9:30 | +0.65% | +0.20% |
 | 10:00 | +0.42% | +0.08% |
 
-The result is real at the open and fades fast. One minute late costs a quarter of the split profit, and after 9:20 there
+The result is real at the open and fades fast. One minute late costs a quarter of the split profit before costs, and after 9:20 there
 is little left once costs are paid. Minute bars don't show how many shares were on offer, so only live fills can settle
 the last part.
 

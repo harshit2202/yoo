@@ -6,6 +6,7 @@ Usage: python s8_buybacks.py ../results/s8_buybacks.csv ../results/s8_ipo_2026.c
 s8_buybacks.csv   finished tender offers since Jan-2024: price, record date, share of tendered shares accepted from
                   small shareholders, day bought (last day to buy before the record date) and day the rest was sold.
                   Collected from ipoguru.in/past-buybacks, which reads each company's post-offer announcement.
+                  record_notice is when NSE published the record date (offers over Rs 150 cr only, used by s8_entries.py).
 s8_ipo_2026.csv   2026 mainboard IPOs: times subscribed and listing-day gain (chittorgarh.com report 98).
 Profits are after 0.4% costs and before tax.
 """

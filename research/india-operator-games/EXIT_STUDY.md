@@ -73,8 +73,8 @@ about twice as long.
 ## What this means
 
 - **Keep the exits in [RULEBOOK.md](RULEBOOK.md).**
-- **The entry matters more.** For Strategy 1, selling one minute after the open already costs a quarter of the split profit
-  ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), section 3).
+- **The entry matters more.** For Strategy 1, selling one minute after the open costs over a third of the profit after costs
+  ([ENTRY_STUDY.md](ENTRY_STUDY.md)).
 
 ## Limits
 
