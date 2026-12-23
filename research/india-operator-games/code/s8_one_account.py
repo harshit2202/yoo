@@ -112,7 +112,7 @@ def load_trades(day):
     s2 = s2.assign(name="2", adv=[adv2[a, P.days[i]] for a, i in zip(s2.sym, s2.i0)])
     c = ["name", "sym", "i0", "i1", "path", "net", "adv"]
     mix = lambda t: pd.concat([tag5(t)[c], s2[c]]).sort_values("i0", kind="stable")
-    return SimpleNamespace(P=P, notices=n, old5=old5, new5=new5, s1=s1, new1=new1, s2=s2, mix=mix)
+    return SimpleNamespace(P=P, E=E, notices=n, old5=old5, new5=new5, s1=s1, new1=new1, s2=s2, mix=mix)
 
 
 def main():

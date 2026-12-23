@@ -71,6 +71,8 @@ python s8_segments.py ../results/s8_table_S1.csv ../results/s8_table_S3.csv ../r
 python s8_follow_up.py day.parquet work/sme_all/sme_day.parquet ../results/s8_follow_up_output.txt   # finer cuts of the winners
 python s8_one_account.py day.parquet ../results/s8_one_account_output.txt   # the narrowed rules on one account
 python s8_why_2026.py day.parquet ../results/s8_why_2026_output.txt   # why 2026 made less, strategy by strategy
+python s8_minutes.py day.parquet work/s1_minutes.parquet   # 1-minute bars for every Strategy 1 day, fetched in parts
+python s8_exits.py day.parquet work/s1_minutes.parquet ../results/s8_exits_output.txt   # other stops, targets and exit times (EXIT_STUDY.md)
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 
