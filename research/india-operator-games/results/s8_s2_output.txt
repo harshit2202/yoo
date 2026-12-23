@@ -1,0 +1,33 @@
+# 2a, buyback tenders: 72 finished offers, 65 with a result, bought 2024-01-17 to 2026-11-23
+  checked against my own prices on 56 offers: typical difference 0.00 points, largest 0.0
+  money is tied up for 21 days; small holders had 36% accepted (typical); the returned shares moved -3.2% (typical); index over the same days +1.2%
+  every offer                                     65 offers, average  +2.7%, typical  +2.5%, won  68%, worst -9% | 2024:+0.8%(28) 2025:+9.8%(6) 2026:+3.0%(31)
+
+  known before you buy:
+  premium over your buying price under 10%        16 offers, average  +3.2%, typical  +3.0%, won  88%, worst -1% | 2024:+3.0%(6) 2025:+7.0%(1) 2026:+3.0%(9)
+  premium 10-20%                                  26 offers, average  +3.8%, typical  +5.6%, won  77%, worst -9% | 2024:+1.6%(12) 2025:+9.9%(1) 2026:+5.4%(13)
+  premium 20-35%                                  16 offers, average  +1.9%, typical  -0.8%, won  44%, worst -6% | 2024:-0.2%(6) 2025:+10.4%(4) 2026:-1.6%(6)
+  premium over 35%                               2 offers
+  offer under Rs 50 cr                            19 offers, average  +0.5%, typical  -1.0%, won  42%, worst -6% | 2024:-2.8%(7) 2025:+11.5%(1) 2026:+1.5%(11)
+  offer Rs 50-150 cr                              17 offers, average  +0.2%, typical  +0.4%, won  59%, worst -9% | 2024:-1.6%(9) 2026:+2.1%(8)
+  offer over Rs 150 cr                            29 offers, average  +5.6%, typical  +5.4%, won  90%, worst -2% | 2024:+4.7%(12) 2025:+9.4%(5) 2026:+4.8%(12)
+  offer over Rs 250 cr                            19 offers, average  +6.9%, typical  +6.1%, won  95%, worst -2% | 2024:+6.1%(7) 2025:+12.4%(3) 2026:+5.8%(9)
+  promoters also tender                           19 offers, average  +2.3%, typical  +2.5%, won  63%, worst -6% | 2024:+2.0%(8) 2025:+9.3%(2) 2026:+1.0%(9)
+  promoters stay out                              24 offers, average  +3.9%, typical  +5.3%, won  75%, worst -9% | 2024:-5.4%(1) 2025:+10.7%(2) 2026:+3.7%(21)
+  stock up over 5% in the last 20 days            36 offers, average  +1.9%, typical  +2.5%, won  67%, worst -9% | 2024:+0.8%(17) 2025:+11.5%(1) 2026:+2.3%(18)
+  stock not up over 5%                            24 offers, average  +4.2%, typical  +4.6%, won  71%, worst -5% | 2024:+0.9%(9) 2025:+9.4%(5) 2026:+4.5%(10)
+  over Rs 150 cr and premium over 10%             18 offers, average  +6.8%, typical  +7.1%, won  89%, worst -2% | 2024:+7.3%(5) 2025:+10.0%(4) 2026:+5.1%(9)
+  under Rs 150 cr and premium over 10%            26 offers, average  -0.3%, typical  -2.2%, won  42%, worst -9% | 2024:-2.2%(15) 2025:+11.5%(1) 2026:+1.5%(10)
+
+  known only afterwards:
+  under 20% accepted                              20 offers, average  -2.3%, typical  -3.3%, won  30%, worst -9% | 2024:-2.6%(13) 2025:+4.9%(2) 2026:-4.4%(5)
+  20-40% accepted                                 16 offers, average  +3.2%, typical  +3.0%, won  69%, worst -6% | 2024:+0.2%(6) 2025:+11.5%(1) 2026:+4.3%(9)
+  40% or more accepted                            29 offers, average  +5.8%, typical  +5.7%, won  93%, worst -2% | 2024:+6.1%(9) 2025:+12.4%(3) 2026:+4.4%(17)
+
+# 2b, mainboard IPO lottery: 128 IPOs opened in 2026, one Rs 15,000 application in each, sold at the listing open
+  chance of an allotment is taken as 1 / times subscribed; the real chance is a little better, because people who bid for many lots still get one
+  every IPO                                      128 | listing gain average +13.0%, typical  +5.6%, up  70% | retail typically 7x | worth Rs +67 an application, Rs +8,589 in all
+  big funds asked for 20x or more                 49 | listing gain average +31.9%, typical +26.0%, up  92% | retail typically 31x | worth Rs +214 an application, Rs +10,481 in all
+  5x to 20x                                       22 | listing gain average  +7.0%, typical  +6.8%, up  82% | retail typically 10x | worth Rs +113 an application, Rs +2,491 in all
+  under 5x                                        57 | listing gain average  -1.0%, typical  +0.0%, up  46% | retail typically 2x | worth Rs -77 an application, Rs -4,384 in all
+  under 5x, and retail under 1x                   19 | listing gain average  -0.0%, typical  +0.0%, up  47% | retail typically 0x | worth Rs -2 an application, Rs -29 in all

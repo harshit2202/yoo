@@ -1,0 +1,43 @@
+# Strategy 3 on NSE's preferential deals, bought 2023-04-12 to 2026-10-15, after costs
+
+## 3A, looking from the board meeting
+  main board, every deal                       438 trades, average  +3.4%, typical  -7.7%, won  33%, held  54 days, against index  +0.0% | 2023:+11.5%(77) 2024:+2.0%(143) 2025:-2.0%(118) 2026:+5.8%(100)
+  main board, rulebook (credible, < 2 red flags) 322 trades, average  +2.9%, typical  -8.3%, won  33%, held  55 days, against index  -0.2% | 2023:+11.3%(61) 2024:+2.5%(103) 2025:-3.5%(85) 2026:+3.9%(73)
+    a well-known investor                       39 trades, average  -1.9%, typical -13.0%, won  28%, held  67 days, against index  -3.0% | 2023:-2.5%(4) 2024:-1.1%(12) 2025:-8.4%(14) 2026:+7.5%(9)
+    a fund or institution                      150 trades, average  +1.3%, typical  -9.6%, won  31%, held  62 days, against index  -1.7% | 2023:+4.2%(26) 2024:+1.0%(55) 2025:-3.0%(42) 2026:+6.0%(27)
+    promoters only                             105 trades, average  +1.9%, typical  -7.1%, won  30%, held  53 days, against index  -1.4% | 2023:+10.8%(18) 2024:+8.3%(19) 2025:-4.4%(36) 2026:+0.1%(32)
+    2 or more red flags                         33 trades, average  +3.1%, typical  -7.7%, won  30%, held  56 days, against index  -0.3% | 2023:-9.3%(2) 2024:-0.3%(15) 2025:-1.1%(9) 2026:+19.5%(7)
+  SME, every deal                               78 trades, average  +0.3%, typical -10.5%, won  31%, held  46 days, against index  +3.5% | 2023:+20.0%(5) 2024:-15.8%(14) 2025:+2.7%(57) 2026:-2.8%(2)
+
+## 3A, looking from the NSE approval
+  main board, every deal                       350 trades, average  +2.0%, typical  -6.7%, won  30%, held  45 days, against index  -1.0% | 2023:+6.1%(49) 2024:+3.9%(107) 2025:-3.7%(103) 2026:+4.0%(91)
+  main board, rulebook (credible, < 2 red flags) 258 trades, average  +2.7%, typical  -6.2%, won  32%, held  46 days, against index  +0.1% | 2023:+4.9%(38) 2024:+6.2%(81) 2025:-3.4%(75) 2026:+4.1%(64)
+    a well-known investor                       36 trades, average  +4.3%, typical  -8.5%, won  33%, held  53 days, against index  +4.2% | 2023:-8.3%(3) 2024:+17.3%(9) 2025:-4.5%(14) 2026:+8.5%(10)
+    a fund or institution                      118 trades, average  +0.3%, typical  -9.4%, won  28%, held  54 days, against index  -2.2% | 2023:-7.0%(15) 2024:+3.0%(41) 2025:-3.1%(38) 2026:+5.6%(24)
+    promoters only                              90 trades, average  +3.9%, typical  -3.9%, won  36%, held  42 days, against index  +0.9% | 2023:+5.9%(13) 2024:+10.5%(19) 2025:-1.8%(25) 2026:+3.6%(33)
+    2 or more red flags                         33 trades, average  +3.2%, typical  -6.8%, won  30%, held  43 days, against index  +0.0% | 2023:+39.5%(1) 2024:-0.5%(13) 2025:-1.4%(10) 2026:+9.7%(9)
+  SME, every deal                               61 trades, average  -1.7%, typical  -9.6%, won  26%, held  38 days, against index  +0.6% | 2023:+13.0%(4) 2024:-17.9%(9) 2025:+0.9%(40) 2026:-3.8%(8)
+
+## 3A, looking from the allotment filed
+  main board, every deal                       218 trades, average  +2.2%, typical  -4.9%, won  32%, held  39 days, against index  -0.8% | 2023:+3.8%(27) 2024:+4.4%(64) 2025:-2.1%(79) 2026:+5.3%(48)
+  main board, rulebook (credible, < 2 red flags) 159 trades, average  +3.7%, typical  -4.3%, won  36%, held  41 days, against index  +0.5% | 2023:+3.0%(21) 2024:+7.9%(47) 2025:-0.7%(57) 2026:+5.7%(34)
+    a well-known investor                       31 trades, average  +3.4%, typical  -4.9%, won  39%, held  38 days, against index  +2.4% | 2023:-5.3%(3) 2024:+16.4%(7) 2025:-1.4%(14) 2026:+3.6%(7)
+    a fund or institution                       89 trades, average  +1.9%, typical  -4.9%, won  35%, held  43 days, against index  -1.0% | 2023:-5.5%(10) 2024:+3.7%(30) 2025:+0.3%(34) 2026:+7.0%(15)
+    promoters only                              42 trades, average  +1.6%, typical  -3.7%, won  29%, held  37 days, against index  -0.6% | 2023:+6.5%(7) 2024:-8.7%(3) 2025:-2.1%(17) 2026:+5.6%(15)
+    2 or more red flags                         20 trades, average  -1.5%, typical  -5.7%, won  25%, held  27 days, against index  -2.9% | 2024:-2.6%(8) 2025:-8.4%(6) 2026:+6.9%(6)
+  SME, every deal                               24 trades, average  -4.1%, typical -12.0%, won  21%, held  30 days, against index  -0.2% | 2024:-18.0%(4) 2025:+0.1%(18) 2026:-13.7%(2)
+
+  how the rulebook trades ended: open 14 (+7%), stop 168 (-12%), target 62 (+40%), time 14 (+2%)
+  rulebook test (median 60-day return above +5%): +2.2% on 238 trades
+
+## 3B, warrants converted (buy the day after the filing)
+  at or above the market price   128 | 20 days -2.6% / -3.4%, against index -2.9% | 60 days -8.4% / -8.1%, against index -11.2% | 120 days -15.9% / -20.6%, against index -19.7%
+  up to 20% below                101 | 20 days +3.1% / -0.5%, against index +0.2% | 60 days +4.8% / +0.1%, against index -0.3% | 120 days +3.8% / -2.7%, against index -0.9%
+  20-50% below                   148 | 20 days -2.7% / -5.4%, against index -2.1% | 60 days -2.9% / -6.9%, against index -3.6% | 120 days +0.2% / -3.4%, against index -5.6%
+  more than 50% below             85 | 20 days -3.9% / -5.1%, against index -3.5% | 60 days -0.1% / -3.5%, against index -3.6% | 120 days +4.1% / -6.6%, against index -1.2%
+
+## 3C, the 6-month lock-in ends, all buyers (NSE's list does not separate promoters, who are locked in for 18 months)
+  buyers 2x or more in profit    320 | 20 days before +1.3% / -1.2% (index +0.7%) | short on the day +0.47% / +0.52% | 20 days after -0.9% / -2.6% (index +0.6%)
+  1.3x to 2x                     239 | 20 days before +1.1% / -0.3% (index +0.9%) | short on the day +0.53% / +0.73% | 20 days after +0.0% / -1.7% (index +0.8%)
+  0.9x to 1.3x                   252 | 20 days before +0.9% / -2.1% (index +1.3%) | short on the day +0.20% / +0.40% | 20 days after -1.3% / -2.5% (index +0.9%)
+  losing                         332 | 20 days before +0.2% / -1.3% (index +1.2%) | short on the day +0.49% / +0.49% | 20 days after -1.1% / -2.8% (index +1.2%)
