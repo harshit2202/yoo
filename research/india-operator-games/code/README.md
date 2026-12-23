@@ -64,6 +64,12 @@ python s7_s1_minute_check.py ../results/s5_edge_panel.csv day.parquet minute/ ..
 python s7_idea_scan.py day.parquet symbols.csv ../results/s7_idea_scan_output.txt                # the other ideas tested, on daily prices
 python s7_opening_breakout.py day.parquet minute/ ../results/s7_opening_breakout_output.txt      # first-5-minute breakout day trade
 python s7_bonus_notice.py ../results/s7_bonus_split_notices.txt day.parquet ../results/s7_bonus_notice_output.txt   # buy on the bonus/split board-meeting notice
+python s8_pref_calendar.py ../results/s6_events.csv ../results/s8_pref_allotments.csv ../results/s5_edge_panel.csv day.parquet work/sme_all/sme_day.parquet ../results/s8_s3_trades.csv ../results/s8_s3_output.txt   # Strategy 3 backtest (SEGMENT_STUDY.md)
+python s8_buybacks.py ../results/s8_buybacks.csv ../results/s8_ipo_2026.csv day.parquet ../results/s8_table_S2.csv ../results/s8_s2_output.txt   # Strategy 2 backtest
+python s8_company_tables.py day.parquet work/sme_all/sme_day.parquet ../results/s8_company_tables.xlsx   # one row per trade with company details
+python s8_segments.py ../results/s8_table_S1.csv ../results/s8_table_S3.csv ../results/s8_table_S5.csv ../results/s8_table_S6.csv --out ../results/s8_segments_output.txt   # the segment search
+python s8_follow_up.py day.parquet work/sme_all/sme_day.parquet ../results/s8_follow_up_output.txt   # finer cuts of the winners
+python s8_one_account.py day.parquet ../results/s8_one_account_output.txt   # the narrowed rules on one account
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

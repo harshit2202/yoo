@@ -14,6 +14,7 @@ then [engine/README.md](engine/README.md). It is research, not investment advice
 | [EXAMPLES.md](EXAMPLES.md) | Real trades and deals to check on charts, plus the 2026 preferential watchlist |
 | [ROUND2.md](ROUND2.md), [STRATEGIES.md](STRATEGIES.md), [NEON_REVIEW.md](NEON_REVIEW.md), [README.md](README.md) | The research and backtests behind the rules |
 | [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md) | December 2026 search: Strategies 1 and 5 on one account, the Strategy 5 correction, and the ideas that failed |
+| [SEGMENT_STUDY.md](SEGMENT_STUDY.md) | Every trade with company details (`results/s8_company_tables.xlsx`): which companies pay, plus the first backtests of Strategies 2 and 3 |
 | [code/](code/README.md) | Backtest pipeline. The data isn't in git; `code/README.md` shows how to rebuild it from public Hugging Face datasets (about 1 GB). |
 | [results/](results/) | Event lists, backtest outputs, and all 371 Strategy 1 trades (`strategy1_v2_trades.csv`) |
 
@@ -122,3 +123,9 @@ Setup: `pip install -r requirements.txt`.
 - Found that the Strategy 5 backtest used ex-dates before they were public. Corrected with NSE's announcement times
   (`results/s7_s5_record_date_notices.csv`): 34% a year over the last 3 years, not 56%.
 - The "What to expect" figures for Strategy 5 in RULEBOOK.md still show the old numbers, waiting for an OK to change them.
+- Segment study in [SEGMENT_STUDY.md](SEGMENT_STUDY.md), with `code/s8_*.py` and `results/s8_*`. The user's broker allows the
+  Strategy 1 shorts and the user can sell at the open.
+  - Strategy 3 fails its own go-live test (typical 60-day return +2.2%, needs +5%), and setup 3B is contradicted.
+  - Three rule ideas came out of it: Strategy 5 for any split or bonus under ₹1,000 cr, no Strategy 1 shorts on the second
+    day of a bonus, and Strategy 2 buybacks over ₹150 cr. RULEBOOK.md is unchanged until the user says yes.
+  - NSE's quote page refuses automated reads (403), so Claude classified the industry of 776 companies.

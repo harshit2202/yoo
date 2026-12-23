@@ -1,0 +1,15 @@
+# One account, no borrowing, after costs and before tax, to 2026-11-13
+  buybacks start in Jan-2024 (27 trades); 2021-22 were not used to choose the Strategy 5 and 1 groups
+  Strategy 5 as written (6x or bigger)                 2021:  +12% 2022:  +36% 2023:  +78% 2024:  +65% 2025:  +30% 2026:   +9% | last 3 years x  2.4,   34% a year, worst fall  -11%
+  Strategy 5 plus small companies                      2021:  +29% 2022:  +98% 2023: +171% 2024: +135% 2025:  +55% 2026:   +4% | last 3 years x  4.0,   58% a year, worst fall  -15%
+  Strategy 1, every split and bonus                    2021:  +13% 2022:   +3% 2023:  +13% 2024: +231% 2025:  +53% 2026:  +20% | last 3 years x  6.1,   83% a year, worst fall  -11%
+  Strategy 1 without bonuses on T+2                    2021:   -0% 2022:   +2% 2023:  +17% 2024: +237% 2025:  +61% 2026:  +28% | last 3 years x  7.0,   91% a year, worst fall   -9%
+  Strategy 2, buybacks over Rs 150 cr                  2021:   +0% 2022:   +0% 2023:   +0% 2024:  +19% 2025:  +16% 2026:  +19% | last 3 years x  1.6,   18% a year, worst fall   -6%
+  5 + 1 as before                                      2021:  +27% 2022:  +39% 2023:  +89% 2024: +412% 2025:  +84% 2026:  +28% | last 3 years x 12.5,  132% a year, worst fall  -12%
+  5 + 1 with both changes                              2021:  +30% 2022:  +99% 2023: +191% 2024: +549% 2025: +114% 2026:  +30% | last 3 years x 19.3,  168% a year, worst fall  -12%
+  5 + 1 + 2 with both changes                          2021:  +30% 2022:  +99% 2023: +194% 2024: +542% 2025: +137% 2026:  +37% | last 3 years x 22.3,  182% a year, worst fall  -12%
+
+  same, if things go worse than the data:
+  1.5% cost on every short                             2021:  +15% 2022:  +64% 2023: +157% 2024: +395% 2025:  +82% 2026:  +14% | last 3 years x 11.0,  122% a year, worst fall  -19%
+  and 1% more on every purchase                        2021:   +9% 2022:  +51% 2023: +129% 2024: +329% 2025:  +68% 2026:   +6% | last 3 years x  8.1,  101% a year, worst fall  -21%
+  no shorts at all                                     2021:  +29% 2022:  +98% 2023: +174% 2024: +180% 2025:  +73% 2026:  +13% | last 3 years x  5.7,   79% a year, worst fall  -13%

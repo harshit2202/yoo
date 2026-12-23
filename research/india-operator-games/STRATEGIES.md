@@ -137,6 +137,8 @@ own PAN and demat account counts separately.
   (buyback price − your cost) × expected acceptance − expected drop on the unaccepted shares ≥ 3%.
   Tender everything. Sell what comes back.
 - **Typical outcome:** 2–6% per event over 4–8 weeks (**estimate**).
+- **Backtest, 23-Dec-2026** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md)): 65 offers since Jan-2024 made +2.7% on average in about
+  3 weeks. Offers over ₹150 cr made +5.6% and won 26 of 29. Smaller ones made about nothing.
 
 **2b. Mainboard IPO lottery.**
 - Apply for 1 lot at the cut-off price from each family PAN, in issues with strong institutional demand. ASBA
@@ -170,6 +172,10 @@ your account, but it adds a few points a year with almost no chance of ruin.
 ---
 
 ## Strategy 3: Preferential Smart-Money Calendar (aspirational, high risk)
+
+**Backtested on 23-Dec-2026, and it fails** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md)): 322 rulebook trades since Apr-2023 averaged
++2.9% but the typical one lost 8.3%, no better than the small-cap index. Warrants converted at or above the market price were
+followed by falls, not rises. Keep it on paper.
 
 ### How the people who do preferential deals actually make money
 
@@ -359,6 +365,8 @@ The run-up starts about 3 months before the move. After migration there is no ed
   - 2021–2024: +22% to +104% a year, during a small-cap boom
   - Worst fall: −12%
 - **Not a separate bucket.** It uses cash before ex-dates; Strategy 1 trades with whatever is left that day.
+- **Company size, 23-Dec-2026** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md)): companies under ₹1,000 cr made money in all six years at
+  any ratio (+4.8% a trade in 2025–26, 25 trades). Bigger companies with less than 6× made −0.9%.
 - **Risks:**
   - The ×6 cut-off was chosen after seeing the recent data.
   - Fills in thin stocks may be worse than the close.

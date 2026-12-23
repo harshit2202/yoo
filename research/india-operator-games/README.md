@@ -60,6 +60,9 @@ weakened after Oct-2024 (see §2.6).*
      the best we have: +323% in 2024, +88% in 2025, +26% in 2026 to mid-Nov, if every short fills at the open. On
      1-minute prices the short holds at 9:15 and loses a quarter of its profit by 9:16. About 45 other ideas were
      tested; none beat it, and most lose after costs in 2025–26.
+   - **Segment study** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md), 23-Dec-2026): every trade in a table with company details.
+     Strategy 5 pays in companies under ₹1,000 cr (+4.8% a trade in 2025–26, against −0.2% in bigger ones). First backtests
+     of Strategy 2 (buybacks over ₹150 cr: +5.6%, 26 of 29 won) and Strategy 3 (no better than the index, typical trade −8%).
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).
    - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).

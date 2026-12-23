@@ -1,0 +1,29 @@
+company,symbol,date,year,profit,industry,market_cap_cr,promoter_pct,years_listed,price,traded_cr_a_day,run_20d,run_60d,from_1y_high,swing_20d,market_mood,sales_cr_a_quarter,profit_margin,sales_growth,profit_7d,profit_1d,moved
+B&B Triplewall Cont Ltd,BBTCL,2022-11-18,2022,-0.032826,Paper and forest,498.22,71.43,6.8419,242.9,0.09575,-0.16227,0.074779,-0.29594,0.028369,small caps rising,,,,-0.12912,-0.073554,2022-11-23
+Sarveshwar Foods Limited,SARVESHWAR,2022-12-05,2022,0.25167,Food and agriculture,158.46,68.2,4.7255,64.5,0.1386,0.26471,0.3871,-0.14,0.038649,small caps rising,,,,0.41,0.081154,2022-12-08
+Nupur Recyclers Limited,NRL,2023-01-09,2023,0.052895,Metals,327.58,72.53,1.0459,143.17,0.40515,-0.029487,0.15697,-0.22082,0.035009,small caps rising,,,,0.10168,0.030337,2023-01-12
+Bodhi Tree Multimedia Limited,BTML,2023-02-10,2023,0.082973,"Media, hotels and travel",183.07,35.42,2.3053,146.5,1.1358,-0.029801,1.5259,-0.20811,0.037956,small caps falling,,,,-0.036084,0.082973,2023-02-15
+Shreeoswal S And Che Ltd,OSWALSEEDS,2023-02-23,2023,0.10858,Food and agriculture,529.61,69.98,4.679,347.4,0.486,0.24784,0.48843,-0.029338,0.02986,small caps falling,,,,0.093038,0.019705,2023-02-28
+Lexus Granito (India) Limited,LEXUS,2023-03-08,2023,0.1602,Building materials,122.34,52.8,5.5387,63.75,0.023977,-0.015444,-0.11765,-0.36441,0.053216,small caps falling,,,,0.22992,0.053364,2023-03-13
+Atal Realtech Ltd,ATALREAL,2023-05-09,2023,0.076346,Construction and infrastructure,155.42,49.25,2.5626,105,1.4233,0.2963,0.3125,-0.054054,0.053614,small caps rising,,,,0.097745,0.058286,2023-05-12
+Sigma Solve Limited,SIGMA,2023-06-06,2023,0.0052361,IT and technology,299.08,73.22,2.6283,291,0.12994,0.21757,0.31081,-0.055195,0.030917,small caps rising,,,,0.18778,-0.048546,2023-06-09
+Thejo Engineering Limited,THEJO,2023-10-05,2023,0.0067809,Engineering and electricals,1769.3,54.34,7.7317,1649.5,0.39395,-0.021068,-0.029706,-0.083611,0.016869,small caps rising,,,,0.054528,-0.0114,2023-10-10
+Tara Chand Infra Soln Ltd,TARACHAND,2024-04-10,2024,0.12721,Construction and infrastructure,396.07,69.68,6.0507,261,0.53784,0.5421,0.50649,-0.027027,0.058832,small caps rising,42.9,,,0.59554,-0.057049,2024-04-16
+A B Infrabuild Limited,ABINFRA,2024-11-05,2024,0.0036404,Construction and infrastructure,453.67,36.82,5.3196,91.2,0.1742,0.028185,0.40308,-0.069388,0.025307,small caps falling,,,,-0.027752,-0.035042,2024-11-08
+Innovana Thinklabs Limited,INNOVANA,2024-12-12,2024,0.033655,IT and technology,881.5,73.23,9.9466,430,0.16305,-0.022727,-0.14851,-0.41727,0.047923,small caps rising,,,,0.076227,-0.11575,2024-12-17
+Spectrum Electrical Industries Limited,SPECTRUM,2025-03-25,2025,0.10791,Engineering and electricals,2778.1,72.53,6.4805,1780.1,1.2636,-0.0063635,-0.21365,-0.29363,0.034045,small caps rising,,,,0.24587,0.080049,2025-03-28
+Network People Srv Tech L,NPST,2025-04-25,2025,0.050658,IT and technology,4349.6,67.54,3.707,2243.2,3.2063,-0.01506,-0.079503,-0.37287,0.041122,small caps rising,,,,0.012638,-0.017558,2025-04-30
+Krishival Foods Limited,KRISHIVAL,2025-06-17,2025,0.1277,Food and agriculture,780.33,37.2,3.2142,350,0.2878,0.34615,0.41243,-0.035813,0.0305,small caps rising,,,,0.1693,0.034994,2025-06-20
+Pashupati Cotspin Limited,PASHUPATI,2025-07-14,2025,0.011081,Textiles and clothing,1043.3,65.99,7.8467,661,0.11245,-0.0015105,0.013804,-0.020741,0.0032482,small caps rising,,,,0.023462,0.012612,2025-07-17
+R M Drip & Sprink Sys Ltd,RMDRIP,2025-07-25,2025,0.071846,Engineering and electricals,1530.1,21.06,7.8056,612.52,0.40297,0.10585,0.22279,-0.003903,0.019155,small caps rising,,,,0.090805,0.055894,2025-07-30
+Euro Panel Products Ltd,EUROBOND,2025-07-29,2025,0.03259,Building materials,477.75,63.38,3.5948,195,0.22014,0.065283,0.12717,-0.15217,0.020778,small caps falling,,,,-0.015587,-0.067724,2025-08-01
+Jeena Sikho Lifecare Ltd.,JSLL,2025-08-06,2025,-0.067325,Consumer goods and retail,7123.1,63.53,3.2991,573.05,4.7881,0.083066,0.26431,-0.01875,0.02103,small caps falling,,,,-0.045824,-0.035554,2025-08-11
+Mangalam Worldwide Ltd,MWL,2025-09-15,2025,0.14409,Metals,651.93,66.5,3.1814,219.5,0.24729,0.16446,0.34251,-0.045652,0.024381,small caps falling,596,,,0.26963,0.030082,2025-09-18
+Abcots,ABCOTS,2025-09-19,2025,0.026105,Textiles and clothing,,,3.6879,433.5,0.24202,0.04546,0.0091957,-0.15988,0.017655,small caps rising,,,,0.028508,-0.024639,2025-09-24
+Solex Energy Limited,SOLEX,2025-10-03,2025,-0.0063859,Power and energy,1830.5,66.15,7.6578,1694.6,3.3969,0.29128,0.31943,-0.051575,0.020251,small caps falling,,,,0.021747,-0.028827,2025-10-08
+Beta Drugs Limited,BETA,2025-11-19,2025,-0.03914,Pharma and healthcare,1668.6,66.73,8.104,1653,0.56466,-0.075503,-0.15603,-0.24538,0.016387,small caps falling,,,,-0.049771,-0.041549,2025-11-24
+Kn Agri Resources Limited,KNAGRI,2025-12-04,2025,0.01568,Food and agriculture,505.48,68.86,3.6879,202.2,0.3152,-0.1359,-0.080909,-0.34774,0.023337,small caps falling,,,,0.013073,0.034303,2025-12-09
+Le Merite Exports Limited,LEMERITE,2025-12-09,2025,-0.0031832,Food and agriculture,1278,59.87,3.5866,510.5,1.4699,0.023559,0.40634,-0.022031,0.015545,small caps falling,,,,-0.0031832,-0.019843,2025-12-12
+Krishna Defence And Allied Industries Limited,KRISHNADEF,2025-12-24,2025,0.02427,Engineering and electricals,1187.1,60.02,3.718,795.7,1.7869,0.0091953,-0.047066,-0.2256,0.035301,small caps falling,,,,0.19385,-0.034754,2025-12-30
+Globe International Carriers Limited,GICL,2026-02-13,2026,0.058064,Logistics and services,494.84,63.49,9.3196,44.2,1.2007,0.014925,0.05113,-0.14175,0.024898,small caps rising,,,,0.066319,0.0078691,2026-02-18
+Kotyark Industries Limited,KOTYARK,2026-03-09,2026,0.26876,Power and energy,308.68,67.76,4.3477,300.3,0.2925,0.43307,0.17419,-0.43361,0.032183,small caps falling,,,,0.46916,0.12786,2026-03-12
