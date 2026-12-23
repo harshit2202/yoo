@@ -16,7 +16,8 @@ then [engine/README.md](engine/README.md). It is research, not investment advice
 | [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md) | December 2026 search: Strategies 1 and 5 on one account, the Strategy 5 correction, and the ideas that failed |
 | [SEGMENT_STUDY.md](SEGMENT_STUDY.md) | Every trade with company details (`results/s8_company_tables.xlsx`): which companies pay, plus the first backtests of Strategies 2 and 3 |
 | [BIGGER_SHORTS_STUDY.md](BIGGER_SHORTS_STUDY.md) | Why 2026 made less (fewer events, idle money) and three ways to use the idle money. Not in the rulebook yet |
-| [BIG_ACCOUNT_STUDY.md](BIG_ACCOUNT_STUDY.md) | How returns shrink with account size, an overnight trade in heavily traded stocks, and sizing for a 10% one-day limit. Not in the rulebook yet |
+| [DOUBLING_STUDY.md](DOUBLING_STUDY.md) | The search for 100% a year at a bigger size: what was tried in every market, the best mix, and why more borrowing does not help. Not in the rulebook |
+| [BIG_ACCOUNT_STUDY.md](BIG_ACCOUNT_STUDY.md) | How returns shrink with account size, an overnight trade in heavily traded stocks, and sizing for a 10% one-day limit. Corrected 24-Dec-2026: the overnight trade is no longer recommended. Not in the rulebook |
 | [ENTRY_STUDY.md](ENTRY_STUDY.md) | 95 other entries; only buying Strategy 2 buybacks 3 to 5 days earlier helps |
 | [EXIT_STUDY.md](EXIT_STUDY.md) | 66 other exits for Strategies 1, 2 and 5; none beats the current rules |
 | [code/](code/README.md) | Backtest pipeline. The data isn't in git; `code/README.md` shows how to rebuild it from public Hugging Face datasets (about 1 GB). |
