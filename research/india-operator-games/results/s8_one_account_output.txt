@@ -13,3 +13,31 @@
   1.5% cost on every short                             2021:  +15% 2022:  +64% 2023: +157% 2024: +395% 2025:  +82% 2026:  +14% | last 3 years x 11.0,  122% a year, worst fall  -19%
   and 1% more on every purchase                        2021:   +9% 2022:  +51% 2023: +129% 2024: +329% 2025:  +68% 2026:   +6% | last 3 years x  8.1,  101% a year, worst fall  -21%
   no shorts at all                                     2021:  +29% 2022:  +98% 2023: +174% 2024: +180% 2025:  +73% 2026:  +13% | last 3 years x  5.7,   79% a year, worst fall  -13%
+
+# Strategies 1 + 2 + 5 together in rupees. No order above 5% of a normal day's trading; at most Rs 2 lakh in a buyback
+
+  rules as written, plus buybacks
+    2023: Rs 1,00,000 becomes Rs 188,728 (+89%) | S1 +7,325 from 88 trades, 48% won, S5 +81,402 from 18 trades, 94% won | worst fall -7% | months up 10 of 12, best +17%, worst -2%
+    2024: Rs 1,00,000 becomes Rs 461,504 (+362%) | S1 +206,184 from 158 trades, 64% won, S2 +29,762 from 11 trades, 91% won, S5 +125,558 from 22 trades, 82% won | worst fall -6% | months up 12 of 12, best +33%, worst +0%
+    2025: Rs 1,00,000 becomes Rs 202,324 (+102%) | S1 +44,829 from 142 trades, 59% won, S2 +21,894 from 5 trades, 80% won, S5 +35,601 from 13 trades, 77% won | worst fall -7% | months up 10 of 12, best +17%, worst -3%
+    2026: Rs 1,00,000 becomes Rs 137,006 (+37%) | S1 +16,437 from 92 trades, 52% won, S2 +17,820 from 9 trades, 89% won, S5 +2,749 from 11 trades, 36% won | worst fall -12% | months up 8 of 11, best +12%, worst -3%
+    left to grow from Rs 100,000 on 1-Jan-2023: end of 2023 Rs 188,728, end of 2024 Rs 870,986, end of 2025 Rs 1,621,780, end of 2026 Rs 2,039,895 | year by year 2023:+89% 2024:+362% 2025:+86% 2026:+26%
+    left to grow from Rs 500,000 on 1-Jan-2023: end of 2023 Rs 910,628, end of 2024 Rs 4,327,789, end of 2025 Rs 7,198,294, end of 2026 Rs 8,299,815 | year by year 2023:+82% 2024:+375% 2025:+66% 2026:+15%
+
+  better groups
+    2023: Rs 1,00,000 becomes Rs 286,846 (+187%) | S1 +6,911 from 62 trades, 50% won, S5 +179,935 from 37 trades, 86% won | worst fall -9% | months up 11 of 12, best +16%, worst -0%
+    2024: Rs 1,00,000 becomes Rs 642,049 (+542%) | S1 +270,603 from 125 trades, 64% won, S2 +26,958 from 8 trades, 88% won, S5 +244,488 from 38 trades, 76% won | worst fall -6% | months up 12 of 12, best +52%, worst +2%
+    2025: Rs 1,00,000 becomes Rs 237,280 (+137%) | S1 +53,567 from 109 trades, 60% won, S2 +24,038 from 5 trades, 80% won, S5 +59,675 from 23 trades, 65% won | worst fall -8% | months up 12 of 12, best +17%, worst +1%
+    2026: Rs 1,00,000 becomes Rs 137,051 (+37%) | S1 +21,137 from 73 trades, 55% won, S2 +17,542 from 9 trades, 89% won, S5 -1,628 from 13 trades, 38% won | worst fall -11% | months up 7 of 11, best +11%, worst -3%
+    left to grow from Rs 100,000 on 1-Jan-2023: end of 2023 Rs 286,846, end of 2024 Rs 1,883,490, end of 2025 Rs 3,518,226, end of 2026 Rs 4,319,306 | year by year 2023:+187% 2024:+557% 2025:+87% 2026:+23%
+    left to grow from Rs 500,000 on 1-Jan-2023: end of 2023 Rs 1,228,860, end of 2024 Rs 7,287,082, end of 2025 Rs 11,890,832, end of 2026 Rs 13,622,831 | year by year 2023:+146% 2024:+493% 2025:+63% 2026:+15%
+
+  better groups, 1.5% cost on shorts and 1% more on buys
+    2023: Rs 1,00,000 becomes Rs 224,669 (+125%) | S1 -18,414 from 62 trades, 47% won, S5 +143,083 from 37 trades, 86% won | worst fall -11% | months up 10 of 12, best +15%, worst -3%
+    2024: Rs 1,00,000 becomes Rs 429,082 (+329%) | S1 +143,485 from 125 trades, 57% won, S2 +17,502 from 8 trades, 88% won, S5 +168,096 from 38 trades, 71% won | worst fall -8% | months up 11 of 12, best +48%, worst -0%
+    2025: Rs 1,00,000 becomes Rs 168,009 (+68%) | S1 +9,001 from 109 trades, 43% won, S2 +17,734 from 5 trades, 80% won, S5 +41,274 from 23 trades, 57% won | worst fall -9% | months up 8 of 12, best +14%, worst -2%
+    2026: Rs 1,00,000 becomes Rs 106,401 (+6%) | S1 +847 from 73 trades, 47% won, S2 +12,014 from 9 trades, 78% won, S5 -6,460 from 13 trades, 38% won | worst fall -17% | months up 6 of 11, best +8%, worst -6%
+    left to grow from Rs 100,000 on 1-Jan-2023: end of 2023 Rs 224,669, end of 2024 Rs 953,101, end of 2025 Rs 1,390,296, end of 2026 Rs 1,381,092 | year by year 2023:+125% 2024:+324% 2025:+46% 2026:-1%
+    left to grow from Rs 500,000 on 1-Jan-2023: end of 2023 Rs 959,562, end of 2024 Rs 4,217,939, end of 2025 Rs 5,306,518, end of 2026 Rs 5,148,502 | year by year 2023:+92% 2024:+340% 2025:+26% 2026:-3%
+
+  2026 month by month, better groups: Jan:-2% Feb:-3% Mar:-2% Apr:+7% May:+5% Jun:+5% Jul:+5% Aug:+11% Sep:+7% Oct:-1% Nov:+1%

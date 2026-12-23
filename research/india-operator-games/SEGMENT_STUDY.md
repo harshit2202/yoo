@@ -140,6 +140,26 @@ No borrowing, a third of the account in each held stock, after costs and before 
   Strategies 1 and 5.
 - Real fills will be worse. No live trade has confirmed any of this yet.
 
+### Strategies 1, 2 and 5 together, in rupees
+
+₹1,00,000 at the start of each year, better groups. No order is bigger than 5% of a normal day's trading in that stock, and
+no buyback holding is above ₹2 lakh. Stocks carried over from December are included. Buyback data starts in Jan-2024.
+
+| | 2023 | 2024 | 2025 | 2026 to 13-Nov |
+|---|---|---|---|---|
+| **Profit** | **₹1,86,846** | **₹5,42,049** | **₹1,37,280** | **₹37,051** |
+| from Strategy 1 (trades) | ₹6,911 (62) | ₹2,70,603 (125) | ₹53,567 (109) | ₹21,137 (73) |
+| from Strategy 2 | – | ₹26,958 (8) | ₹24,038 (5) | ₹17,542 (9) |
+| from Strategy 5 | ₹1,79,935 (37) | ₹2,44,488 (38) | ₹59,675 (23) | −₹1,628 (13) |
+| Worst fall inside the year | −9% | −6% | −8% | −11% |
+| Profit with higher costs (1.5% on shorts, 1% more on buys) | ₹1,24,669 | ₹3,29,082 | ₹68,009 | ₹6,401 |
+| Profit with the rules as written, plus buybacks | ₹88,728 | ₹3,61,504 | ₹1,02,324 | ₹37,006 |
+
+- Left to grow from 1-Jan-2023 without adding or taking money, ₹1 lakh becomes ₹43 lakh by Nov-2026, or ₹14 lakh with
+  higher costs. Growth slows as the account gets bigger, because these stocks trade too little for large orders.
+- In 2026 the better groups added nothing over the rules as written: both made +37%.
+- Buybacks helped in 2025 and 2026. In 2024 they tied up cash the shorts could have used.
+
 ## What limits each strategy
 
 | Strategy | What holds the test or the trade back |
