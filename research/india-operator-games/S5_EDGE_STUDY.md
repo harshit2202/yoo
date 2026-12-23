@@ -1,5 +1,8 @@
 # Strategy 5 edge search: what predicts the split/bonus run-up?
 
+> **Correction, 23-Dec-2026:** the returns here assume every ex-date was known by T−10. NSE had published only about half
+> of the ×6-or-bigger ones by then. [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), section 2, has the corrected results.
+
 *This is research, not investment advice. The rules in force are in [RULEBOOK.md](RULEBOOK.md), Strategy 5.*
 
 Date: 14-Dec-2026. Question: can volume, an indicator, price action or market mood tell us which

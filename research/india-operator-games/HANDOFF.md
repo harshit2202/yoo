@@ -13,6 +13,7 @@ then [engine/README.md](engine/README.md). It is research, not investment advice
 | [engine/](engine/README.md) | `filings_engine.py`: NSE evening downloads in, a plain-language report out (strategy, verdict, execution); `deals.csv`: the Strategy 3 watchlist |
 | [EXAMPLES.md](EXAMPLES.md) | Real trades and deals to check on charts, plus the 2026 preferential watchlist |
 | [ROUND2.md](ROUND2.md), [STRATEGIES.md](STRATEGIES.md), [NEON_REVIEW.md](NEON_REVIEW.md), [README.md](README.md) | The research and backtests behind the rules |
+| [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md) | December 2026 search: Strategies 1 and 5 on one account, the Strategy 5 correction, and the ideas that failed |
 | [code/](code/README.md) | Backtest pipeline. The data isn't in git; `code/README.md` shows how to rebuild it from public Hugging Face datasets (about 1 GB). |
 | [results/](results/) | Event lists, backtest outputs, and all 371 Strategy 1 trades (`strategy1_v2_trades.csv`) |
 
@@ -30,10 +31,9 @@ Setup: `pip install -r requirements.txt`.
    - Download the NSE bhavcopies from April to December 2026, add them to the panel, and re-run
      `code/short_leg_stress.py` on the newest months.
 3. **Check what fills you actually get.**
-   - Minute bars were available for only four sessions, so the cost of entering at the pre-open price vs 9:16 is
-     still unmeasured.
-   - A broker API with historical minute data (for example Kite Connect, Upstox or Fyers) can measure it for every
-     2025–26 event.
+   - Done on 23-Dec-2026 with public 1-minute bars for 520 of 526 shorts: entering at 9:16 instead of the open costs a
+     quarter of the split profit ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), section 3).
+   - Still open: how many shares you can sell at the open. Only live fills show that.
 4. **Use broker data.**
    - Price bands, the MIS-allowed list, surveillance tags and pre-open indicative prices are visible in a broker app
      or API.
@@ -116,3 +116,9 @@ Setup: `pip install -r requirements.txt`.
     list and have prices did not fall afterwards.
   - A live SME S6 needs each SME "Outcome of Board Meeting" PDF read daily; the announcement summaries rarely
     name the deal.
+
+**23-Dec-2026**
+- Strategy search written up in [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), with `code/s7_*.py` and `results/s7_*`.
+- Found that the Strategy 5 backtest used ex-dates before they were public. Corrected with NSE's announcement times
+  (`results/s7_s5_record_date_notices.csv`): 34% a year over the last 3 years, not 56%.
+- The "What to expect" figures for Strategy 5 in RULEBOOK.md still show the old numbers, waiting for an OK to change them.

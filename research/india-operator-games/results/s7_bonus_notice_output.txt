@@ -1,0 +1,5 @@
+# 418 notices with prices. Average / typical result after costs, and share that won
+buy after the notice, sell at the meeting-day close              418 trades +1.11% / +0.26%, won 52% | 2023: +2.3% / +1.0% 2024: +1.1% / -0.3% 2025: +0.3% / -0.6% 2026: +0.5% / +1.4%
+buy after the notice, sell 10 days after the meeting             414 trades +1.14% / +0.04%, won 50% | 2023: +5.4% / +3.5% 2024: +0.3% / -2.2% 2025: -0.3% / -1.0% 2026: -1.5% / +0.4%
+buy the day after the meeting, hold 10 days                      414 trades -1.70% / -2.19%, won 40% | 2023: +1.1% / +0.1% 2024: -2.8% / -3.3% 2025: -1.9% / -1.1% 2026: -3.4% / -2.4%
+short the day after the meeting, open to close (Rs 2 cr+ a day)  267 trades +0.22% / +0.51%, won 56% | 2023: -0.0% / +0.6% 2024: +0.4% / +0.8% 2025: +0.3% / +0.3% 2026: +0.1% / -0.1%

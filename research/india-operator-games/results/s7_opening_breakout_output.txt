@@ -1,0 +1,19 @@
+# Opening breakout: 112105 stock-days, 2022-01-17 to 2026-11-13
+first  5 min, stop 10% of ATR    both ways  88020 trades, average -0.14%, typical -0.50%, won 14% | 2022:-0.10% 2023:-0.16% 2024:-0.14% 2025:-0.15% 2026:-0.14%
+first  5 min, stop 10% of ATR      buys     46519 trades, average -0.14%, typical -0.50%, won 13% | 2022:-0.13% 2023:-0.15% 2024:-0.12% 2025:-0.14% 2026:-0.14%
+first  5 min, stop 10% of ATR      shorts   41501 trades, average -0.14%, typical -0.49%, won 15% | 2022:-0.06% 2023:-0.17% 2024:-0.16% 2025:-0.15% 2026:-0.15%
+first  5 min, stop 25% of ATR    both ways  88020 trades, average -0.11%, typical -0.84%, won 29% | 2022:-0.06% 2023:-0.14% 2024:-0.12% 2025:-0.11% 2026:-0.13%
+first  5 min, stop 25% of ATR      buys     46519 trades, average -0.14%, typical -0.87%, won 26% | 2022:-0.15% 2023:-0.15% 2024:-0.15% 2025:-0.14% 2026:-0.14%
+first  5 min, stop 25% of ATR      shorts   41501 trades, average -0.08%, typical -0.80%, won 33% | 2022:+0.04% 2023:-0.13% 2024:-0.10% 2025:-0.09% 2026:-0.12%
+first  5 min, stop opening range both ways  88020 trades, average -0.12%, typical -0.51%, won 40% | 2022:-0.07% 2023:-0.15% 2024:-0.16% 2025:-0.10% 2026:-0.15%
+first  5 min, stop opening range   buys     46519 trades, average -0.18%, typical -0.74%, won 37% | 2022:-0.19% 2023:-0.17% 2024:-0.24% 2025:-0.13% 2026:-0.15%
+first  5 min, stop opening range   shorts   41501 trades, average -0.07%, typical -0.26%, won 44% | 2022:+0.07% 2023:-0.13% 2024:-0.07% 2025:-0.06% 2026:-0.14%
+first 15 min, stop 25% of ATR    both ways  80090 trades, average -0.11%, typical -0.80%, won 31% | 2022:-0.06% 2023:-0.11% 2024:-0.10% 2025:-0.11% 2026:-0.16%
+first 15 min, stop 25% of ATR      buys     39593 trades, average -0.13%, typical -0.84%, won 28% | 2022:-0.11% 2023:-0.12% 2024:-0.10% 2025:-0.14% 2026:-0.17%
+first 15 min, stop 25% of ATR      shorts   40497 trades, average -0.09%, typical -0.75%, won 35% | 2022:+0.00% 2023:-0.10% 2024:-0.10% 2025:-0.08% 2026:-0.15%
+first 15 min, stop opening range both ways  80090 trades, average -0.11%, typical -0.27%, won 43% | 2022:-0.05% 2023:-0.14% 2024:-0.09% 2025:-0.09% 2026:-0.18%
+first 15 min, stop opening range   buys     39593 trades, average -0.15%, typical -0.47%, won 39% | 2022:-0.13% 2023:-0.18% 2024:-0.13% 2025:-0.13% 2026:-0.20%
+first 15 min, stop opening range   shorts   40497 trades, average -0.06%, typical -0.14%, won 46% | 2022:+0.04% 2023:-0.09% 2024:-0.04% 2025:-0.06% 2026:-0.17%
+first 30 min, stop opening range both ways  74169 trades, average -0.10%, typical -0.21%, won 44% | 2022:-0.06% 2023:-0.10% 2024:-0.07% 2025:-0.09% 2026:-0.19%
+first 30 min, stop opening range   buys     34757 trades, average -0.13%, typical -0.35%, won 40% | 2022:-0.17% 2023:-0.12% 2024:-0.09% 2025:-0.10% 2026:-0.20%
+first 30 min, stop opening range   shorts   39412 trades, average -0.07%, typical -0.11%, won 47% | 2022:+0.03% 2023:-0.08% 2024:-0.04% 2025:-0.08% 2026:-0.18%

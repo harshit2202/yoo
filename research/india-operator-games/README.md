@@ -53,8 +53,13 @@ weakened after Oct-2024 (see §2.6).*
      never reached NSE's list did not fall afterwards (small check), but there is no live SME signal yet.
      Buying on the board-meeting notice fails once all notices are counted, not only those that became deals.
    - **Strategy 5 added to [RULEBOOK.md](RULEBOOK.md)** (14-Dec-2026): ratio ×6 or more, buy at T−10 and sell at
-     T−1, 33% per trade, at most 3 open, −15% exit. Backtest: +34% in 2025, +52% in 2026 to mid-Nov, worst fall −12%.
+     T−1, 33% per trade, at most 3 open, −15% exit. Corrected backtest (buys only after NSE published the ex-date):
+     +65% in 2024, +30% in 2025, +9% in 2026 to mid-Nov, worst fall −11%.
      The evening engine lists Strategy 5 buys and sells, and the 2:55 pm reminder covers its orders and exit levels.
+   - **Strategy search** ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), 23-Dec-2026): Strategies 1 and 5 on one account are
+     the best we have: +323% in 2024, +88% in 2025, +26% in 2026 to mid-Nov, if every short fills at the open. On
+     1-minute prices the short holds at 9:15 and loses a quarter of its profit by 9:16. About 45 other ideas were
+     tested; none beat it, and most lose after costs in 2025–26.
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).
    - Small-Holder Edge Stack: buybacks, IPO lottery, rights entitlements and partly-paid shares (grounded, low risk).
