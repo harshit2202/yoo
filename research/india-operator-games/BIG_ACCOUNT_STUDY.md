@@ -3,10 +3,19 @@
 *Research, not investment advice. Backtests after costs and before tax. Prices to 23-Dec-2026 (minute prices to 13-Nov-2026).
 Written 23-Dec-2026. Nothing here is in RULEBOOK.md yet.*
 
+> **Corrected 24-Dec-2026. The first version of this study was too good for futures-list stocks.** It picked from today's futures
+> list in every past year. About three quarters of the 2023–24 basket was not in futures at the time. With the list as it stood on
+> each date, half the account in the basket made **+7, +30, +13, −3%** (2023–26), not +51, +69, +29, +7%. The same rules on the 150
+> most traded shares, with no futures list, have no such mistake and made +54, +73, +32, +9%, but they need the broker to allow
+> intraday shorts in shares outside futures. Charging 20% extra for each short that got stuck at the upper limit brings that to +19,
+> +30, +20, −4%. **The trade is not recommended any more.** The tables below marked "old list" keep the
+> first version's numbers. What replaced it is in [DOUBLING_STUDY.md](DOUBLING_STUDY.md).
+
 ## Short answer
 
 - **Companies under ₹1,000 cr are too thinly traded for a big account.** From about ₹50 lakh, our own orders eat the profit.
-- **One idea passed the tests in heavily traded stocks:** own the futures-list stocks that keep rising overnight, and sell them for the day.
+- **One idea looked good in heavily traded stocks:** own the stocks that keep rising overnight, and sell them for the day. Most of its
+  profit came from stocks that were not yet in futures (see the correction above).
 - **It does not double the account every year**, and it is getting weaker: 2026 was the poorest year since 2013.
 - **A 10% one-day loss limit caps the shares held overnight at 50% of the account.**
 
@@ -42,7 +51,7 @@ tested (2012–17, 2018–22, 2023–24, 2025–26). The effect is strongest in 
 5. **15:10 to 15:20:** buy it all back, in two parts. Make the basket changes at the same time.
 6. **Pause** when the trade lost money over the last 40 days, and restart when that total is positive again. This changed little in the past.
 
-**Results with half the account in the basket**, at real minute prices. Costs are for one intraday round trip:
+**Results with half the account in the basket, old list**, at real minute prices. Costs are for one intraday round trip:
 
 | Cost | 2023 | 2024 | 2025 | 2026 to 13-Nov | Worst fall | Worst day |
 |---|---|---|---|---|---|---|
@@ -56,7 +65,7 @@ tested (2012–17, 2018–22, 2023–24, 2025–26). The effect is strongest in 
 - Fixed charges are about 0.04%. The rest is an allowance for poor prices. At 0.10% the costs are about 25% of the account a year, so
   **the fills decide everything.**
 
-**With the older strategies added** (orders at most 1% of a day's trading, 15% of the money, big-order cost included, 2026 to 23-Dec):
+**With the older strategies added, old list** (orders at most 1% of a day's trading, 15% of the money, big-order cost included, 2026 to 23-Dec):
 
 | Account | 2023 | 2024 | 2025 | 2026 | Worst fall | Worst day |
 |---|---|---|---|---|---|---|
@@ -78,7 +87,7 @@ No stop works overnight, so size has to do the job. If everything held falls 20%
 
 ## Attempts to break it
 
-| Test (full account in the basket, cost 0.10%, an earlier run) | 2023 | 2024 | 2025 | 2026 |
+| Test (old list, full account in the basket, cost 0.10%, an earlier run) | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---|---|
 | As above | +120% | +184% | +67% | +12% |
 | Picks one day old | +121% | +201% | +69% | +12% |
@@ -96,11 +105,11 @@ No stop works overnight, so size has to do the job. If everything held falls 20%
 ## What could be wrong
 
 - The gap rule was learned on 2012–2022 and worked in all four later years. The pick rules were chosen after seeing every year.
-- The futures list used is today's list plus past ban-list names, not the true list of each date. The same test on the 150 most traded
-  stocks gave similar results.
+- The futures list used was today's list plus past ban-list names, not the true list of each date. This turned out to matter a lot:
+  see the correction at the top. `results/s10_big_account_output.txt` now shows all three versions.
 - The minute prices are trades, not quotes. Real fills have not been tested.
-- Not confirmed: that the broker allows an intraday short in a stock already held as shares, and how much margin each stock needs. The
-  test assumes 20% to 35%.
+- Zerodha's help pages say an intraday sell in a stock already held opens a separate short. Not confirmed: how much margin each stock
+  needs (the test assumes 20% to 35%), and which shares outside futures can be shorted on a given day.
 - The closing auction moved twice in 2026 (August and December), and may change the last minutes of the day.
 
 ## Tried and rejected at this size
@@ -123,5 +132,6 @@ No stop works overnight, so size has to do the job. If everything held falls 20%
 ## Files
 
 `code/s10_big_account.py`, `code/s10_minutes.py`, `code/futures_list_2026-12-23.txt` (NSE's page on 23-Dec-2026),
+`code/futures_lists_by_date.csv` (47 archived lists, 2011–2026, from the Wayback Machine: NSE's lot file and Zerodha's margin page),
 `results/s10_big_account_output.txt`, `tests/test_s10_big_account.py`. Minute bars: the data set named in `code/s8_minutes.py`. Ban
 history: https://huggingface.co/datasets/tietiy/nse-fno-ban-history.

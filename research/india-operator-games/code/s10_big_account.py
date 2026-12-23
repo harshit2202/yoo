@@ -2,6 +2,10 @@
 
 Usage: python s10_big_account.py <day.parquet> <minute bars.parquet> <fno_ban_daily.csv> ../results/s10_big_account_output.txt
 
+Corrected 24-Dec-2026: the first version picked from today's futures list in every past year, which put later winners into the
+basket before they were in futures. The output now shows that version next to two without the mistake: the futures list as it
+stood on each date (futures_lists_by_date.csv, archived copies of NSE's lot file and Zerodha's margin page), and no list at all.
+
 Every evening the shares are owned. Next morning twice the holding is sold intraday between 9:16 and 9:21 and bought back
 between 15:10 and 15:20. A stock that opens more than 1% down is only held that day. Everything used to pick is known the
 evening before. Minute bars: columns sym, d, t (HH:MM), open, close, from the public data set named in s8_minutes.py.
@@ -58,11 +62,23 @@ def load_days(path):
     return {k: v[real_day] for k, v in F.items()}
 
 
+def listed_on(lists, days, columns):
+    """True where a stock was on the newest futures list published by that day. lists: columns date, symbol."""
+    tables = {pd.Timestamp(d): set(g.symbol) for d, g in lists.groupby("date")}
+    dates = pd.DatetimeIndex(sorted(tables))
+    newest = dates.searchsorted(days, side="right") - 1
+    known = np.array([[c in tables[d] for c in columns] for d in dates])
+    return pd.DataFrame(np.where((newest >= 0)[:, None], known[newest], False), days, columns)
+
+
 def weights_for(F, allowed):
-    """Average of three similar baskets, so no single scoring rule decides the result."""
+    """Average of three similar baskets, so no single scoring rule decides the result. allowed: symbols, or a table of days by symbols."""
     o, c = F["open"], F["close"]
     traded = (c * F["volume"] / 1e7).rolling(60, min_periods=40).median()
-    ok = (traded.rank(axis=1, ascending=False) <= MOST_TRADED) & (traded >= MIN_TRADED_CR) & (c > MIN_PRICE) & c.columns.isin(allowed)
+    if isinstance(allowed, pd.DataFrame):
+        ok = (traded.where(allowed).rank(axis=1, ascending=False) <= MOST_TRADED) & (traded >= MIN_TRADED_CR) & (c > MIN_PRICE)
+    else:
+        ok = (traded.rank(axis=1, ascending=False) <= MOST_TRADED) & (traded >= MIN_TRADED_CR) & (c > MIN_PRICE) & c.columns.isin(allowed)
     night, move = (o / c.shift(1) - 1).where(lambda x: x.abs() < 0.2), c / c.shift(1) - 1
     parts = dict(nights60=night.rolling(60, min_periods=45).sum(), nights250=night.rolling(250, min_periods=180).sum(),
                  jumpy=move.rolling(60, min_periods=45).std(), yesterday=move)
@@ -89,19 +105,22 @@ def yearly(r):
 
 def main(day, minutes, bans, out):
     here = Path(__file__).resolve().parent
-    listed = set((here / "futures_list_2026-12-23.txt").read_text().split()) | set(pd.read_csv(bans).symbol)
     F = load_days(day)
-    W = weights_for(F, listed)
-    sell, back, first = load_marks(minutes, W.columns)
     o, c = F["open"], F["close"]
-    lines = ["Rise overnight, fall in the day: futures-list stocks. Research, not investment advice.", ""]
-    for share in (1.0, 0.5):
-        lines.append(f"{share:.0%} of the account in the basket, real minute prices to 13-Nov-2026")
+    today = set((here / "futures_list_2026-12-23.txt").read_text().split()) | set(pd.read_csv(bans).symbol)
+    shares = pd.DataFrame(True, c.index, c.columns)
+    shares.loc[:, c.columns.str.contains("BEES|ETF") | c.columns.str.startswith("MON")] = False
+    universes = {"futures list of each date": listed_on(pd.read_csv(here / "futures_lists_by_date.csv"), c.index, c.columns),
+                 "no list, the 150 most traded shares": shares, "today's futures list in every year (the mistake)": today}
+    lines = ["Rise overnight, fall in the day. Research, not investment advice."]
+    for name, allowed in universes.items():
+        W = weights_for(F, allowed)
+        sell, back, first = load_marks(minutes, W.columns)
+        lines += ["", f"{name}: half the account in the basket"]
         for cost in (0.0007, 0.001, 0.0015):
-            lines.append(f"  day cost {cost:.2%}: " + yearly(share * day_returns(W, sell, back, first, day_cost=cost)["2023":]))
-        lines.append("  no gap rule, 0.10%: " + yearly(share * day_returns(W, sell, back, first, gap_down=-9)["2023":]))
-        lines.append("  official open and close, 0.10%: " + yearly(share * day_returns(W, o, c, o)["2012":]))
-        lines.append("  official, 14-Nov to 23-Dec-2026: " + yearly(share * day_returns(W, o, c, o)["2026-11-14":]))
+            lines.append(f"  real minute prices to 13-Nov-2026, day cost {cost:.2%}: " + yearly(0.5 * day_returns(W, sell, back, first, day_cost=cost)["2023":]))
+        lines.append("  no gap rule, 0.10%: " + yearly(0.5 * day_returns(W, sell, back, first, gap_down=-9)["2023":]))
+        lines.append("  official open and close, 0.10%: " + yearly(0.5 * day_returns(W, o, c, o)["2012":]))
     Path(out).write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

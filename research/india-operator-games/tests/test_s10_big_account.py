@@ -63,3 +63,16 @@ def test_marks_cover_only_days_with_a_full_session(tmp_path):
     sell, back, first = big.load_marks(path, ["A", "B"])
     assert list(sell.index) == list(back.index) == list(first.index) == [pd.Timestamp("2024-01-01")]
     assert (sell.A.iloc[0], back.A.iloc[0], first.A.iloc[0]) == (11.0, 11.0, 10.0)
+
+
+def test_a_stock_counts_as_listed_only_from_the_list_that_first_names_it():
+    lists = pd.DataFrame(dict(date=["2023-12-29", "2023-12-29", "2024-01-03"], symbol=["A", "B", "A"]))
+    on = big.listed_on(lists, DAYS, ["A", "B", "C"])
+    assert on.A.tolist() == [True, True, True, True]
+    assert on.B.tolist() == [True, True, False, False]          # dropped when the list of 3 January comes out
+    assert not on.C.any()
+
+
+def test_no_stock_is_listed_before_the_first_list():
+    lists = pd.DataFrame(dict(date=["2024-01-02"], symbol=["A"]))
+    assert big.listed_on(lists, DAYS, ["A"]).A.tolist() == [False, True, True, True]
