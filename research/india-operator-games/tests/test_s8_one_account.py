@@ -59,3 +59,22 @@ def test_a_year_counts_only_the_gain_made_inside_it():
     eq, trades = oa.rupee_account(days, held, shorts, money=1e5, count_from=2)
     assert trades.name.tolist() == ["5", "1", "2"]
     assert trades.rupees.sum() == pytest.approx(eq.iloc[-1] - eq.iloc[1])
+
+
+def test_a_bigger_share_can_go_into_a_split_short_but_never_more_than_the_free_cash():
+    days = pd.DatetimeIndex(pd.bdate_range("2026-01-01", periods=6))
+    held, shorts = book(days)
+    size = lambda **kw: oa.rupee_account(days, held, shorts, money=1e5, **kw)[1].set_index("name").amount["1"].iloc[0]
+    assert size() == pytest.approx(5e4)
+    assert size(split_share=0.6) == pytest.approx(6e4)
+    assert size(split_share=1.0) == pytest.approx(1e5 - 1e5 / 3)      # a third is in stock "5"
+
+
+def test_idle_cash_earns_the_fund_rate_and_money_in_stocks_does_not():
+    days = pd.DatetimeIndex(pd.bdate_range("2026-01-01", periods=6))
+    eq, _ = oa.rupee_account(days, None, None, money=1e5, idle_rate=0.0248)
+    assert eq.iloc[-1] == pytest.approx(1e5 * 1.0001 ** 6)
+    flat = pd.DataFrame(dict(name=["5"], i0=[0], i1=[9], path=[np.zeros(9)], net=[0.0], adv=[np.nan]))
+    eq, _ = oa.rupee_account(days, flat, None, money=3e5, idle_rate=0.0248)
+    cash = 3e5 * 1.0001 - 3e5 * 1.0001 / 3
+    assert eq.iloc[-1] == pytest.approx(3e5 * 1.0001 / 3 + cash * 1.0001 ** 5)

@@ -20,6 +20,7 @@ import s7_one_account as acct
 R = Path(__file__).resolve().parents[1] / "results"
 SMALL, BIG_RATIO, MIN_BUYBACK = 1000, 6, 150
 SHARE, QUOTA = 0.05, 2e5                 # at most 5% of a normal day's trading; Rs 2 lakh small-shareholder quota
+DAYS_A_YEAR = 248
 
 
 def keep_s5(t):
@@ -38,11 +39,12 @@ def s2_trades(b, days, close, min_size=MIN_BUYBACK):
 
 
 def rupee_account(days, held, shorts, money, start=0, stop=None, cost1=0.008, slots=3, share=SHARE, quota=QUOTA,
-                  count_from=None):
+                  count_from=None, split_share=acct.W_SPLIT, idle_rate=0.0):
     """acct.simulate in rupees, with order-size limits. held: name ("5" or "2"), i0, i1, path, net, adv (Rs cr a day).
     No order is bigger than `share` of a normal day's trading, and a buyback holding never exceeds `quota`.
     Returns the daily value and one row per trade; trades still open at the end are counted at the last price.
-    count_from: list only the profit made from that day on, for stocks carried over too."""
+    count_from: list only the profit made from that day on, for stocks carried over too.
+    split_share: most of the account to put in one split short. idle_rate: yearly interest on cash not used overnight."""
     stop = len(days) if stop is None else stop
     cash, open_, eq, log = float(money), [], [], []
     buys = {k: g for k, g in held.groupby("i0")} if held is not None and len(held) else {}
@@ -57,8 +59,9 @@ def rupee_account(days, held, shorts, money, start=0, stop=None, cost1=0.008, sl
             for p in open_:
                 p["before"] = gain(p, i - 1)
         total, room = value(i - 1) if i > start else cash, max(cash, 0.0)
+        cash += room * idle_rate / DAYS_A_YEAR
         for t in sells[days[i]].itertuples() if days[i] in sells else []:
-            amount = min(total * (acct.W_SPLIT if t.kind == "split" else acct.W_BONUS), room, limit(t.adv))
+            amount = min(total * (split_share if t.kind == "split" else acct.W_BONUS), room, limit(t.adv))
             room -= amount
             cash += amount * (t.r - cost1)
             note("1", i, amount, t.r - cost1)
@@ -77,10 +80,10 @@ def rupee_account(days, held, shorts, money, start=0, stop=None, cost1=0.008, sl
     return pd.Series(eq, index=days[start:stop]), pd.DataFrame(log)
 
 
-def year_account(days, held, shorts, i, j, cost1, money=1e5, lead=60):
+def year_account(days, held, shorts, i, j, cost1, money=1e5, lead=60, **more):
     """One calendar year that begins with `money`, stocks bought in the last weeks of the year before included."""
-    first = rupee_account(days, held, shorts, money, i - lead, i, cost1)[0].iloc[-1]
-    e, t = rupee_account(days, held, shorts, money * money / first, i - lead, j, cost1, count_from=i)
+    first = rupee_account(days, held, shorts, money, i - lead, i, cost1, **more)[0].iloc[-1]
+    e, t = rupee_account(days, held, shorts, money * money / first, i - lead, j, cost1, count_from=i, **more)
     return e.iloc[lead:], t
 
 

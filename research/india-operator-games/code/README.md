@@ -74,6 +74,7 @@ python s8_why_2026.py day.parquet ../results/s8_why_2026_output.txt   # why 2026
 python s8_minutes.py day.parquet work/s1_minutes.parquet   # 1-minute bars for every Strategy 1 day, fetched in parts
 python s8_entries.py day.parquet work/s1_minutes.parquet ../results/s8_entries_output.txt   # other days, times and order types for getting in (ENTRY_STUDY.md)
 python s8_exits.py day.parquet work/s1_minutes.parquet ../results/s8_exits_output.txt   # other stops, targets and exit times (EXIT_STUDY.md)
+python s9_bigger_shorts.py day.parquet nse_corporate_actions.csv ../results/s9_bigger_shorts_output.txt   # better use of idle money (BIGGER_SHORTS_STUDY.md)
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

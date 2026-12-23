@@ -60,6 +60,8 @@ weakened after Oct-2024 (see §2.6).*
      the best we have: +323% in 2024, +88% in 2025, +26% in 2026 to mid-Nov, if every short fills at the open. On
      1-minute prices the short holds at 9:15 and loses a quarter of its profit by 9:16. About 45 other ideas were
      tested; none beat it, and most lose after costs in 2025–26.
+   - **Why 2026 made less** ([BIGGER_SHORTS_STUDY.md](BIGGER_SHORTS_STUDY.md), 23-Dec-2026): fewer events and half the money idle.
+     Bigger split shorts, idle cash in a fund and shorts after big dividends lift the 2026 backtest from +84% to +108%, not proven.
    - **Entry study** ([ENTRY_STUDY.md](ENTRY_STUDY.md), 23-Dec-2026): 95 other days, times and order types tested. Strategies 1 and 5
      are already entered at the best time; buybacks do better bought 3 to 5 days before the last day.
    - **Exit study** ([EXIT_STUDY.md](EXIT_STUDY.md), 23-Dec-2026): 66 other stops, targets and exit times tested. None beats the

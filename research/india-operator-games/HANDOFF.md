@@ -15,6 +15,7 @@ then [engine/README.md](engine/README.md). It is research, not investment advice
 | [ROUND2.md](ROUND2.md), [STRATEGIES.md](STRATEGIES.md), [NEON_REVIEW.md](NEON_REVIEW.md), [README.md](README.md) | The research and backtests behind the rules |
 | [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md) | December 2026 search: Strategies 1 and 5 on one account, the Strategy 5 correction, and the ideas that failed |
 | [SEGMENT_STUDY.md](SEGMENT_STUDY.md) | Every trade with company details (`results/s8_company_tables.xlsx`): which companies pay, plus the first backtests of Strategies 2 and 3 |
+| [BIGGER_SHORTS_STUDY.md](BIGGER_SHORTS_STUDY.md) | Why 2026 made less (fewer events, idle money) and three ways to use the idle money. Not in the rulebook yet |
 | [ENTRY_STUDY.md](ENTRY_STUDY.md) | 95 other entries; only buying Strategy 2 buybacks 3 to 5 days earlier helps |
 | [EXIT_STUDY.md](EXIT_STUDY.md) | 66 other exits for Strategies 1, 2 and 5; none beats the current rules |
 | [code/](code/README.md) | Backtest pipeline. The data isn't in git; `code/README.md` shows how to rebuild it from public Hugging Face datasets (about 1 GB). |
