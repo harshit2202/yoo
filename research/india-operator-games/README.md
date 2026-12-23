@@ -54,14 +54,14 @@ weakened after Oct-2024 (see §2.6).*
      Buying on the board-meeting notice fails once all notices are counted, not only those that became deals.
    - **Strategy 5 added to [RULEBOOK.md](RULEBOOK.md)** (14-Dec-2026): ratio ×6 or more, buy at T−10 and sell at
      T−1, 33% per trade, at most 3 open, −15% exit. Corrected backtest (buys only after NSE published the ex-date):
-     +65% in 2024, +30% in 2025, +9% in 2026 to mid-Nov, worst fall −11%.
+     +65% in 2024, +30% in 2025, +16% in 2026 to mid-Nov, worst fall −11%.
      The evening engine lists Strategy 5 buys and sells, and the 2:55 pm reminder covers its orders and exit levels.
    - **Strategy search** ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), 23-Dec-2026): Strategies 1 and 5 on one account are
      the best we have: +323% in 2024, +88% in 2025, +26% in 2026 to mid-Nov, if every short fills at the open. On
      1-minute prices the short holds at 9:15 and loses a quarter of its profit by 9:16. About 45 other ideas were
      tested; none beat it, and most lose after costs in 2025–26.
    - **Segment study** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md), 23-Dec-2026): every trade in a table with company details.
-     Strategy 5 pays in companies under ₹1,000 cr (+4.8% a trade in 2025–26, against −0.2% in bigger ones). First backtests
+     Strategy 5 pays in companies under ₹1,000 cr (+5.7% a trade in 2025–26, against 0.0% in bigger ones). First backtests
      of Strategy 2 (buybacks over ₹150 cr: +5.6%, 26 of 29 won) and Strategy 3 (no better than the index, typical trade −8%).
 6. **Four-strategy plan** ([STRATEGIES.md](STRATEGIES.md)), run as separate experiments:
    - Ex-Date Fade (grounded, the main engine).

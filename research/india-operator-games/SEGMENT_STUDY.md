@@ -27,7 +27,7 @@ sales growth, price, amount traded a day, recent rise, and the deal's own detail
 |---|---|---|---|
 | 1, short after the split | 480 | 3% / 2% | Real differences |
 | 3, preferential deals, main board | 438 | 53% / 62% | Luck |
-| 5, buy before the split | 247 | 1% / 12% | Real differences |
+| 5, buy before the split | 249 | under 1% / 2% | Real differences |
 | 6, day after the board approves, main board | 596 | 80% / 42% | Luck |
 | 6, SME stocks | 116 | 24% / 44% | Too few trades to prove |
 
@@ -39,15 +39,15 @@ Average profit per trade (number of trades). 2021–22 was never used in the sea
 
 | Company worth | 2021–22 | 2023–24 | 2025–26 |
 |---|---|---|---|
-| **Under ₹1,000 cr** | **+6.0%** (39) | **+8.1%** (66) | **+4.8%** (25) |
-| Over ₹1,000 cr | +2.9% (41) | +4.8% (92) | −0.2% (64) |
-| Over ₹1,000 cr, 6x or bigger | +13.9% (5) | +5.7% (18) | +2.7% (12) |
+| **Under ₹1,000 cr** | **+6.0%** (39) | **+8.1%** (66) | **+5.7%** (26) |
+| Over ₹1,000 cr | +2.9% (41) | +4.8% (92) | 0.0% (65) |
+| Over ₹1,000 cr, 6x or bigger | +13.9% (5) | +5.7% (18) | +3.9% (13) |
 | Over ₹1,000 cr, smaller than 6x | +1.4% (36) | +4.6% (74) | −0.9% (52) |
 
-- Under ₹1,000 cr, by year: +4.5%, +6.8%, +8.9%, +7.3%, +5.2%, +3.6% (2021 to 2026).
+- Under ₹1,000 cr, by year: +4.5%, +6.8%, +8.9%, +7.3%, +5.2%, +6.7% (2021 to 2026).
 - **Worst group:** companies worth ₹2,000–5,000 cr, −2.0% in 2025–26.
-- **Caution:** the 2025–26 figure rests on 25 trades. The true average is probably between +0.6% and +9.1%, and without
-  the best three trades it is +1.9%. These stocks often trade under ₹1 cr a day, so big orders move the price.
+- **Caution:** the 2025–26 figure rests on 26 trades. The true average is probably between +1.2% and +10.2%, and without
+  the best three trades it is +2.4%. These stocks often trade under ₹1 cr a day, so big orders move the price.
 
 ## Strategy 1: short after the split
 
@@ -129,11 +129,11 @@ No borrowing, a third of the account in each held stock, after costs and before 
 
 | | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | Worst fall |
 |---|---|---|---|---|---|---|---|
-| Strategies 5 + 1 as they are | +27% | +39% | +89% | +412% | +84% | +28% | −12% |
-| + small companies in 5, no second-day bonus shorts in 1 | +30% | +99% | +191% | +549% | +114% | +30% | −12% |
-| + buybacks over ₹150 cr | +30% | +99% | +194% | +542% | +137% | +37% | −12% |
-| The same with 1.5% costs on shorts and 1% more on buys | +9% | +51% | +129% | +329% | +68% | +6% | −21% |
-| The same with no shorts | +29% | +98% | +174% | +180% | +73% | +13% | −13% |
+| Strategies 5 + 1 as they are | +27% | +39% | +89% | +412% | +84% | +36% | −12% |
+| + small companies in 5, no second-day bonus shorts in 1 | +30% | +99% | +191% | +549% | +114% | +50% | −12% |
+| + buybacks over ₹150 cr | +30% | +99% | +191% | +542% | +137% | +57% | −12% |
+| The same with 1.5% costs on shorts and 1% more on buys | +9% | +51% | +126% | +329% | +68% | +21% | −21% |
+| The same with no shorts | +29% | +98% | +171% | +180% | +73% | +30% | −13% |
 
 - **It doubles in 2023, 2024 and 2025 on paper, but not in 2026.** 2024 was unusually good and should not be expected again.
 - 2023–24 chose the groups, so those two years flatter the result. 2021, 2022, 2025 and 2026 are the fairer test for
@@ -147,18 +147,56 @@ no buyback holding is above ₹2 lakh. Stocks carried over from December are inc
 
 | | 2023 | 2024 | 2025 | 2026 to 13-Nov |
 |---|---|---|---|---|
-| **Profit** | **₹1,86,846** | **₹5,42,049** | **₹1,37,280** | **₹37,051** |
-| from Strategy 1 (trades) | ₹6,911 (62) | ₹2,70,603 (125) | ₹53,567 (109) | ₹21,137 (73) |
-| from Strategy 2 | – | ₹26,958 (8) | ₹24,038 (5) | ₹17,542 (9) |
-| from Strategy 5 | ₹1,79,935 (37) | ₹2,44,488 (38) | ₹59,675 (23) | −₹1,628 (13) |
+| **Profit** | **₹1,86,846** | **₹5,42,049** | **₹1,37,280** | **₹56,654** |
+| from Strategy 1 (trades) | ₹6,911 (62) | ₹2,70,603 (125) | ₹53,567 (109) | ₹19,194 (73) |
+| from Strategy 2 | – | ₹26,958 (8) | ₹24,038 (5) | ₹18,071 (9) |
+| from Strategy 5 | ₹1,79,935 (37) | ₹2,44,488 (38) | ₹59,675 (23) | ₹19,389 (15) |
 | Worst fall inside the year | −9% | −6% | −8% | −11% |
-| Profit with higher costs (1.5% on shorts, 1% more on buys) | ₹1,24,669 | ₹3,29,082 | ₹68,009 | ₹6,401 |
-| Profit with the rules as written, plus buybacks | ₹88,728 | ₹3,61,504 | ₹1,02,324 | ₹37,006 |
+| Profit with higher costs (1.5% on shorts, 1% more on buys) | ₹1,24,669 | ₹3,29,082 | ₹68,009 | ₹21,207 |
+| Profit with the rules as written, plus buybacks | ₹88,728 | ₹3,61,504 | ₹1,02,324 | ₹43,650 |
 
-- Left to grow from 1-Jan-2023 without adding or taking money, ₹1 lakh becomes ₹43 lakh by Nov-2026, or ₹14 lakh with
+- Left to grow from 1-Jan-2023 without adding or taking money, ₹1 lakh becomes ₹48 lakh by Nov-2026, or ₹16 lakh with
   higher costs. Growth slows as the account gets bigger, because these stocks trade too little for large orders.
-- In 2026 the better groups added nothing over the rules as written: both made +37%.
+- In 2026 the better groups made +57%, against +44% for the rules as written.
 - Buybacks helped in 2025 and 2026. In 2024 they tied up cash the shorts could have used.
+
+### Why 2026 made less
+
+**A correction first.** The first version of this study showed +37% for 2026. Two Strategy 5 trades were missing because our
+file had no notice date for them, and the test skipped them without saying so: Taal Tech (+28.5%, date public by
+[3-Sep-2026](https://equitybulls.com/category.php?id=374685), 5x split of a ₹934 cr company) and Gujarat Natural Resources
+(+18.4%, date public on
+[6-Oct-2026](https://www.sahi.com/news/gujarat-natural-resources-sets-november-5-record-date-for-10-to-1-share-split), 10x
+split). With them 2026 is **+57%**. The report now names every event it leaves out. Every figure in this file uses the
+corrected list.
+
+Same months in each year, 1 January to 13 November, each strategy on its own account:
+
+| | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| Together | +169% | +415% | +123% | **+57%** |
+| Strategy 5 alone | +155% | +102% | +56% | **+20%** |
+| Strategy 1 alone | +16% | +209% | +56% | **+28%** |
+| Strategy 2 alone | – | +19% | +10% | **+19%** |
+| Splits and bonuses, all companies | 69 | 101 | 84 | **60** |
+| of them in companies under ₹1,000 cr | 32 | 36 | 21 | **14** |
+
+1. **Strategy 5 fell the most, and January to March did the damage.** Its 6 trades sold in those months averaged −6.0%. The 11
+   since April averaged +8.7%, as good as 2021–25 (+7.2%). The small-company index fell 16% in January to March, and two trades
+   lost about 19% each: SKM Egg Products and Aqylon Nexus. We found no news that explains either fall. A weak market is only
+   part of it, because the index barely moved while those two were held.
+2. **Fewer companies split.** 60 events against 84 in the same months of 2025. Another count of NSE filings also shows a drop,
+   [74 against 107](https://tapetide.com/insight/reports/bonus-shares-stock-splits/2026) to 25 October. Strategies 1 and 5 both
+   feed on these events.
+3. **Strategy 1 earned less per short than in 2024, about the same as in 2025:** +2.0%, +1.0% and +0.8% after costs. More of
+   the fall now comes before the market opens, when nobody can short: 0.0% in 2024, 0.4% in 2025, 1.3% in 2026. The 4% stop was
+   hit in 17% of shorts, against 7% in 2024 and 9% in 2025.
+4. **Strategy 2 did not fail.** Nine buybacks made +19% on their own.
+
+**How sure is this?** Seventeen ordinary Strategy 5 trades would do as badly as 2026 about 9% of the time, and ordinary 2025
+shorts would match 2026 about a third of the time. So 2026 may be partly bad luck. The move of the fall to before the open is
+the one change too large to be luck, and it is the one to watch. Skipping stocks that were already falling would not have
+helped: before 2026 those trades did well.
 
 ## What limits each strategy
 
@@ -168,7 +206,7 @@ no buyback holding is above ₹2 lakh. Stocks carried over from December are inc
 | 2 | Buybacks: 65 offers since 2024. IPOs: only 2026 is free. Rights and partly-paid shares: no price history. |
 | 3 | No automatic check of each buyer's quality or of auditor problems. Promoters' 18-month lock-in isn't separated. |
 | 4 | 28 moves only, and no public list of upcoming ones. SEBI's one-share lot proposal would remove the edge. |
-| 5 | Few trades (7 small companies in 2026). Half of the ex-dates are published late. |
+| 5 | Few trades (8 small companies in 2026). Half of the ex-dates are published late. |
 | 6 | NSE's list comes about 7 weeks late; the same-day news is only inside PDF files. SME prices end in Mar-2026. |
 
 Strategies 4 and 6 (SME) also need enough money for one lot, usually ₹1–2 lakh or more per trade.
@@ -177,5 +215,5 @@ Industry comes from NSE's index list for 296 companies; the other 776 were class
 ## Files
 
 - `code/s8_pref_calendar.py` (Strategy 3), `s8_buybacks.py` (Strategy 2), `s8_company_tables.py`, `s8_segments.py`
-  (the search), `s8_follow_up.py` (finer cuts), `s8_one_account.py`. Commands in [code/README.md](code/README.md).
+  (the search), `s8_follow_up.py` (finer cuts), `s8_one_account.py`, `s8_why_2026.py`. Commands in [code/README.md](code/README.md).
 - Outputs: `results/s8_*_output.txt`. Inputs collected in Chrome: `results/s8_*.csv`.

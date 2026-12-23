@@ -6,10 +6,10 @@
 
 1. **The best thing we have is the two current rule sets run on one account:** Strategy 5 (buy big splits before the
    ex-date) and Strategy 1 (short them after it). They use the money at different times, so they add up.
-2. **It doubled the account in one year out of six (2024).** It made +88% in 2025 and +26% in 2026 to mid-November.
-   Over the last 3 years that is 118% a year on paper, or 63% to 89% a year with stricter assumptions about the shorts.
+2. **It doubled the account in one year out of six (2024).** It made +88% in 2025 and +34% in 2026 to mid-November.
+   Over the last 3 years that is 123% a year on paper, or 66% to 93% a year with stricter assumptions about the shorts.
 3. **Strategy 5's earlier numbers were too high.** They assumed every ex-date was known 10 trading days ahead. NSE had
-   published only about half of them by then. Corrected, it made 34% a year over the last 3 years, not 56%.
+   published only about half of them by then. Corrected, it made 37% a year over the last 3 years, not 56%.
 4. **None of the roughly 45 other ideas beat it.** Most popular ones lose money after costs in 2025–26 (section 5).
 
 ## 1. Strategy 1: splits against bonuses
@@ -45,9 +45,10 @@ notice we could find and are not traded.
 | Strategy 5 alone | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 13-Nov | Last 3 years | Average trade |
 |---|---|---|---|---|---|---|---|---|
 | Before: every ex-date known by T−10 | +22% | +62% | +86% | +104% | +34% | +32% | ×3.8 (56% a year) | +7.5%, 80% won |
-| **Corrected: bought after the notice** | +12% | +36% | +78% | +65% | +30% | +9% | **×2.4 (34% a year)** | +5.5%, 73% won |
+| **Corrected: bought after the notice** | +12% | +36% | +78% | +65% | +30% | +16% | **×2.6 (37% a year)** | +5.8%, 74% won |
 
-BNAGROCHEM is left out of both rows because its last prices look unreliable. The dates are in
+BNAGROCHEM is left out of both rows because its last prices look unreliable. Corrected again later on 23-Dec-2026: Gujarat
+Natural Resources (+18.4%) had been left out for lack of a notice date, which cost 2026 seven points. The dates are in
 [results/s7_s5_record_date_notices.csv](results/s7_s5_record_date_notices.csv).
 
 ## 3. Both strategies on one account
@@ -58,14 +59,14 @@ or more on each buy.
 
 | | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 13-Nov | Last 3 years | Worst fall |
 |---|---|---|---|---|---|---|---|---|
-| Strategy 5 alone | +12% | +36% | +78% | +65% | +30% | +9% | ×2.4 (34% a year) | −11% |
+| Strategy 5 alone | +12% | +36% | +78% | +65% | +30% | +16% | ×2.6 (37% a year) | −11% |
 | Strategy 1 alone | +13% | 0% | +9% | +171% | +61% | +19% | ×5.3 (74% a year) | −11% |
-| **Both, shorts filled at the open** | +27% | +35% | +85% | +323% | +88% | +26% | **×10.4 (118% a year)** | −14% |
-| Both, only shorts on the broker's intraday list | +26% | +32% | +91% | +217% | +78% | +19% | ×6.8 (89% a year) | −19% |
-| Both, shorts at the real 9:16 price | n/a | +20% | +87% | +217% | +58% | +24% | ×6.3 (85% a year) | −10% |
-| Both, 9:16 price and broker's list | n/a | +21% | +90% | +145% | +51% | +16% | ×4.3 (63% a year) | −15% |
-| Both, 1.5% costs on each short | +7% | +3% | +55% | +198% | +41% | +1% | ×4.3 (63% a year) | −20% |
-| Both, without the 10 best shorts and 5 best buys | +27% | +35% | +85% | +208% | +50% | +3% | ×5.0 (71% a year) | −19% |
+| **Both, shorts filled at the open** | +27% | +35% | +85% | +323% | +88% | +34% | **×11.1 (123% a year)** | −14% |
+| Both, only shorts on the broker's intraday list | +26% | +32% | +91% | +217% | +78% | +26% | ×7.2 (93% a year) | −19% |
+| Both, shorts at the real 9:16 price | n/a | +20% | +87% | +217% | +58% | +31% | ×6.7 (88% a year) | −10% |
+| Both, 9:16 price and broker's list | n/a | +21% | +90% | +145% | +51% | +23% | ×4.6 (66% a year) | −15% |
+| Both, 1.5% costs on each short | +7% | +3% | +55% | +198% | +41% | +7% | ×4.6 (66% a year) | −20% |
+| Both, without the 10 best shorts and 5 best buys | +27% | +35% | +85% | +225% | +50% | +3% | ×5.2 (74% a year) | −19% |
 
 The broker's list is Zerodha's public margin list of 21-Dec-2026. It covers 307 of the last 3 years' 352 shorts. Past
 lists are not available, so this is an approximation.
@@ -74,8 +75,8 @@ lists are not available, so this is an approximation.
 
 | Drawn from | Typical year | Bad year (1 in 10) | Chance of doubling |
 |---|---|---|---|
-| Last 3 years | +127% | +69% | 70% |
-| 2025 and 2026 only | +65% | +29% | 18% |
+| Last 3 years | +129% | +70% | 71% |
+| 2025 and 2026 only | +68% | +31% | 20% |
 | 2021 to 2023 only | +46% | +12% | 8% |
 
 The middle row is the fair guess for now, and it still assumes every short is filled at the opening price.
@@ -89,8 +90,8 @@ one lacks about 50 events. Merged, the picture is the same, with 2024 even large
 | | 2023 | 2024 | 2025 | 2026 to 13-Nov | Last 3 years | Worst fall |
 |---|---|---|---|---|---|---|
 | Strategy 1 alone | +13% | +231% | +53% | +20% | ×6.1 (83% a year) | −11% |
-| Both | +89% | +412% | +84% | +28% | ×12.5 (132% a year) | −12% |
-| Both, only shorts on the broker's intraday list | +95% | +242% | +75% | +20% | ×7.3 (94% a year) | −18% |
+| Both | +89% | +412% | +84% | +36% | ×13.2 (137% a year) | −12% |
+| Both, only shorts on the broker's intraday list | +95% | +242% | +75% | +27% | ×7.7 (98% a year) | −18% |
 
 ### Could the shorts really have been filled?
 
@@ -114,10 +115,10 @@ the last part.
 
 - **Place the short in the pre-open window (9:05–9:08),** as Strategy 1's Rule 4 says. If you miss it by more than a few
   minutes, skip the trade.
-- **Prefer splits.** With splits only, the account does as well (×10.6 against ×10.4) with fewer trades.
+- **Prefer splits.** With splits only, the account does as well (×11.2 against ×11.1) with fewer trades.
 - **The stages still apply.** Strategy 1 starts at 1 share a trade. The table above needs Stage 2, which takes 20 live
   trades averaging +0.8% or more after costs.
-- **Bigger Strategy 5 trades are not worth it.** 50% × 2 trades gave ×12.7 with a −19% fall, and 100% × 1 gave ×17.3 with
+- **Bigger Strategy 5 trades are not worth it.** 50% × 2 trades gave ×13.8 with a −19% fall, and 100% × 1 gave ×20.0 with
   a −26% fall. One stock that crashes or gets suspended would take half or all of the account with it.
 
 ## 4. What to change
@@ -175,8 +176,8 @@ steady 100% years are rare, not easy.
 ## 7. What could be wrong
 
 - **The prices cover only companies that are still listed.** Stocks that failed and were delisted are missing.
-- **The Strategy 5 cut-off (×6) was chosen after seeing the data.** Over the last 3 years ×8 or more made 29% a year and
-  ×5 or more made 64%, but ×5 owes that to 2024 and lost 3% in 2026.
+- **The Strategy 5 cut-off (×6) was chosen after seeing the data.** Over the last 3 years ×8 or more made 32% a year and
+  ×5 or more made 73%, but ×5 owes most of that to 2024.
 - **Shorting depends on the broker.** A stock can be off the intraday list on the day.
 - **No tax.** Intraday profit is taxed at your slab rate.
 - **Size.** These are small stocks. The result will not hold for a large account.

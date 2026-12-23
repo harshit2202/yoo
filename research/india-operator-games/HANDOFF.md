@@ -121,7 +121,7 @@ Setup: `pip install -r requirements.txt`.
 **23-Dec-2026**
 - Strategy search written up in [STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), with `code/s7_*.py` and `results/s7_*`.
 - Found that the Strategy 5 backtest used ex-dates before they were public. Corrected with NSE's announcement times
-  (`results/s7_s5_record_date_notices.csv`): 34% a year over the last 3 years, not 56%.
+  (`results/s7_s5_record_date_notices.csv`): 37% a year over the last 3 years, not 56%.
 - The "What to expect" figures for Strategy 5 in RULEBOOK.md still show the old numbers, waiting for an OK to change them.
 - Segment study in [SEGMENT_STUDY.md](SEGMENT_STUDY.md), with `code/s8_*.py` and `results/s8_*`. The user's broker allows the
   Strategy 1 shorts and the user can sell at the open.
@@ -129,3 +129,6 @@ Setup: `pip install -r requirements.txt`.
   - Three rule ideas came out of it: Strategy 5 for any split or bonus under ₹1,000 cr, no Strategy 1 shorts on the second
     day of a bonus, and Strategy 2 buybacks over ₹150 cr. RULEBOOK.md is unchanged until the user says yes.
   - NSE's quote page refuses automated reads (403), so Claude classified the industry of 776 companies.
+- Asked why 2026 made less. Two Strategy 5 trades (Taal Tech, Gujarat Natural Resources) had been dropped silently because the
+  notice file had no date for them. NSE's announcement feed returns nothing for either symbol, so the dates come from news pages.
+  Fixed; `s8_one_account.py` now names every event it leaves out. The full answer is in SEGMENT_STUDY.md, "Why 2026 made less".

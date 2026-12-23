@@ -70,6 +70,7 @@ python s8_company_tables.py day.parquet work/sme_all/sme_day.parquet ../results/
 python s8_segments.py ../results/s8_table_S1.csv ../results/s8_table_S3.csv ../results/s8_table_S5.csv ../results/s8_table_S6.csv --out ../results/s8_segments_output.txt   # the segment search
 python s8_follow_up.py day.parquet work/sme_all/sme_day.parquet ../results/s8_follow_up_output.txt   # finer cuts of the winners
 python s8_one_account.py day.parquet ../results/s8_one_account_output.txt   # the narrowed rules on one account
+python s8_why_2026.py day.parquet ../results/s8_why_2026_output.txt   # why 2026 made less, strategy by strategy
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

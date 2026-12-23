@@ -361,12 +361,12 @@ The run-up starts about 3 months before the move. After migration there is no ed
   - 2025: +34%
   - 2026 to mid-Nov: +52% (+32% without one doubtful row)
   - **Corrected 23-Dec-2026:** these years assume every ex-date was known by T−10. Buying only after NSE published it
-    gives +65% in 2024, +30% in 2025 and +9% in 2026 ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), section 2)
+    gives +65% in 2024, +30% in 2025 and +16% in 2026 ([STRATEGY_SEARCH.md](STRATEGY_SEARCH.md), section 2)
   - 2021–2024: +22% to +104% a year, during a small-cap boom
   - Worst fall: −12%
 - **Not a separate bucket.** It uses cash before ex-dates; Strategy 1 trades with whatever is left that day.
 - **Company size, 23-Dec-2026** ([SEGMENT_STUDY.md](SEGMENT_STUDY.md)): companies under ₹1,000 cr made money in all six years at
-  any ratio (+4.8% a trade in 2025–26, 25 trades). Bigger companies with less than 6× made −0.9%.
+  any ratio (+5.7% a trade in 2025–26, 26 trades). Bigger companies with less than 6× made −0.9%.
 - **Risks:**
   - The ×6 cut-off was chosen after seeing the recent data.
   - Fills in thin stocks may be worse than the close.

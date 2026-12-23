@@ -10,6 +10,7 @@ cash that is free that morning). What changes is which trades are taken:
 """
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -83,14 +84,13 @@ def year_account(days, held, shorts, i, j, cost1, money=1e5, lead=60):
     return e.iloc[lead:], t
 
 
-def main():
-    day, out = sys.argv[1:3]
-    lines = []
+def no_notice(n):
+    """Events with no known notice date. They can't be bought in the test, so they must be named, not dropped quietly."""
+    return [f"{r.symbol} {r.exdate:%Y-%m-%d}" for r in n[n.first_notice.isna()].itertuples()]
 
-    def say(s=""):
-        print(s)
-        lines.append(s)
 
+def load_trades(day):
+    """Every trade of the three strategies, before the account decides which ones it can afford."""
     E = pd.read_csv(R / "s5_edge_panel.csv", parse_dates=["exdate", "buy_date", "sell_date"])
     E = E[~E.symbol.isin(acct.DOUBTFUL)]
     P = acct.Prices(day, sorted(E.symbol.unique()))
@@ -105,6 +105,26 @@ def main():
     b = pd.read_csv(R / "s8_table_S2.csv", parse_dates=["date"]).dropna(subset=["symbol", "days"])
     B = acct.Prices(day, sorted(b.symbol.dropna().unique()))
     s2 = s2_trades(b, P.days, B.c.reindex(P.days))
+    v = pd.read_csv(R / "s8_table_S5.csv", parse_dates=["exdate"])[["symbol", "exdate", "traded_cr_a_day"]]
+    tag5 = lambda t: t[["sym", "exdate", "i0", "i1", "path", "net"]].merge(
+        v, left_on=["sym", "exdate"], right_on=["symbol", "exdate"], how="left").assign(name="5").rename(columns={"traded_cr_a_day": "adv"})
+    adv2 = {(r.symbol, r.date): r.adv_cr for r in b.itertuples()}
+    s2 = s2.assign(name="2", adv=[adv2[a, P.days[i]] for a, i in zip(s2.sym, s2.i0)])
+    c = ["name", "sym", "i0", "i1", "path", "net", "adv"]
+    mix = lambda t: pd.concat([tag5(t)[c], s2[c]]).sort_values("i0", kind="stable")
+    return SimpleNamespace(P=P, notices=n, old5=old5, new5=new5, s1=s1, new1=new1, s2=s2, mix=mix)
+
+
+def main():
+    day, out = sys.argv[1:3]
+    lines = []
+
+    def say(s=""):
+        print(s)
+        lines.append(s)
+
+    data = load_trades(day)
+    P, old5, new5, s1, new1, s2, mix = (getattr(data, k) for k in ("P", "old5", "new5", "s1", "new1", "s2", "mix"))
     start, last3 = P.days.searchsorted(pd.Timestamp(acct.START)), P.days[-1] - pd.DateOffset(years=3)
 
     def run(lab, held, shorts, cost1=0.008, extra=0.0):
@@ -118,8 +138,9 @@ def main():
         say(f"  {lab:52s} " + " ".join(f"{k}:{v*100:+5.0f}%" for k, v in y.items() if k >= 2021)
             + f" | last 3 years x{x:5.1f}, {(x ** (1 / 3) - 1)*100:4.0f}% a year, worst fall {(r / r.cummax() - 1).min()*100:4.0f}%")
 
-    both = pd.concat([new5, s2]).sort_values("i0")
+    both = pd.concat([new5, s2]).sort_values("i0", kind="stable")
     say(f"# One account, no borrowing, after costs and before tax, to {P.days[-1].date()}")
+    say(f"  left out because no notice date was found: {', '.join(no_notice(data.notices))}")
     say(f"  buybacks start in Jan-2024 ({len(s2)} trades); 2021-22 were not used to choose the Strategy 5 and 1 groups")
     run("Strategy 5 as written (6x or bigger)", old5, None)
     run("Strategy 5 plus small companies", new5, None)
@@ -135,13 +156,6 @@ def main():
     run("no shorts at all", both, None)
 
     # the three strategies together, in rupees, with order-size limits
-    v = pd.read_csv(R / "s8_table_S5.csv", parse_dates=["exdate"])[["symbol", "exdate", "traded_cr_a_day"]]
-    tag5 = lambda t: t[["sym", "exdate", "i0", "i1", "path", "net"]].merge(
-        v, left_on=["sym", "exdate"], right_on=["symbol", "exdate"], how="left").assign(name="5").rename(columns={"traded_cr_a_day": "adv"})
-    adv2 = {(r.symbol, r.date): r.adv_cr for r in b.itertuples()}
-    s2 = s2.assign(name="2", adv=[adv2[a, P.days[i]] for a, i in zip(s2.sym, s2.i0)])
-    c = ["name", "sym", "i0", "i1", "path", "net", "adv"]
-    mix = lambda t: pd.concat([tag5(t)[c], s2[c]]).sort_values("i0", kind="stable")
     span = lambda y: (P.days.searchsorted(pd.Timestamp(y, 1, 1)), P.days.searchsorted(pd.Timestamp(y + 1, 1, 1)))
     say(f"\n# Strategies 1 + 2 + 5 together in rupees. No order above {SHARE:.0%} of a normal day's trading; at most Rs 2 lakh in a buyback")
     for lab, h, sh, k in (("rules as written, plus buybacks", mix(old5), s1, 0.008), ("better groups", mix(new5), new1, 0.008),

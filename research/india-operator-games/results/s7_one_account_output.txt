@@ -11,41 +11,41 @@
   2026: bonus 37 trades, +0.35% / +1.65%, won  62% | split 49 trades, +1.73% / +1.45%, won  67%
 
 ## 2. Each strategy alone, then both (BNAGROCHEM left out: doubtful prices)
-  Strategy 5 alone                                           2021:  +12% 2022:  +36% 2023:  +78% 2024:  +65% 2025:  +30% 2026:   +9% | last 3 years x 2.40,   34% a year, worst fall  -11%
+  Strategy 5 alone                                           2021:  +12% 2022:  +36% 2023:  +78% 2024:  +65% 2025:  +30% 2026:  +16% | last 3 years x 2.55,   37% a year, worst fall  -11%
   Strategy 1 alone, 0.8% costs                               2021:  +13% 2022:   +0% 2023:   +9% 2024: +171% 2025:  +61% 2026:  +19% | last 3 years x 5.25,   74% a year, worst fall  -11%
-  BOTH, 0.8% costs on Strategy 1                             2021:  +27% 2022:  +35% 2023:  +85% 2024: +323% 2025:  +88% 2026:  +26% | last 3 years x10.43,  118% a year, worst fall  -14%
+  BOTH, 0.8% costs on Strategy 1                             2021:  +27% 2022:  +35% 2023:  +85% 2024: +323% 2025:  +88% 2026:  +34% | last 3 years x11.06,  123% a year, worst fall  -14%
 
   Strategy 5, last 3 years, when does it learn the ex-date?
     if every ex-date were known by T-10 (not true)   55 trades, average +7.5%, typical +5.7%, won 80%
-    bought only after NSE published it               49 trades, average +5.5%, typical +4.1%, won 73%
+    bought only after NSE published it               50 trades, average +5.8%, typical +4.5%, won 74%
     Strategy 5 alone, ex-dates known by T-10                 2021:  +22% 2022:  +62% 2023:  +86% 2024: +104% 2025:  +34% 2026:  +32% | last 3 years x 3.77,   56% a year, worst fall  -12%
     both, ex-dates known by T-10                             2021:  +38% 2022:  +61% 2023:  +92% 2024: +414% 2025:  +92% 2026:  +54% | last 3 years x15.95,  152% a year, worst fall  -13%
-    Strategy 5 alone, x5 or more                             2021:  +41% 2022:  +79% 2023: +155% 2024: +206% 2025:  +42% 2026:   -3% | last 3 years x 4.42,   64% a year, worst fall  -16%
-    both, x5 or more                                         2021:  +55% 2022:  +81% 2023: +156% 2024: +592% 2025:  +83% 2026:  +14% | last 3 years x15.30,  148% a year, worst fall  -14%
-    Strategy 5 alone, x8 or more                             2021:  +12% 2022:  +36% 2023:  +78% 2024:  +54% 2025:  +30% 2026:   +6% | last 3 years x 2.17,   29% a year, worst fall  -11%
-    both, x8 or more                                         2021:  +27% 2022:  +35% 2023:  +85% 2024: +296% 2025:  +88% 2026:  +23% | last 3 years x 9.47,  112% a year, worst fall  -14%
+    Strategy 5 alone, x5 or more                             2021:  +41% 2022:  +79% 2023: +155% 2024: +206% 2025:  +42% 2026:  +13% | last 3 years x 5.14,   73% a year, worst fall  -16%
+    both, x5 or more                                         2021:  +55% 2022:  +81% 2023: +156% 2024: +592% 2025:  +83% 2026:  +32% | last 3 years x17.76,  161% a year, worst fall  -14%
+    Strategy 5 alone, x8 or more                             2021:  +12% 2022:  +36% 2023:  +78% 2024:  +54% 2025:  +30% 2026:  +13% | last 3 years x 2.30,   32% a year, worst fall  -11%
+    both, x8 or more                                         2021:  +27% 2022:  +35% 2023:  +85% 2024: +296% 2025:  +88% 2026:  +30% | last 3 years x10.04,  116% a year, worst fall  -14%
 
 ## 3. Trying to break it
-  both, 0.5% costs on Strategy 1                             2021:  +36% 2022:  +52% 2023: +100% 2024: +392% 2025: +113% 2026:  +39% | last 3 years x15.19,  148% a year, worst fall  -12%
-  both, 1.1% costs on Strategy 1                             2021:  +18% 2022:  +20% 2023:  +71% 2024: +264% 2025:  +66% 2026:  +15% | last 3 years x 7.16,   93% a year, worst fall  -15%
-  both, 1.5% costs on Strategy 1                             2021:   +7% 2022:   +3% 2023:  +55% 2024: +198% 2025:  +41% 2026:   +1% | last 3 years x 4.33,   63% a year, worst fall  -20%
+  both, 0.5% costs on Strategy 1                             2021:  +36% 2022:  +52% 2023: +100% 2024: +392% 2025: +113% 2026:  +48% | last 3 years x16.10,  153% a year, worst fall  -12%
+  both, 1.1% costs on Strategy 1                             2021:  +18% 2022:  +20% 2023:  +71% 2024: +264% 2025:  +66% 2026:  +22% | last 3 years x 7.59,   97% a year, worst fall  -15%
+  both, 1.5% costs on Strategy 1                             2021:   +7% 2022:   +3% 2023:  +55% 2024: +198% 2025:  +41% 2026:   +7% | last 3 years x 4.59,   66% a year, worst fall  -20%
   (broker's intraday list today covers 307 of the last 3 years' 352 shorts)
-  both, only shorts on the broker's intraday list            2021:  +26% 2022:  +32% 2023:  +91% 2024: +217% 2025:  +78% 2026:  +19% | last 3 years x 6.80,   89% a year, worst fall  -19%
-    same, 1.1% costs                                         2021:  +18% 2022:  +19% 2023:  +80% 2024: +181% 2025:  +58% 2026:   +9% | last 3 years x 4.93,   70% a year, worst fall  -22%
-  both, without the 10 best shorts                           2021:  +27% 2022:  +35% 2023:  +85% 2024: +265% 2025:  +65% 2026:  +11% | last 3 years x 6.89,   90% a year, worst fall  -19%
-  both, without the 10 best shorts and 5 best buys           2021:  +27% 2022:  +35% 2023:  +85% 2024: +208% 2025:  +50% 2026:   +3% | last 3 years x 4.96,   71% a year, worst fall  -19%
-  both, splits only in Strategy 1                            2021:   +8% 2022:  +32% 2023:  +82% 2024: +302% 2025:  +95% 2026:  +32% | last 3 years x10.59,  120% a year, worst fall  -13%
-  both, missed the open: real 9:16 price, 0.5% costs         2021:  +12% 2022:  +35% 2023: +101% 2024: +268% 2025:  +79% 2026:  +36% | last 3 years x 9.11,  109% a year, worst fall   -8%
-    same, 0.8% costs                                         2021:  +12% 2022:  +20% 2023:  +87% 2024: +217% 2025:  +58% 2026:  +24% | last 3 years x 6.29,   85% a year, worst fall  -10%
-    same, 0.8% costs, broker's intraday list only            2021:  +12% 2022:  +21% 2023:  +90% 2024: +145% 2025:  +51% 2026:  +16% | last 3 years x 4.31,   63% a year, worst fall  -15%
+  both, only shorts on the broker's intraday list            2021:  +26% 2022:  +32% 2023:  +91% 2024: +217% 2025:  +78% 2026:  +26% | last 3 years x 7.21,   93% a year, worst fall  -19%
+    same, 1.1% costs                                         2021:  +18% 2022:  +19% 2023:  +80% 2024: +181% 2025:  +58% 2026:  +16% | last 3 years x 5.22,   73% a year, worst fall  -22%
+  both, without the 10 best shorts                           2021:  +27% 2022:  +35% 2023:  +85% 2024: +265% 2025:  +65% 2026:  +17% | last 3 years x 7.30,   94% a year, worst fall  -19%
+  both, without the 10 best shorts and 5 best buys           2021:  +27% 2022:  +35% 2023:  +85% 2024: +225% 2025:  +50% 2026:   +3% | last 3 years x 5.22,   74% a year, worst fall  -19%
+  both, splits only in Strategy 1                            2021:   +8% 2022:  +32% 2023:  +82% 2024: +302% 2025:  +95% 2026:  +40% | last 3 years x11.22,  124% a year, worst fall  -13%
+  both, missed the open: real 9:16 price, 0.5% costs         2021:  +12% 2022:  +35% 2023: +101% 2024: +268% 2025:  +79% 2026:  +44% | last 3 years x 9.66,  113% a year, worst fall   -8%
+    same, 0.8% costs                                         2021:  +12% 2022:  +20% 2023:  +87% 2024: +217% 2025:  +58% 2026:  +31% | last 3 years x 6.67,   88% a year, worst fall  -10%
+    same, 0.8% costs, broker's intraday list only            2021:  +12% 2022:  +21% 2023:  +90% 2024: +145% 2025:  +51% 2026:  +23% | last 3 years x 4.57,   66% a year, worst fall  -15%
 
 ## 4. Bigger Strategy 5 trades
-  both, Strategy 5 at 50% x 2                                2021:  +32% 2022:  +56% 2023: +133% 2024: +405% 2025:  +86% 2026:  +29% | last 3 years x12.70,  133% a year, worst fall  -19%
-  both, Strategy 5 at 100% x 1                               2021:  +42% 2022: +124% 2023: +245% 2024: +498% 2025: +114% 2026:  +28% | last 3 years x17.34,  159% a year, worst fall  -26%
+  both, Strategy 5 at 50% x 2                                2021:  +32% 2022:  +56% 2023: +133% 2024: +405% 2025:  +86% 2026:  +41% | last 3 years x13.84,  140% a year, worst fall  -19%
+  both, Strategy 5 at 100% x 1                               2021:  +42% 2022: +124% 2023: +245% 2024: +498% 2025: +114% 2026:  +48% | last 3 years x20.01,  171% a year, worst fall  -26%
 
 ## 5. Luck check: reshuffle the last 3 years in 20-day blocks, 5,000 times
-  one year drawn from last 3 years       : typical +127%, bad year (1 in 10) +69%, good year (1 in 10) +208%, chance of doubling 70%, chance of a loss 0%
-  one year drawn from 2025 and 2026 only : typical +65%, bad year (1 in 10) +29%, good year (1 in 10) +117%, chance of doubling 18%, chance of a loss 0%
+  one year drawn from last 3 years       : typical +129%, bad year (1 in 10) +70%, good year (1 in 10) +210%, chance of doubling 71%, chance of a loss 0%
+  one year drawn from 2025 and 2026 only : typical +68%, bad year (1 in 10) +31%, good year (1 in 10) +120%, chance of doubling 20%, chance of a loss 0%
   one year drawn from 2021 to 2023 only  : typical +46%, bad year (1 in 10) +12%, good year (1 in 10) +94%, chance of doubling 8%, chance of a loss 3%
 
 ## 6. With the older trade list merged in (759 shorts instead of 695)
@@ -54,6 +54,6 @@
   2025: bonus 64 trades, average +0.60%, won 64% | split 78 trades, average +2.01%, won 72%
   2026: bonus 40 trades, average +0.31%, won 60% | split 52 trades, average +1.75%, won 65%
   Strategy 1 alone                                           2021:  +13% 2022:   +3% 2023:  +13% 2024: +231% 2025:  +53% 2026:  +20% | last 3 years x 6.13,   83% a year, worst fall  -11%
-  both                                                       2021:  +27% 2022:  +39% 2023:  +89% 2024: +412% 2025:  +84% 2026:  +28% | last 3 years x12.48,  132% a year, worst fall  -12%
-  both, only shorts on the broker's intraday list            2021:  +26% 2022:  +32% 2023:  +95% 2024: +242% 2025:  +75% 2026:  +20% | last 3 years x 7.31,   94% a year, worst fall  -18%
-  both, 1.5% costs on Strategy 1                             2021:   +7% 2022:   +5% 2023:  +54% 2024: +247% 2025:  +30% 2026:   +0% | last 3 years x 4.63,   67% a year, worst fall  -21%
+  both                                                       2021:  +27% 2022:  +39% 2023:  +89% 2024: +412% 2025:  +84% 2026:  +36% | last 3 years x13.23,  137% a year, worst fall  -12%
+  both, only shorts on the broker's intraday list            2021:  +26% 2022:  +32% 2023:  +95% 2024: +242% 2025:  +75% 2026:  +27% | last 3 years x 7.74,   98% a year, worst fall  -18%
+  both, 1.5% costs on Strategy 1                             2021:   +7% 2022:   +5% 2023:  +54% 2024: +247% 2025:  +30% 2026:   +6% | last 3 years x 4.91,   70% a year, worst fall  -21%

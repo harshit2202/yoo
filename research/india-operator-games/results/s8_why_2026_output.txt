@@ -1,0 +1,39 @@
+# 1 January to 13 November of each year, Rs 1,00,000 at the start, better groups
+  2023: together +169% | alone: S5 +155%, S2 +0%, S1 +16% | small companies' index +53.0%
+  2024: together +415% | alone: S5 +102%, S2 +19%, S1 +209% | small companies' index +25.4%
+  2025: together +123% | alone: S5 +56%, S2 +10%, S1 +56% | small companies' index -5.8%
+  2026: together +57% | alone: S5 +20%, S2 +19%, S1 +28% | small companies' index +14.3%
+
+# Where the gap to 2026 comes from (points of account gained per trade, added up)
+  2024 to 2026, S1: 78 points from 110 trades, now 20 from 73 | fewer or more trades -26, worse or better trades -32
+  2024 to 2026, S5: 73 points from 32 trades, now 11 from 15 | fewer or more trades -39, worse or better trades -23
+  2024 to 2026, S2: 11 points from 8 trades, now 14 from 9 | fewer or more trades +1, worse or better trades +2
+  2025 to 2026, S1: 31 points from 92 trades, now 20 from 73 | fewer or more trades -6, worse or better trades -5
+  2025 to 2026, S5: 39 points from 20 trades, now 11 from 15 | fewer or more trades -10, worse or better trades -18
+  2025 to 2026, S2: 9 points from 4 trades, now 14 from 9 | fewer or more trades +12, worse or better trades -7
+
+# Splits and bonuses with an ex-date from 1 January to 13 November
+  2023: 69 in all, 32 in companies under Rs 1,000 cr, 17 of 6x or bigger
+  2024: 101 in all, 36 in companies under Rs 1,000 cr, 19 of 6x or bigger
+  2025: 84 in all, 21 in companies under Rs 1,000 cr, 14 of 6x or bigger
+  2026: 60 in all, 14 in companies under Rs 1,000 cr, 17 of 6x or bigger
+
+# Strategy 5, better group, by when the stock was sold
+  2021 to 2025         150 trades, average +7.2%, typical +5.8%, won 73%, index over the same days +1.2%
+  Jan to Mar 2026        6 trades, average -6.0%, typical -3.5%, won 17%, index over the same days -2.4%
+  Apr to mid-Nov 2026   11 trades, average +8.7%, typical +9.1%, won 73%, index over the same days +2.5%
+  all of 2026           17 trades, average +3.5%, typical +1.4%, won 53%, index over the same days +0.8%
+  chance that 17 ordinary 2021-25 trades do this badly or worse: 9%
+  2026 trades, worst first: SKMEGGPROD -19.1%, AQYLON -18.5%, AVROIND -4.4%, SILVERTUC -3.6%, V2RETAIL -3.4%, JSWDULUX -1.3%, DELPHIFX -0.6%, MWL -0.5%, PASHUPATI +1.4%, MOLDTECH +3.7%, ZFCVINDIA +9.1%, BESTAGRO +9.2%, AHCL +10.5%, DBEIL +10.5%, GNRL +18.4%, E2E +20.3%, TAALTECH +28.5%
+  small companies' index, 2025-12-31 to 2026-03-31: -16.2%
+  small companies' index, 2026-03-31 to 2026-11-13: +36.4%
+
+# Strategy 1: how much of the day's fall comes before the open, when nobody can short
+  2021:  47 shorts | falls before the open -0.3% (typical -0.8%), from open to close +1.4% (typical +2.0%) | stop hit 23% | profit after costs +0.2%
+  2022:  78 shorts | falls before the open -0.5% (typical -0.4%), from open to close +0.7% (typical +0.8%) | stop hit 15% | profit after costs +0.0%
+  2023:  60 shorts | falls before the open -0.4% (typical -0.5%), from open to close +1.6% (typical +1.6%) | stop hit 12% | profit after costs +0.6%
+  2024: 120 shorts | falls before the open +0.0% (typical +0.0%), from open to close +2.7% (typical +2.6%) | stop hit 7% | profit after costs +2.0%
+  2025: 104 shorts | falls before the open +0.4% (typical +0.1%), from open to close +1.6% (typical +1.6%) | stop hit 9% | profit after costs +1.0%
+  2026:  72 shorts | falls before the open +1.3% (typical +1.0%), from open to close +1.9% (typical +1.7%) | stop hit 17% | profit after costs +0.8%
+  overnight fall, 2026 less 2023-24: +1.4%, probably +0.9% to +2.0%
+  chance that 72 ordinary 2025 shorts do as badly as 2026: 32%
