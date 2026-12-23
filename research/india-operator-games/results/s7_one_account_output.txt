@@ -47,3 +47,13 @@
   one year drawn from last 3 years       : typical +127%, bad year (1 in 10) +69%, good year (1 in 10) +208%, chance of doubling 70%, chance of a loss 0%
   one year drawn from 2025 and 2026 only : typical +65%, bad year (1 in 10) +29%, good year (1 in 10) +117%, chance of doubling 18%, chance of a loss 0%
   one year drawn from 2021 to 2023 only  : typical +46%, bad year (1 in 10) +12%, good year (1 in 10) +94%, chance of doubling 8%, chance of a loss 3%
+
+## 6. With the older trade list merged in (759 shorts instead of 695)
+  2023: bonus 51 trades, average +1.04%, won 63% | split 37 trades, average +1.32%, won 62%
+  2024: bonus 64 trades, average +1.46%, won 66% | split 94 trades, average +3.19%, won 82%
+  2025: bonus 64 trades, average +0.60%, won 64% | split 78 trades, average +2.01%, won 72%
+  2026: bonus 40 trades, average +0.31%, won 60% | split 52 trades, average +1.75%, won 65%
+  Strategy 1 alone                                           2021:  +13% 2022:   +3% 2023:  +13% 2024: +231% 2025:  +53% 2026:  +20% | last 3 years x 6.13,   83% a year, worst fall  -11%
+  both                                                       2021:  +27% 2022:  +39% 2023:  +89% 2024: +412% 2025:  +84% 2026:  +28% | last 3 years x12.48,  132% a year, worst fall  -12%
+  both, only shorts on the broker's intraday list            2021:  +26% 2022:  +32% 2023:  +95% 2024: +242% 2025:  +75% 2026:  +20% | last 3 years x 7.31,   94% a year, worst fall  -18%
+  both, 1.5% costs on Strategy 1                             2021:   +7% 2022:   +5% 2023:  +54% 2024: +247% 2025:  +30% 2026:   +0% | last 3 years x 4.63,   67% a year, worst fall  -21%

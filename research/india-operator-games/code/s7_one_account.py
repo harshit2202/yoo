@@ -3,7 +3,7 @@
 Usage:
   python s7_one_account.py ../results/s5_edge_panel.csv <day.parquet> ../results/s7_one_account_output.txt
                            [--mis <zerodha_mis.json>] [--minute <s7_s1_minute_trades.csv>]
-                           [--notices <s7_s5_record_date_notices.csv>]
+                           [--notices <s7_s5_record_date_notices.csv>] [--also <strategy1_v2_trades.csv>]
 
 Both rule sets are the ones in RULEBOOK.md:
   Strategy 5  buy a 6x-or-bigger split/bonus at the T-10 close, sell at the T-1 close, 33% of the account each,
@@ -133,6 +133,18 @@ def s1_trades(E, P):
     return t.groupby("date").head(2).reset_index(drop=True)
 
 
+def merge_shorts(s1, old):
+    """Add the shorts in results/strategy1_v2_trades.csv that the price file here misses (renamed or delisted
+    companies, or a wrongly guessed price band). Trades in both lists have the same result."""
+    o = old.rename(columns={"symbol": "sym", "tdate": "date", "v2_result_before_costs": "r",
+                            "median_value_cr_per_day": "adv"})
+    o = o.assign(kind=np.where(o.kind.str.contains("split"), "split", "bonus"))
+    c = ["sym", "date", "kind", "r", "adv"]
+    m = pd.concat([s1[c], o[c]], ignore_index=True).drop_duplicates(["sym", "date"])
+    m = m.sort_values(["date", "kind", "adv"], ascending=[True, False, False])
+    return m.groupby("date").head(2).reset_index(drop=True)
+
+
 def s5_trades(E, P, min_ratio=6, notices=None, last=3):
     rows = []
     X = E[(E.log_tv >= -1) & ~(E["rank"] <= 250) & (E.R >= min_ratio - 1e-9) & E.symbol.isin(P.c.columns)]
@@ -158,6 +170,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("panel"), ap.add_argument("day"), ap.add_argument("out")
     ap.add_argument("--mis"), ap.add_argument("--minute"), ap.add_argument("--notices")
+    ap.add_argument("--also", help="results/strategy1_v2_trades.csv: add the shorts this price file misses")
     a = ap.parse_args()
     lines = []
 
@@ -252,6 +265,17 @@ def main():
         say(f"  one year drawn from {lab:19s}: typical {np.median(yr)*100:+.0f}%, bad year (1 in 10) {np.quantile(yr, .1)*100:+.0f}%, "
             f"good year (1 in 10) {np.quantile(yr, .9)*100:+.0f}%, chance of doubling {(yr >= 1).mean()*100:.0f}%, "
             f"chance of a loss {(yr < 0).mean()*100:.0f}%")
+    if a.also:
+        m = merge_shorts(s1, pd.read_csv(a.also, parse_dates=["tdate"]))
+        say(f"\n## 6. With the older trade list merged in ({len(m)} shorts instead of {len(s1)})")
+        for y, g in m[m.date.dt.year >= 2023].groupby(m.date.dt.year):
+            say(f"  {y}: " + " | ".join(f"{k} {len(q):2d} trades, average {q.r.mean()*100:+.2f}%, won {(q.r > 0).mean()*100:.0f}%"
+                                         for k, q in g.groupby("kind")))
+        run("Strategy 1 alone", None, m)
+        run("both", s5x, m)
+        if a.mis:
+            run("both, only shorts on the broker's intraday list", s5x, m[m.sym.isin(ok)])
+        run("both, 1.5% costs on Strategy 1", s5x, m, cost1=0.015)
     with open(a.out, "w") as f:
         f.write("\n".join(lines) + "\n")
 

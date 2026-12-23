@@ -90,3 +90,12 @@ MONTH = pd.bdate_range("2026-01-05", periods=30)
 ])
 def test_strategy5_buys_only_after_the_ex_date_was_public(notice, expected):
     assert one.buy_day(MONTH, 10, notice + pd.Timedelta(hours=18) if notice is not pd.NaT else notice) == expected
+
+
+def test_merged_short_lists_keep_each_trade_once_and_two_names_a_day():
+    d = pd.Timestamp("2026-01-05")
+    new = pd.DataFrame(dict(sym=["A", "B"], date=[d, d], kind=["bonus", "split"], r=[.01, .02], adv=[9., 3.]))
+    old = pd.DataFrame(dict(symbol=["B", "C"], tdate=[d, d], kind=["split", "bonus+split"],
+                            v2_result_before_costs=[.02, .03], median_value_cr_per_day=[3., 5.]))
+    m = one.merge_shorts(new, old)
+    assert list(m.sym) == ["C", "B"] and list(m.kind) == ["split", "split"]

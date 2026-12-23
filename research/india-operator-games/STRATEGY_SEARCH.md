@@ -80,6 +80,18 @@ lists are not available, so this is an approximation.
 
 The middle row is the fair guess for now, and it still assumes every short is filled at the opening price.
 
+### Two trade lists for Strategy 1
+
+The table above and the older list in `results/strategy1_v2_trades.csv` don't hold the same trades. The results match
+wherever they overlap, but each list misses some: this one lacks companies that were renamed or delisted, and the older
+one lacks about 50 events. Merged, the picture is the same, with 2024 even larger:
+
+| | 2023 | 2024 | 2025 | 2026 to 13-Nov | Last 3 years | Worst fall |
+|---|---|---|---|---|---|---|
+| Strategy 1 alone | +13% | +231% | +53% | +20% | ×6.1 (83% a year) | −11% |
+| Both | +89% | +412% | +84% | +28% | ×12.5 (132% a year) | −12% |
+| Both, only shorts on the broker's intraday list | +95% | +242% | +75% | +20% | ×7.3 (94% a year) | −18% |
+
 ### Could the shorts really have been filled?
 
 Each short since January 2022 was priced again on 1-minute bars (520 of 526 have data), with the 4% stop checked minute
