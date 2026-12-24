@@ -77,6 +77,7 @@ python s8_exits.py day.parquet work/s1_minutes.parquet ../results/s8_exits_outpu
 python s9_bigger_shorts.py day.parquet nse_corporate_actions.csv ../results/s9_bigger_shorts_output.txt   # better use of idle money (BIGGER_SHORTS_STUDY.md)
 python s10_minutes.py day.parquet fno_ban_daily.csv minutes.parquet   # minute bars for the next line, about 20 minutes
 python s10_big_account.py day.parquet minutes.parquet fno_ban_daily.csv ../results/s10_big_account_output.txt   # bigger accounts (BIG_ACCOUNT_STUDY.md)
+python s11_filings.py backtest filings_folder day.parquet minute_folder ../results/s11_filings_output.txt   # short after results and orders (FILINGS_STUDY.md)
 python minute_execution_check.py <folder of 1-minute bar files>          # entry/exit timing on minute bars (ROUND2 §3.4; bars from a paid API, not included)
 ```
 

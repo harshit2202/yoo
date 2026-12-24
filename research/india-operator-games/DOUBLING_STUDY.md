@@ -5,6 +5,9 @@ Written 24-Dec-2026. Nothing here is in RULEBOOK.md. All figures are for an acco
 
 ## Short answer
 
+> **Update, 24-Dec-2026:** the SENSEX expiry trade is dropped from the plan, and a new trade is added: shorting the morning after results and order wins.
+> The newer plan, for several account sizes, is in [FILINGS_STUDY.md](FILINGS_STUDY.md). It still does not double every year.
+
 - **No.** About 13,000 versions of strategies in shares, options, futures, commodities and crypto were tested. None, alone or mixed,
   made 100% in each of 2023, 2024, 2025 and 2026 while keeping one day's loss under 10%.
 - **The best mix we would defend made +37, +43, +17, +25%.** Worst day −6.0%, worst fall −9%.

@@ -64,6 +64,7 @@ weakened after Oct-2024 (see §2.6).*
      Bigger split shorts, idle cash in a fund and shorts after big dividends lift the 2026 backtest from +84% to +108%, not proven.
    - **Bigger accounts** ([BIG_ACCOUNT_STUDY.md](BIG_ACCOUNT_STUDY.md), 23-Dec-2026): small companies are too thin, and a 10% one-day limit. Its overnight trade was corrected on 24-Dec-2026 and is no longer recommended.
    - **Doubling every year** ([DOUBLING_STUDY.md](DOUBLING_STUDY.md), 24-Dec-2026): about 13,000 versions in shares, options, commodities and crypto; none did it. The best mix made +37, +43, +17, +25%.
+   - **Trading right after a filing** ([FILINGS_STUDY.md](FILINGS_STUDY.md), 24-Dec-2026): buying good news loses; shorting the morning after results and order wins made money in all five years. Plans for several account sizes, without index options.
    - **Entry study** ([ENTRY_STUDY.md](ENTRY_STUDY.md), 23-Dec-2026): 95 other days, times and order types tested. Strategies 1 and 5
      are already entered at the best time; buybacks do better bought 3 to 5 days before the last day.
    - **Exit study** ([EXIT_STUDY.md](EXIT_STUDY.md), 23-Dec-2026): 66 other stops, targets and exit times tested. None beats the
