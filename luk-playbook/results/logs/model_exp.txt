@@ -1,0 +1,12 @@
+current model                                  skill 0.0477 (steadiness 0.38) | top10 near highs CAGR   13% Sh 0.59 | long-short 50x50 CAGR    6% Sh 0.39 | 12s
+target 20d                                     skill 0.0467 (steadiness 0.38) | top10 near highs CAGR   13% Sh 0.62 | long-short 50x50 CAGR    7% Sh 0.42 | 114s
+target 10d                                     skill 0.0409 (steadiness 0.34) | top10 near highs CAGR    8% Sh 0.44 | long-short 50x50 CAGR    3% Sh 0.25 | 214s
+target 40d                                     skill 0.0510 (steadiness 0.41) | top10 near highs CAGR   15% Sh 0.69 | long-short 50x50 CAGR   12% Sh 0.62 | 316s
+target 20d per unit of volatility              skill 0.0421 (steadiness 0.35) | top10 near highs CAGR   12% Sh 0.62 | long-short 50x50 CAGR    8% Sh 0.48 | 420s
+20d, + India training data                     skill 0.0496 (steadiness 0.39) | top10 near highs CAGR   16% Sh 0.67 | long-short 50x50 CAGR    7% Sh 0.43 | 533s
+20d, small trees (31 leaves)                   skill 0.0475 (steadiness 0.38) | top10 near highs CAGR   17% Sh 0.68 | long-short 50x50 CAGR    9% Sh 0.50 | 606s
+20d, big trees (400 leaves)                    skill 0.0433 (steadiness 0.39) | top10 near highs CAGR   12% Sh 0.60 | long-short 50x50 CAGR    7% Sh 0.43 | 725s
+20d, few rounds                                skill 0.0474 (steadiness 0.37) | top10 near highs CAGR   16% Sh 0.68 | long-short 50x50 CAGR    7% Sh 0.41 | 756s
+average of all eight                           skill 0.0493 (steadiness 0.38) | top10 near highs CAGR   14% Sh 0.65 | long-short 50x50 CAGR   10% Sh 0.52 | 761s
+20d + 40d + per-volatility + India             skill 0.0501 (steadiness 0.39) | top10 near highs CAGR   13% Sh 0.61 | long-short 50x50 CAGR   10% Sh 0.55 | 765s
+done

@@ -10,18 +10,19 @@ def load():
     z = np.load(DATA / "panel.npz", allow_pickle=True)
     return {k: z[k] for k in z.files}
 
-def compute(feats_only=False, upto=None):
-    P = load()
+US = dict(q='QQQ', iw='IWM', sp='SPY', sect=SECT, etfs=ETFS, minpx=5.0)
+def compute(feats_only=False, upto=None, P=None, mkt=US, dvscale=None):
+    P = load() if P is None else P
     if upto is not None:                      # used by the look-ahead test: pretend the future does not exist
         n = int(np.searchsorted(P['dates'], np.datetime64(upto), side='right')); P = {k: (v if k == 'cols' else v[:n]) for k, v in P.items()}
     O, H, L, C, V = P["open"], P["high"], P["low"], P["close"], P["volume"]; cols = P["cols"]; ix = {c: i for i, c in enumerate(cols)}
     T, N = C.shape; F = {}
-    isetf = np.isin(cols, ETFS)
+    isetf = np.isin(cols, mkt['etfs'])
     Cf = pd.DataFrame(C).ffill(limit=5).to_numpy(np.float32); R1 = Cf / lag(Cf) - 1
     E9, E21, E50, E150 = ema(C, 9), ema(C, 21), ema(C, 50), ema(C, 150)
     ADR = roll((H / L - 1).astype(np.float32), 20, 0); DV = roll((C * V).astype(np.float32), 20, 0); V50 = roll(V.astype(np.float32), 50, 0)
-    raw = C * P["rawf"]
-    liq = (DV >= 50e6) & (raw >= 5) & ~isetf[None, :] & (ADR > .015)
+    raw = C * P["rawf"]; DVr = DV if dvscale is None else (DV * dvscale[:, None]).astype(np.float32)   # liquidity relative to the market's own size
+    liq = (DVr >= 50e6) & (raw >= mkt['minpx']) & ~isetf[None, :] & (ADR > .015)
     ret = lambda k: Cf / lag(Cf, k) - 1
     r21, r63, r126 = ret(21), ret(63), ret(126)
     RS = np.nanmean(np.stack([rank_pct(r21, liq), rank_pct(r63, liq), rank_pct(r126, liq)]), 0)
@@ -34,12 +35,12 @@ def compute(feats_only=False, upto=None):
     dd = C / H252 - 1
     ptop = pd.DataFrame(C / H60 - 1).rolling(60, min_periods=10).min().to_numpy(np.float32)                 # deepest drop from the 60d high
     stk = np.stack([E9, E21, E50]); clus = (stk.max(0) / stk.min(0) - 1) / ADR
-    F.update(rs=RS, r21=r21, r63=r63, r126=r126, r5=ret(5), adr=ADR, dv=np.log10(DV), dhi=dd, ext9=(C / E9 - 1) / ADR, ext21=(C / E21 - 1) / ADR, ext50=(C / E50 - 1) / ADR,
+    F.update(rs=RS, r21=r21, r63=r63, r126=r126, r5=ret(5), adr=ADR, dv=np.log10(DVr), dhi=dd, ext9=(C / E9 - 1) / ADR, ext21=(C / E21 - 1) / ADR, ext50=(C / E50 - 1) / ADR,
              ext150=(C / E150 - 1) / ADR, s9=(E9 / lag(E9, 5) - 1) / ADR, s21=(E21 / lag(E21, 10) - 1) / ADR, s50=(E50 / lag(E50, 20) - 1) / ADR, clus=clus, gap=gap / ADR, vr=vr, clv=clv,
              ep60=ep60, tight=(H10 / L10 - 1) / ADR, day=R1 / ADR, rng=(H / L - 1) / ADR, maxrun=maxrun, ptop=ptop,
              age=np.minimum(np.cumsum(C == C, 0), 750).astype(np.float32), r252=ret(252), lowvol=pd.DataFrame(V).rolling(5).mean().to_numpy(np.float32) / V50)
     # --- market state (same for all names on a date)
-    q, iw, sp = ix["QQQ"], ix["IWM"], ix["SPY"]
+    q, iw, sp = ix[mkt["q"]], ix[mkt["iw"]], ix[mkt["sp"]]
     def col(x): return np.repeat(x[:, None], N, 1).astype(np.float32)
     nl = np.maximum(liq.sum(1), 1)
     br50 = ((C > E50) & liq).sum(1) / nl; lead = ((C > E50) & (C > E150) & liq).sum(1) / nl; nh = ((C >= H252 * .98) & liq).sum(1) / nl
@@ -48,9 +49,9 @@ def compute(feats_only=False, upto=None):
               qs21=(E21[:, q] / lag(E21, 10)[:, q] - 1) / ADR[:, q], iwq=ret(21)[:, iw] - ret(21)[:, q], iw50=(C[:, iw] / E50[:, iw] - 1) / ADR[:, iw], br50=br50, dbr=br50 - lag(br50[:, None], 10)[:, 0],
               lead=lead, dlead=lead - lag(lead[:, None], 10)[:, 0], nh=nh, lead21=lead21, lr5=lr5, qadr=ADR[:, q], qday=R1[:, q] / ADR[:, q])
     # --- sector by rolling correlation to industry ETFs (refit every 21 days on the past 120 only)
-    si = np.array([ix[s] for s in SECT if s in ix]); sec = np.zeros((T, N), np.int32); R0 = np.nan_to_num(np.clip(R1, -.3, .3) - np.clip(R1[:, [sp]], -.3, .3))
+    si = np.array([ix[s] for s in mkt['sect'] if s in ix]); sec = np.zeros((T, N), np.int32); R0 = np.nan_to_num(np.clip(R1, -.3, .3) - np.clip(R1[:, [sp]], -.3, .3))
     for t in range(130, T, 21):
-        w = R0[t - 120:t]; z = (w - w.mean(0)) / (w.std(0) + 1e-9); cc = z.T @ z[:, si] / 120; cc[:, (R1[t - 120:t][:, si] == 0).mean(0) > .5] = -9
+        w = R0[t - 120:t]; z = (w - w.mean(0)) / (w.std(0) + 1e-9); cc = z.T @ z[:, si] / 120; cc[:, (np.nan_to_num(R1[t - 120:t][:, si]) == 0).mean(0) > .5] = -9
         sec[t:t + 21] = si[np.argmax(cc, 1)]
     r = np.arange(T)[:, None]; F["sx21"] = F["ext21"][r, sec]; F["sx50"] = F["ext50"][r, sec]
     er = np.stack([ret(21)[:, si], ret(63)[:, si]]).mean(0); erk = pd.DataFrame(er).rank(axis=1, pct=True).to_numpy(np.float32); back = np.zeros(N, int); back[si] = np.arange(len(si))
@@ -66,7 +67,7 @@ def compute(feats_only=False, upto=None):
     ev[3] = liq & (C > E150) & uc(l50, up50) & (RS > .5) & ~ev[1] & ~ev[2]
     ev[4] = Lp & (C > lag(H20)) & (lag(C) <= lag(lag(H20))) & (vr > 1.3) & (clv > .6) & (RS > .6)
     ev[5] = liq & (gap > .05) & (vr > 2.5) & (C >= O) & (C > lag(H20))
-    ev[6] = liq & (gap < -.5 * ADR) & (C > O) & (clv > .6) & (lag(F["ext21"]) < -1.5) & (raw > 5)
+    ev[6] = liq & (gap < -.5 * ADR) & (C > O) & (clv > .6) & (lag(F["ext21"]) < -1.5) & (raw > mkt['minpx'])
     dn = lambda lv, k: lv < lag(lv, k)
     rej = lambda lv: (H > lv) & (C < lv) & (clv < .5)
     ev[-1] = liq & (C < E50) & dn(l21, 5) & ((rej(l9) & dn(l9, 3)) | rej(l21) | (rej(l50) & dn(l50, 5)))
