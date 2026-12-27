@@ -1,0 +1,8 @@
+Sharpe needed (perfect leverage, no borrowing cost):
+  5% chance of three 200% years in a row -> Sharpe 1.1
+  50% chance of three 200% years in a row -> Sharpe 2.3
+  90% chance of three 200% years in a row -> Sharpe 3.3
+v2 2005-2026       Sharpe 0.73: best chance of 200% in all three years 0.5% at 6x leverage; in a single year 16%
+v2 2024-2026 only  Sharpe 1.95: best chance of 200% in all three years 19.7% at 6x leverage; in a single year 58%
+v3 2005-2026       Sharpe 0.94: best chance of 200% in all three years 0.1% at 8x leverage; in a single year 12%
+v3 2024-2026 only  Sharpe 1.23: best chance of 200% in all three years 0.4% at 8x leverage; in a single year 17%

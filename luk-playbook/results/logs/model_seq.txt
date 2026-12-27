@@ -1,0 +1,11 @@
+charts ready 6s
+parameters 140771 training charts available 2603233
+  step 300, 0.31M charts seen, loss 0.11407, 183s
+  step 600, 0.61M charts seen, loss 0.08330, 350s
+  step 900, 0.92M charts seen, loss 0.08310, 552s
+  step 1200, 1.23M charts seen, loss 0.08271, 742s
+  step 1500, 1.54M charts seen, loss 0.08189, 938s
+  step 1800, 1.84M charts seen, loss 0.08085, 1128s
+  step 2100, 2.15M charts seen, loss 0.07997, 1304s
+scored; 20-day skill 0.0121
+done 1633s

@@ -1,0 +1,36 @@
+loaded 8s
+average result per setup trade in R (stop at setup low, trail 21 EMA, costs in), by model score
+  2005-2009: bottom half: -0.10R (25653) | 50-80%: -0.04R (12490) | 80-95%: +0.04R (5811) | top 5%: +0.04R (1999)
+  2010-2017: bottom half: -0.03R (37338) | 50-80%: -0.06R (22271) | 80-95%: +0.01R (12200) | top 5%: +0.07R (5235)
+  2018-2023: bottom half: -0.04R (36370) | 50-80%: -0.07R (19610) | 80-95%: -0.15R (10720) | top 5%: -0.06R (5026)
+  sharpe gen 1: tried 1600 | best: CAGR 5% Sharpe 0.75 worst year -6% DD -12% up years 85%
+  sharpe gen 2: tried 2400 | best: CAGR 5% Sharpe 0.78 worst year -3% DD -10% up years 54%
+  sharpe gen 3: tried 3200 | best: CAGR 13% Sharpe 0.98 worst year -9% DD -17% up years 85%
+  sharpe gen 4: tried 4000 | best: CAGR 14% Sharpe 1.00 worst year -9% DD -17% up years 85%
+  sharpe gen 5: tried 4800 | best: CAGR 5% Sharpe 1.02 worst year -2% DD -5% up years 69%
+  sharpe gen 6: tried 5600 | best: CAGR 12% Sharpe 1.19 worst year -6% DD -12% up years 77%
+  sharpe gen 7: tried 6400 | best: CAGR 12% Sharpe 1.19 worst year -6% DD -12% up years 77%
+** sharpe: top 50 tuned 2005-17: Sharpe 0.98, CAGR 11% -> 2018-23: Sharpe 0.05, CAGR -0%
+  growth gen 1: tried 1600 | best: CAGR 5% Sharpe 0.75 worst year -6% DD -12% up years 85%
+  growth gen 2: tried 2400 | best: CAGR 5% Sharpe 0.75 worst year -6% DD -12% up years 85%
+  growth gen 3: tried 3200 | best: CAGR 12% Sharpe 0.75 worst year -13% DD -28% up years 62%
+  growth gen 4: tried 4000 | best: CAGR 12% Sharpe 0.75 worst year -13% DD -28% up years 62%
+  growth gen 5: tried 4800 | best: CAGR 10% Sharpe 1.05 worst year -2% DD -11% up years 92%
+  growth gen 6: tried 5600 | best: CAGR 10% Sharpe 1.05 worst year -2% DD -11% up years 92%
+  growth gen 7: tried 6400 | best: CAGR 20% Sharpe 0.85 worst year -9% DD -38% up years 77%
+** growth: top 50 tuned 2005-17: Sharpe 0.78, CAGR 8% -> 2018-23: Sharpe 0.05, CAGR 0%
+  sharpe gen 1: tried 1600 | best: CAGR 7% Sharpe 0.59 worst year -21% DD -36% up years 63%
+  sharpe gen 2: tried 2400 | best: CAGR 1% Sharpe 0.77 worst year -1% DD -3% up years 47%
+  sharpe gen 3: tried 3200 | best: CAGR 4% Sharpe 0.81 worst year -5% DD -10% up years 63%
+  sharpe gen 4: tried 4000 | best: CAGR 4% Sharpe 0.81 worst year -5% DD -10% up years 63%
+  sharpe gen 5: tried 4800 | best: CAGR 3% Sharpe 0.84 worst year -2% DD -6% up years 42%
+  sharpe gen 6: tried 5600 | best: CAGR 2% Sharpe 0.94 worst year -2% DD -5% up years 63%
+  sharpe gen 7: tried 6400 | best: CAGR 2% Sharpe 0.94 worst year -2% DD -5% up years 63%
+  sharpe gen 8: tried 7200 | best: CAGR 2% Sharpe 1.02 worst year -1% DD -3% up years 58%
+  sharpe gen 9: tried 8000 | best: CAGR 4% Sharpe 1.04 worst year -2% DD -5% up years 68%
+  growth gen 1: tried 1600 | best: CAGR 2% Sharpe 0.54 worst year -3% DD -11% up years 63%
+  growth gen 2: tried 2400 | best: CAGR 15% Sharpe 0.75 worst year -18% DD -38% up years 74%
+  growth gen 3: tried 3200 | best: CAGR 15% Sharpe 0.75 worst year -18% DD -38% up years 74%
+  growth gen 4: tried 4000 | best: CAGR 15% Sharpe 0.75 worst year -18% DD -38% up years 74%
+  growth gen 5: tried 4800 | best: CAGR 15% Sharpe 0.75 worst year -18% DD -38% up years 74%
+(stopped by hand here: the 2005-17 -> 2018-23 check above had already failed)
