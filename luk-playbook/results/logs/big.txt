@@ -1,0 +1,10 @@
+tree_r5 trained 122s
+tree_r20 trained 256s
+tree_top10 trained 372s
+cnn 2018 456s
+cnn 2019 520s
+cnn 2020 586s
+cnn 2021 652s
+cnn 2022 717s
+cnn 2023 797s
+done

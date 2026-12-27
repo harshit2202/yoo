@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"; RAW = DATA / "daily"; RAW.mkdir(parents=True, exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0"}
 START = int(pd.Timestamp("2015-06-01").timestamp())
-END = int(pd.Timestamp("2026-12-26").timestamp())
+END = int(time.time())          # results in the README used data to 2026-12-24
 ETFS = ("SPY QQQ IWM MDY RSP DIA SOXX SMH XLK XLF XLE XLV XLI XLY XLP XLU XLB XLRE XLC XBI IBB ITB XHB XRT "
         "KRE XOP OIH GDX GDXJ SIL GLD SLV USO UNG TAN ICLN URA LIT COPX XME JETS ARKK IGV HACK SKYY BOTZ ITA "
         "KWEB FXI EEM IBIT BITO TQQQ SQQQ SOXL SOXS UPRO SPXU TNA TZA LABU LABD NUGT DUST JNUG JDST UGL GLL AGQ ZSL "

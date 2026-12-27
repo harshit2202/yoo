@@ -1,0 +1,76 @@
+scores ready 103s
+  min 2019-2024 gen 1: tried 2000, best CAGR 7% worst yr -0% DD -6% Sh 0.95 | 19:0 20:21 21:21 22:-0 23:0 24:0
+  min 2019-2024 gen 2: tried 3000, best CAGR 8% worst yr 2% DD -5% Sh 1.28 | 19:2 20:12 21:8 22:2 23:8 24:14
+  min 2019-2024 gen 3: tried 4000, best CAGR 11% worst yr 3% DD -7% Sh 1.27 | 19:3 20:18 21:12 22:3 23:11 24:21
+  min 2019-2024 gen 4: tried 5000, best CAGR 15% worst yr 3% DD -22% Sh 1.02 | 19:9 20:55 21:18 22:6 23:4 24:3
+  min 2019-2024 gen 5: tried 6000, best CAGR 35% worst yr 4% DD -24% Sh 1.16 | 19:4 20:175 21:39 22:17 23:9 24:16
+  min 2019-2024 gen 6: tried 7000, best CAGR 13% worst yr 6% DD -18% Sh 0.84 | 19:7 20:32 21:11 22:6 23:12 24:15
+  min 2019-2024 gen 7: tried 8000, best CAGR 20% worst yr 10% DD -19% Sh 1.08 | 19:10 20:18 21:31 22:11 23:27 24:27
+  min 2019-2024 gen 8: tried 9000, best CAGR 28% worst yr 10% DD -31% Sh 1.06 | 19:10 20:70 21:14 22:28 23:33 24:20
+  min 2019-2024 gen 9: tried 10000, best CAGR 28% worst yr 10% DD -31% Sh 1.06 | 19:10 20:70 21:14 22:28 23:33 24:20
+  min 2019-2024 gen 10: tried 11000, best CAGR 21% worst yr 13% DD -21% Sh 1.00 | 19:16 20:35 21:24 22:17 23:13 24:22
+  min 2019-2024 gen 11: tried 12000, best CAGR 39% worst yr 14% DD -33% Sh 1.01 | 19:14 20:89 21:35 22:25 23:31 24:55
+  growth 2019-2024 gen 1: tried 2000, best CAGR 19% worst yr -6% DD -36% Sh 0.93 | 19:4 20:66 21:7 22:-6 23:28 24:29
+  growth 2019-2024 gen 2: tried 3000, best CAGR 39% worst yr -5% DD -28% Sh 1.20 | 19:2 20:132 21:63 22:-5 23:20 24:65
+  growth 2019-2024 gen 3: tried 4000, best CAGR 52% worst yr -10% DD -53% Sh 1.00 | 19:32 20:68 21:205 22:3 23:99 24:-10
+  growth 2019-2024 gen 4: tried 5000, best CAGR 84% worst yr -1% DD -49% Sh 1.42 | 19:-1 20:372 21:84 22:14 23:128 24:74
+  growth 2019-2024 gen 5: tried 6000, best CAGR 84% worst yr -1% DD -49% Sh 1.42 | 19:-1 20:372 21:84 22:14 23:128 24:74
+  growth 2019-2024 gen 6: tried 7000, best CAGR 84% worst yr -1% DD -49% Sh 1.42 | 19:-1 20:372 21:84 22:14 23:128 24:74
+  growth 2019-2024 gen 7: tried 8000, best CAGR 84% worst yr -1% DD -49% Sh 1.42 | 19:-1 20:372 21:84 22:14 23:128 24:74
+  growth 2019-2024 gen 8: tried 9000, best CAGR 146% worst yr -29% DD -73% Sh 1.35 | 19:-29 20:1403 21:86 22:5 23:358 24:128
+  growth 2019-2024 gen 9: tried 10000, best CAGR 113% worst yr 6% DD -47% Sh 1.39 | 19:14 20:410 21:238 22:6 23:52 24:193
+  growth 2019-2024 gen 10: tried 11000, best CAGR 170% worst yr -9% DD -50% Sh 1.56 | 19:1 20:629 21:929 22:-9 23:113 24:162
+  growth 2019-2024 gen 11: tried 12000, best CAGR 129% worst yr 13% DD -52% Sh 1.54 | 19:13 20:350 21:285 22:26 23:152 24:127
+** E 2025: tuned on 2019-2024 at 103%/yr -> actual 2025: 119%, maxDD -26%  [627s]
+  min 2020-2025 gen 1: tried 2000, best CAGR 7% worst yr 1% DD -8% Sh 1.20 | 20:6 21:5 22:1 23:4 24:5 25:26
+  min 2020-2025 gen 2: tried 3000, best CAGR 19% worst yr 5% DD -23% Sh 0.92 | 20:11 21:46 22:12 23:5 24:14 25:32
+  min 2020-2025 gen 3: tried 4000, best CAGR 26% worst yr 6% DD -32% Sh 0.91 | 20:16 21:62 22:16 23:6 24:16 25:46
+  min 2020-2025 gen 4: tried 5000, best CAGR 52% worst yr 9% DD -24% Sh 1.35 | 20:109 21:52 22:15 23:9 24:39 25:121
+  min 2020-2025 gen 5: tried 6000, best CAGR 104% worst yr 19% DD -47% Sh 1.60 | 20:403 21:57 22:19 23:22 24:24 25:402
+  min 2020-2025 gen 6: tried 7000, best CAGR 42% worst yr 35% DD -27% Sh 1.41 | 20:38 21:51 22:35 23:35 24:35 25:61
+  min 2020-2025 gen 7: tried 8000, best CAGR 164% worst yr 37% DD -47% Sh 1.68 | 20:700 21:135 22:49 23:49 24:37 25:481
+  min 2020-2025 gen 8: tried 9000, best CAGR 164% worst yr 37% DD -47% Sh 1.68 | 20:700 21:135 22:49 23:49 24:37 25:481
+  min 2020-2025 gen 9: tried 10000, best CAGR 87% worst yr 42% DD -47% Sh 1.49 | 20:240 21:58 22:42 23:66 24:46 25:128
+  min 2020-2025 gen 10: tried 11000, best CAGR 138% worst yr 50% DD -50% Sh 1.56 | 20:657 21:51 22:50 23:57 24:62 25:314
+  min 2020-2025 gen 11: tried 12000, best CAGR 148% worst yr 63% DD -62% Sh 1.56 | 20:650 21:94 22:81 23:63 24:91 25:175
+  growth 2020-2025 gen 1: tried 2000, best CAGR 23% worst yr -5% DD -26% Sh 0.91 | 20:5 21:50 22:-5 23:20 24:14 25:66
+  growth 2020-2025 gen 2: tried 3000, best CAGR 45% worst yr -16% DD -71% Sh 0.94 | 20:74 21:31 22:-16 23:27 24:42 25:171
+  growth 2020-2025 gen 3: tried 4000, best CAGR 83% worst yr -9% DD -48% Sh 1.34 | 20:172 21:106 22:-3 23:35 24:-9 25:450
+  growth 2020-2025 gen 4: tried 5000, best CAGR 84% worst yr 13% DD -53% Sh 1.25 | 20:265 21:42 22:13 23:193 24:62 25:37
+  growth 2020-2025 gen 5: tried 6000, best CAGR 100% worst yr 40% DD -34% Sh 1.63 | 20:172 21:122 22:40 23:49 24:62 25:206
+  growth 2020-2025 gen 6: tried 7000, best CAGR 143% worst yr 42% DD -69% Sh 1.40 | 20:555 21:201 22:82 23:42 24:97 25:102
+  growth 2020-2025 gen 7: tried 8000, best CAGR 160% worst yr 8% DD -71% Sh 1.46 | 20:133 21:416 22:8 23:292 24:84 25:228
+  growth 2020-2025 gen 8: tried 9000, best CAGR 175% worst yr 7% DD -69% Sh 1.62 | 20:413 21:335 22:7 23:135 24:142 25:214
+  growth 2020-2025 gen 9: tried 10000, best CAGR 182% worst yr 94% DD -66% Sh 1.65 | 20:565 21:171 22:110 23:121 24:94 25:204
+  growth 2020-2025 gen 10: tried 11000, best CAGR 194% worst yr 16% DD -51% Sh 1.69 | 20:385 21:263 22:16 23:187 24:161 25:311
+  growth 2020-2025 gen 11: tried 12000, best CAGR 205% worst yr 30% DD -76% Sh 1.64 | 20:346 21:216 22:30 23:235 24:242 25:278
+** E 2026: tuned on 2020-2025 at 217%/yr -> actual 2026: -36%, maxDD -74%  [1178s]
+  min 2024-2026 gen 1: tried 2000, best CAGR 46% worst yr 43% DD -30% Sh 1.15 | 24:49 25:45 26:43
+  min 2024-2026 gen 2: tried 3000, best CAGR 61% worst yr 45% DD -42% Sh 1.09 | 24:45 25:70 26:69
+  min 2024-2026 gen 3: tried 4000, best CAGR 119% worst yr 52% DD -40% Sh 1.66 | 24:67 25:304 26:52
+  min 2024-2026 gen 4: tried 5000, best CAGR 103% worst yr 70% DD -30% Sh 1.94 | 24:77 25:172 26:70
+  min 2024-2026 gen 5: tried 6000, best CAGR 119% worst yr 109% DD -37% Sh 1.77 | 24:115 25:129 26:109
+  min 2024-2026 gen 6: tried 7000, best CAGR 207% worst yr 136% DD -58% Sh 1.54 | 24:288 25:207 26:136
+  min 2024-2026 gen 7: tried 8000, best CAGR 390% worst yr 236% DD -68% Sh 1.85 | 24:236 25:788 26:279
+  min 2024-2026 gen 8: tried 9000, best CAGR 675% worst yr 397% DD -77% Sh 2.08 | 24:397 25:1296 26:533
+  min 2024-2026 gen 9: tried 10000, best CAGR 675% worst yr 397% DD -77% Sh 2.08 | 24:397 25:1296 26:533
+  min 2024-2026 gen 10: tried 11000, best CAGR 892% worst yr 588% DD -81% Sh 2.22 | 24:805 25:1370 26:588
+  min 2024-2026 gen 11: tried 12000, best CAGR 747% worst yr 604% DD -75% Sh 2.11 | 24:671 25:955 26:604
+  min 2024-2026 gen 12: tried 13000, best CAGR 749% worst yr 608% DD -75% Sh 2.11 | 24:671 25:955 26:608
+  min 2024-2026 gen 13: tried 14000, best CAGR 797% worst yr 703% DD -73% Sh 2.14 | 24:726 25:924 26:703
+  min 2024-2026 gen 14: tried 15000, best CAGR 797% worst yr 703% DD -73% Sh 2.14 | 24:726 25:924 26:703
+  growth 2024-2026 gen 1: tried 2000, best CAGR 46% worst yr 43% DD -30% Sh 1.15 | 24:49 25:45 26:43
+  growth 2024-2026 gen 2: tried 3000, best CAGR 70% worst yr 29% DD -22% Sh 1.62 | 24:29 25:101 26:87
+  growth 2024-2026 gen 3: tried 4000, best CAGR 167% worst yr 75% DD -37% Sh 1.76 | 24:89 25:461 26:75
+  growth 2024-2026 gen 4: tried 5000, best CAGR 186% worst yr 141% DD -34% Sh 2.07 | 24:159 25:263 26:141
+  growth 2024-2026 gen 5: tried 6000, best CAGR 190% worst yr 146% DD -36% Sh 2.07 | 24:158 25:275 26:146
+  growth 2024-2026 gen 6: tried 7000, best CAGR 251% worst yr 170% DD -53% Sh 1.59 | 24:341 25:170 26:250
+  growth 2024-2026 gen 7: tried 8000, best CAGR 501% worst yr 146% DD -36% Sh 2.38 | 24:146 25:1317 26:492
+  growth 2024-2026 gen 8: tried 9000, best CAGR 814% worst yr 508% DD -58% Sh 2.30 | 24:539 25:1751 26:508
+  growth 2024-2026 gen 9: tried 10000, best CAGR 722% worst yr 470% DD -88% Sh 2.06 | 24:1091 25:672 26:470
+  growth 2024-2026 gen 10: tried 11000, best CAGR 772% worst yr 441% DD -83% Sh 2.12 | 24:1351 25:694 26:441
+  growth 2024-2026 gen 11: tried 12000, best CAGR 714% worst yr 561% DD -51% Sh 2.27 | 24:708 25:852 26:561
+  growth 2024-2026 gen 12: tried 13000, best CAGR 805% worst yr 647% DD -72% Sh 2.17 | 24:986 25:647 26:760
+  growth 2024-2026 gen 13: tried 14000, best CAGR 805% worst yr 647% DD -72% Sh 2.17 | 24:986 25:647 26:760
+  growth 2024-2026 gen 14: tried 15000, best CAGR 805% worst yr 647% DD -72% Sh 2.17 | 24:986 25:647 26:760
+done
