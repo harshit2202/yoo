@@ -1,0 +1,12 @@
+v4 TEST 2024-26 1x                                 CAGR    24% maxDD  -15% Sharpe  1.37 | 24:44 25:23 26:7
+v4 TEST 2024-26 2x                                 CAGR    41% maxDD  -29% Sharpe  1.19 | 24:89 25:40 26:4
+v4 TEST 2024-26 3x                                 CAGR    55% maxDD  -42% Sharpe  1.13 | 24:143 25:54 26:-1
+   costs x3                                        CAGR    21% maxDD  -16% Sharpe  1.25 | 24:40 25:21 26:5
+   part 1: large top10                             CAGR    19% maxDD  -17% Sharpe  1.10 | 24:40 25:22 26:-2
+   part 2: large top10                             CAGR    27% maxDD  -14% Sharpe  1.53 | 24:41 25:29 26:12
+   part 3: large top5                              CAGR    21% maxDD  -17% Sharpe  1.19 | 24:46 25:18 26:2
+   part 4: large top5                              CAGR    28% maxDD  -15% Sharpe  1.54 | 24:47 25:24 26:15
+   correlation with version 2: 0.7
+   v2+v4 half each 1x                              CAGR    39% maxDD  -16% Sharpe  1.85 | 24:49 25:39 26:28
+   v2+v4 half each 2x                              CAGR    75% maxDD  -29% Sharpe  1.69 | 24:101 25:75 26:50
+   v2+v4 half each 3x                              CAGR   113% maxDD  -41% Sharpe  1.64 | 24:163 25:113 26:70

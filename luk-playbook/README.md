@@ -12,9 +12,10 @@ Can Martin Luk's published swing-trading rules (TraderLion podcast summary) be t
 |---|---|---|---|---|---|---|
 | **Version 2**: tree model + playbook filters, 100% long / 50% short | +53% | +56% | +52% | +4% | +22% (chosen here) | -59% |
 | **Version 3**: trees + neural net, chosen on 2005-2023 | +26% | +15% | +12% | +12% (chosen here) | +10% (chosen here) | -22% |
+| **Version 4**: trees trained on stocks down to $5M a day, chosen on 2005-2023 | +44% | +23% | +7% | +12% (chosen here) | +12% (chosen here) | -27% |
 | QQQ, buy and hold, no dividends | +25% | +20% | +11% | +11% | | |
 
-- Both versions were committed before their 2024-2026 run. An earlier, simpler version of the model had already been looked at on 2024-2026 (about +37% a year), so those years are not perfectly unseen.
+- All three versions were committed before their 2024-2026 run. An earlier, simpler version of the model had already been looked at on 2024-2026 (about +37% a year), so those years are not perfectly unseen.
 - **4x leverage on version 2 shows +244%, +235% and +222% in 2024-2026.** It is not a pass: the multiple was picked after seeing the result, it means 400% long and 200% short in volatile stocks, and the same setting turned $10,000 into $101 between 2005 and 2012.
 - Leverage uses 6% interest on borrowed money. An earlier formula also charged interest on the shorts; `levgrid.py` has the corrected figures for all years.
 - With perfect leverage, a 50% chance of three 200% years in a row needs a Sharpe ratio of 2.3. Version 2 has 0.73 over 2005-2026 and 1.95 in 2024-2026 (`ceiling.py`).
@@ -26,6 +27,7 @@ What failed:
 - The round-one locked strategies on new data: US 1999-2008 -2% a year, US 2009-2017 -11%, India 2009-2026 -12%, crypto 2018-2026 -13%.
 - Luk's setups with tight stops, even when the 25-year model picks them (`luk_ml.py`): the top 50 tuned on 2005-2017 made 11% a year there and 0% in 2018-2023.
 - A deep network reading raw 128-day charts (`model_seq.py`): ranking skill 0.012 against 0.048 for the trees.
+- Stocks trading $5-50M a day (`small.py`, `small_wf.py`, `small_port.py`): the model ranks them no better than large ones and they cost more to trade, so the selection went back to large stocks. Versions 3 and 4 were built separately and both level off at a Sharpe ratio of 0.8-0.9 over 2005-2023.
 - Fund trend-following, a pullback book and a market-neutral crypto book: none improved the result.
 
 Indian stocks, 2018-2026: version 2 (long only) made 24% a year with a 58% drop, version 3 made 8% with a 20% drop. India was part of version 2's training data, but only earlier years at each step.
@@ -87,5 +89,6 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt && cd src
 ../.venv/bin/python model_long.py && ../.venv/bin/python model_exp.py && ../.venv/bin/python model_wf.py && ../.venv/bin/python port_dev.py
 ../.venv/bin/python final2.py test && ../.venv/bin/python audit2.py && ../.venv/bin/python model_old.py
 ../.venv/bin/python model_nn.py && ../.venv/bin/python dev19.py && ../.venv/bin/python final3.py test && ../.venv/bin/python levgrid.py
+../.venv/bin/python small.py build bias && ../.venv/bin/python small_wf.py && ../.venv/bin/python small_port.py dev && ../.venv/bin/python small_port.py test
 ../.venv/bin/python scan2.py                                              # today's watchlist from version 2
 ```
