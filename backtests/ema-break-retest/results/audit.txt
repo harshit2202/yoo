@@ -1,0 +1,4 @@
+1. re-implementation: engine 2151 naive 2151 {'both': 2151, 'left_only': 0, 'right_only': 0} max exit diff 0.0 max stop diff 0.0
+2. look-ahead: scrambling the future changed past entries in 0 of 40 trials ( 62 same-day entries checked )
+3. random-walk null (random-sign SPY minutes, 12 runs): mean R per trade -0.0046, sd between runs 0.0323
+4. second feed, Apr25-Mar26: full feed 569 trades, R -0.001 | IEX-style feed 558 trades, R -0.025 | same entry time & side 386 (R -0.005 vs -0.016)
