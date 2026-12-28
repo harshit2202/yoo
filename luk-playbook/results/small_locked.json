@@ -1,0 +1,46 @@
+[
+ {
+  "uni": "large",
+  "K": 10,
+  "H": 20,
+  "near": -9.0,
+  "fast": 0.0,
+  "su": false,
+  "hedge": "iwm",
+  "hs": 0.5,
+  "brake": 0.15
+ },
+ {
+  "uni": "large",
+  "K": 10,
+  "H": 20,
+  "near": -9.0,
+  "fast": 0.0,
+  "su": false,
+  "hedge": "mix",
+  "hs": 0.5,
+  "brake": 0.15
+ },
+ {
+  "uni": "large",
+  "K": 5,
+  "H": 20,
+  "near": -9.0,
+  "fast": 0.0,
+  "su": false,
+  "hedge": "iwm",
+  "hs": 0.5,
+  "brake": 0.15
+ },
+ {
+  "uni": "large",
+  "K": 5,
+  "H": 20,
+  "near": -9.0,
+  "fast": 0.0,
+  "su": false,
+  "hedge": "mix",
+  "hs": 0.5,
+  "brake": 0.15
+ }
+]
