@@ -14,6 +14,6 @@ f.subplots_adjust(left=.075,right=.77,top=.86,bottom=.07); f.savefig('results/eq
 v=pd.read_csv('results/variants_index.csv').set_index('name'); v=pd.concat([v.loc[['BASELINE']],v.drop('BASELINE').sort_values('netR',ascending=False)])[::-1]; v=v.rename(index={'BASELINE':'Rules as posted (my reading)'})
 f,ax=plt.subplots(figsize=(8,10),facecolor='white'); y=range(len(v))
 ax.axvline(0,color='#8a8a8a',lw=1); ax.hlines(y,v.lo,v.hi,color=B,lw=2,alpha=.45); ax.plot(v.netR,y,'o',ms=8,color=B,mec='white',mew=1.5); ax.set_yticks(list(y),v.index,fontsize=10.5,color=INK); ax.get_yticklabels()[-1].set_fontweight('bold')
-ax.grid(axis='x',color='#ededed',lw=1); ax.set_axisbelow(True); ax.tick_params(length=0); ax.spines['left'].set_visible(False); ax.set_xlabel('Average net result per trade (R)'); ax.set_ylim(-.8,len(v)-.2)
-up=(v.netR>0).sum(); f.text(.03,.965,f'{up} of {len(v)} rule versions made money after costs, and not reliably',fontsize=14.5,fontweight='bold'); f.text(.03,.943,'SPY + QQQ, Dec 2022 – Dec 2026, one rule changed at a time · 1R = amount risked · line = 95% confidence range',fontsize=10,color=SUB)
+ax.grid(axis='x',color='#ededed',lw=1); ax.set_axisbelow(True); ax.tick_params(length=0); ax.spines['left'].set_visible(False); ax.set_xlabel('Average net result per trade, in R (1R = risk)'); ax.set_ylim(-.8,len(v)-.2)
+up=(v.netR>0).sum(); f.text(.03,.965,f'{up} of {len(v)} rule versions made money after costs, and not reliably',fontsize=14.5,fontweight='bold'); f.text(.03,.943,'SPY + QQQ, Dec 2022 – Dec 2026, one rule changed at a time · line = 95% confidence range',fontsize=10,color=SUB)
 f.subplots_adjust(left=.36,right=.97,top=.925,bottom=.06); f.savefig('results/variants.png',dpi=200)
