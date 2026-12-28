@@ -19,7 +19,7 @@ Can Martin Luk's published swing-trading rules (TraderLion podcast summary) be t
 - Leverage uses 6% interest on borrowed money. An earlier formula also charged interest on the shorts; `levgrid.py` has the corrected figures for all years.
 - With perfect leverage, a 50% chance of three 200% years in a row needs a Sharpe ratio of 2.3. Version 2 has 0.73 over 2005-2026 and 1.95 in 2024-2026 (`ceiling.py`).
 
-Checks on version 2 in 2024-2026 (`audit2.py`): features do not change when future data is removed; an independent recalculation of book 1's longs matches; acting 5 days late still makes 49% a year; without its 10 best names 32%; with a 30% short-borrow fee 35%; 40 runs with random scores and the same filters made 7% a year at the median, 11% at best.
+Checks on version 2 in 2024-2026 (`audit2.py`): features do not change when future data is removed; an independent recalculation of book 1's longs matches; acting 5 days late still makes 49% a year; without its 10 best names 32%; with a 30% short-borrow fee 35%; 40 runs with random scores and the same filters made 7% a year at the median, 11% at best. Retrained with four other random seeds (`seeds.py`) it made 46-52% a year, so about 50% is a fairer figure than the original run's 54%.
 
 What failed:
 
